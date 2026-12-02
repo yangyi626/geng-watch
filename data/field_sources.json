@@ -1,0 +1,29 @@
+{
+  "sea": {
+    "title": "Small sea waves at rocky beach.opus",
+    "author": "mnalis",
+    "page": "https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Small_sea_waves_at_rocky_beach.opus",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "sha256": "c8beddf8558b77e6f71af39c473b72e232f1e2e32d26ef1a1ec3164a9d08adf9"
+  },
+  "dog": {
+    "title": "Barking of a dog.ogg",
+    "author": "Amada44",
+    "page": "https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Barking_of_a_dog.ogg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sha256": "e4438897b68360e54c9e9319a8aea14a78527f022c2b78086f4b2348c03b2fa1"
+  },
+  "steps": {
+    "title": "Footstep on Gravel (Gravity Sound).mp3",
+    "author": "Gravity Sound",
+    "page": "https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Footstep_on_Gravel_%28Gravity_Sound%29.mp3",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "c319196dcd448bd94b53c3e5860b8a527ffe6a78eaa97f3739fff32d3fc81d3b"
+  }
+}

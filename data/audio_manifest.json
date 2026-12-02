@@ -1,0 +1,113 @@
+{
+  "sample_rate": 44100,
+  "generator": "scripts/generate_native_assets.py",
+  "notes": "Sea, surf, dog and steps use attributed real recordings. Other sounds and sparse dawn music are authored synthesis. No MiniMax/Suno generation.",
+  "assets": [
+    {
+      "name": "sea_bed",
+      "file": "assets/audio/sea_bed.ogg",
+      "seconds": 7.954,
+      "type": "adapted field recording",
+      "source": "sea",
+      "author": "mnalis",
+      "license": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus",
+      "source_sha256": "c8beddf8558b77e6f71af39c473b72e232f1e2e32d26ef1a1ec3164a9d08adf9",
+      "edits": "mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized",
+      "sha256": "bd8bee84df7936f92ae550843b0b6cbf3be3671444b2be5d1e9a4dad2e77fe96"
+    },
+    {
+      "file": "assets/audio/wind_bed.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": true
+    },
+    {
+      "name": "surf",
+      "file": "assets/audio/surf.ogg",
+      "seconds": 8.0,
+      "type": "adapted field recording",
+      "source": "sea",
+      "author": "mnalis",
+      "license": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus",
+      "source_sha256": "c8beddf8558b77e6f71af39c473b72e232f1e2e32d26ef1a1ec3164a9d08adf9",
+      "edits": "mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized",
+      "sha256": "d7a178c83070aa9fdb66c31d9557a17496891457367c1735b7fd18f1417864d5"
+    },
+    {
+      "file": "assets/audio/drum.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": false
+    },
+    {
+      "file": "assets/audio/oar.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": false
+    },
+    {
+      "file": "assets/audio/metal.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": false
+    },
+    {
+      "name": "steps",
+      "file": "assets/audio/steps.ogg",
+      "seconds": 4.895,
+      "type": "adapted field recording",
+      "source": "steps",
+      "author": "Gravity Sound",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3",
+      "source_sha256": "c319196dcd448bd94b53c3e5860b8a527ffe6a78eaa97f3739fff32d3fc81d3b",
+      "edits": "mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized",
+      "sha256": "9606d0f75db555e404c8903e03fb29b31cb6d522f4853c285bf0a2280c1b98a4"
+    },
+    {
+      "file": "assets/audio/whisper.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": false
+    },
+    {
+      "file": "assets/audio/voice.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": false
+    },
+    {
+      "name": "dog",
+      "file": "assets/audio/dog.ogg",
+      "seconds": 2.61,
+      "type": "adapted field recording",
+      "source": "dog",
+      "author": "Amada44",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg",
+      "source_sha256": "e4438897b68360e54c9e9319a8aea14a78527f022c2b78086f4b2348c03b2fa1",
+      "edits": "mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized",
+      "sha256": "3fa27d2f2fdf952f863cc29080c443da19d3268e41e30c76a2cc52f042643834"
+    },
+    {
+      "file": "assets/audio/bird.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": false
+    },
+    {
+      "file": "assets/audio/bell.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": false
+    },
+    {
+      "file": "assets/audio/dawn_music.ogg",
+      "source": "authored physical/modal synthesis",
+      "license": "MIT",
+      "loop": false
+    }
+  ]
+}

@@ -1,0 +1,994 @@
+extends Node
+## Native Godot controller: input, local persistence, cinematic dawns and accessible UI.
+
+const GOLD = Color("d4ba82")
+const INK = Color("0b1720")
+const PAPER = Color("ede4d2")
+const MUTED = Color("a5b4b7")
+const NIGHT_WORDS = ["一", "二", "三", "四", "五", "六", "七", "八", "九"]
+const SCHOOL = [
+	["surf", "潮与风", "环境底声", "浪有起伏，也有空隙。它一直在场，本身不能证明有船。"],
+	["oar", "木橹入水", "留意节奏", "注意水声之间的间隔。反复同拍、多处呼应才更值得警惕；归船也会有橹声。"],
+	["metal", "铁器轻碰", "留意组合", "铁环、桶与兵器都可能发响。把它和同方向的橹声、脚步放在一起听。"],
+	["bird", "鸟叫与狗吠", "容易误判", "突然响起不等于危险。动物会被浪、归人和风惊动。可再试听犬吠。"],
+	["whisper", "人声低语", "需要靠近听", "人声与呼名容易牵动判断。方向专注会使细节变清；语义以同步字幕为准。"],
+	["drum", "更鼓", "唯一的决断", "每夜只能敲一次。鼓声一落，聆听结束。信任决定有多少人愿意上墙。"]
+]
+
+var world: WatchWorld
+var audio: WatchAudio
+var ui: Control
+var theme: Theme
+var settings: Dictionary
+var state: Dictionary = {}
+var ndata: Dictionary = {}
+var report: Dictionary = {}
+var phase = "menu"
+var elapsed = 0.0
+var phase_time = 0.0
+var focus = ""
+var alarm = false
+var heard: Array = []
+var observations: Dictionary = {}
+var focus_times: Dictionary = {}
+var fast = false
+var save_clock = 0.0
+var save_ok = true
+var cached_save: Dictionary = {}
+var overlay: Control
+var overlay_body: VBoxContainer
+var overlay_title: Label
+var overlay_id = ""
+var return_pause = false
+var is_paused = false
+var menu: Control
+var menu_column: VBoxContainer
+var hud: Control
+var top_label: Label
+var trust_label: Label
+var progress: ProgressBar
+var caption: Label
+var caption_source: Label
+var caption_panel: PanelContainer
+var direction_row: HBoxContainer
+var direction_buttons: Dictionary = {}
+var wave_bars: Dictionary = {}
+var action_row: HBoxContainer
+var drum_button: Button
+var speed_button: Button
+var status_label: Label
+var black: ColorRect
+var cinema: Control
+var cinema_title: Label
+var cinema_body: Label
+var cinema_hint: Label
+var cinema_choices: VBoxContainer
+var cinema_continue: Button
+var cinema_video: VideoStreamPlayer
+var cinema_stage = -1
+var ending_layer: Control
+var toast: Label
+var toast_left = 0.0
+var grade: ColorRect
+var dialog: FileDialog
+var closing = false
+
+func _ready():
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	settings = WatchStore.settings()
+	cached_save = WatchStore.load_run()
+	world = WatchWorld.new()
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(world)
+	audio = WatchAudio.new()
+	add_child(audio)
+	_build_ui()
+	_apply_settings()
+	get_viewport().size_changed.connect(_resize)
+	_resize()
+	_show_menu()
+	get_tree().auto_accept_quit = false
+	get_tree().root.close_requested.connect(_quit)
+
+func _style(color: Color, border = Color("405052"), corners = 3) -> StyleBoxFlat:
+	var box = StyleBoxFlat.new()
+	box.bg_color = color
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(corners)
+	box.content_margin_left = 18
+	box.content_margin_right = 18
+	box.content_margin_top = 12
+	box.content_margin_bottom = 12
+	return box
+
+func _fill(control: Control):
+	control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _text(parent: Node, value: String, size = 22, color = PAPER) -> Label:
+	var label = Label.new()
+	label.text = value
+	label.set_meta("base_size", size)
+	label.add_theme_font_size_override("font_size", int(size * (1.18 if settings.large_text else 1.0)))
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .85))
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+func _button(parent: Node, value: String, callback: Callable, primary = false) -> Button:
+	var button = Button.new()
+	button.text = value
+	button.custom_minimum_size.y = 48
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if primary:
+		button.add_theme_stylebox_override("normal", _style(Color("3c3427"), GOLD))
+		button.add_theme_color_override("font_color", GOLD)
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+func _space(parent: Node, height = 10):
+	var space = Control.new()
+	space.custom_minimum_size.y = height
+	parent.add_child(space)
+
+func _build_ui():
+	var canvas = CanvasLayer.new()
+	add_child(canvas)
+	ui = Control.new()
+	canvas.add_child(ui)
+	_fill(ui)
+	theme = Theme.new()
+	theme.default_font = load("res://assets/fonts/NotoSerifSC.ttf")
+	theme.default_font_size = 21
+	theme.set_color("font_color", "Label", PAPER)
+	for item in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var color = Color("12232b")
+		var border = Color("405052")
+		if item in ["hover", "focus"]: border = GOLD; color = Color("273731")
+		if item == "pressed": color = Color("3a3b2b")
+		if item == "disabled": color = Color("101a20")
+		theme.set_stylebox(item, "Button", _style(color, border))
+	theme.set_color("font_color", "Button", PAPER)
+	theme.set_color("font_disabled_color", "Button", Color("657175"))
+	theme.set_stylebox("panel", "PanelContainer", _style(Color(.025, .055, .071, .94)))
+	ui.theme = theme
+	grade = ColorRect.new()
+	_fill(grade)
+	var material = ShaderMaterial.new()
+	material.shader = load("res://shaders/atmosphere.gdshader")
+	grade.material = material
+	ui.add_child(grade)
+	_build_menu()
+	_build_hud()
+	black = ColorRect.new()
+	black.color = Color.BLACK
+	_fill(black)
+	black.visible = false
+	ui.add_child(black)
+	_build_cinema()
+	ending_layer = Control.new()
+	_fill(ending_layer)
+	ui.add_child(ending_layer)
+	ending_layer.hide()
+	toast = _text(ui, "", 17, GOLD)
+	toast.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	toast.offset_top = 90
+	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast.hide()
+
+func _build_menu():
+	menu = Control.new()
+	_fill(menu)
+	ui.add_child(menu)
+	var shade = ColorRect.new()
+	shade.color = Color(.013, .033, .044, .72)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	shade.offset_right = 595
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(shade)
+	menu_column = VBoxContainer.new()
+	menu_column.add_theme_constant_override("separation", 10)
+	menu.add_child(menu_column)
+	_text(menu_column, "望 秦 社   ·   一 段 海 边 的 守 望", 16, GOLD)
+	_text(menu_column, "更", 118, PAPER)
+	_text(menu_column, "THE NIGHT WATCH", 17, GOLD)
+	_space(menu_column, 15)
+	_text(menu_column, "你唯一的武器，是一面鼓。\n你唯一的敌人，是不确定。", 25)
+	_space(menu_column, 18)
+	_button(menu_column, "续 上 一 更" if not cached_save.is_empty() else "先 听 一 听 · 开 始 守 夜", _menu_start, true)
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	menu_column.add_child(row)
+	_button(row, "辨声练习", func(): _school(false))
+	_button(row, "设置", _show_settings)
+	_button(row, "灯火集", _show_collection)
+	_button(row, "制作", _show_credits)
+	if not cached_save.is_empty(): _button(menu_column, "另起一局", _confirm_new)
+	_text(menu_column, "九个夜晚  /  耳机更易辨方向  /  全程字幕", 16, MUTED)
+	var foot = _text(menu, "汤和信俗为真实文化背景，人物与情节均为艺术创作。", 14, MUTED)
+	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	foot.offset_left = 30
+	foot.offset_top = -33
+
+func _build_hud():
+	hud = Control.new()
+	_fill(hud)
+	ui.add_child(hud)
+	var top = HBoxContainer.new()
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top.offset_left = 28
+	top.offset_top = 22
+	top.offset_right = -28
+	hud.add_child(top)
+	top_label = _text(top, "", 25, GOLD)
+	top_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	top_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	trust_label = _text(top, "", 18)
+	trust_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	trust_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_button(top, "手记 J", _show_journal)
+	_button(top, "街坊 L", _show_roster)
+	_button(top, "暂停 Esc", _pause_menu)
+	progress = ProgressBar.new()
+	progress.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	progress.offset_top = 5
+	progress.offset_left = 28
+	progress.offset_right = -28
+	progress.offset_bottom = 8
+	progress.show_percentage = false
+	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress.add_theme_stylebox_override("background", _style(Color("1c3035")))
+	progress.add_theme_stylebox_override("fill", _style(GOLD, GOLD))
+	hud.add_child(progress)
+	caption_panel = PanelContainer.new()
+	hud.add_child(caption_panel)
+	var column = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	caption_panel.add_child(column)
+	caption_source = _text(column, "", 16, GOLD)
+	caption = _text(column, "", 23)
+	direction_row = HBoxContainer.new()
+	direction_row.add_theme_constant_override("separation", 10)
+	hud.add_child(direction_row)
+	for d in WatchRules.story().DIRECTIONS:
+		var item = VBoxContainer.new()
+		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		direction_row.add_child(item)
+		var id = str(d.id)
+		var button = _button(item, "%s  %s" % [d.key, d.label], func(): _set_focus(id))
+		button.tooltip_text = d.description + "。再次点击恢复环听。"
+		direction_buttons[id] = button
+		var bar = ProgressBar.new()
+		bar.custom_minimum_size.y = 3
+		bar.show_percentage = false
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_theme_stylebox_override("fill", _style(GOLD, GOLD))
+		bar.add_theme_stylebox_override("background", _style(Color("203136")))
+		item.add_child(bar)
+		wave_bars[id] = bar
+	action_row = HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 12)
+	hud.add_child(action_row)
+	drum_button = _button(action_row, "敲 鼓   Space", _strike, true)
+	drum_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	speed_button = _button(action_row, "候声加速 F", _toggle_speed)
+	status_label = _text(hud, "一夜一次。敲鼓即结束聆听；沉默则守到天明。", 15, MUTED)
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+func _build_cinema():
+	cinema = Control.new()
+	_fill(cinema)
+	ui.add_child(cinema)
+	cinema.hide()
+	cinema_video = VideoStreamPlayer.new()
+	_fill(cinema_video)
+	cinema_video.expand = true
+	cinema_video.bus = "Music"
+	cinema.add_child(cinema_video)
+	var upper = ColorRect.new()
+	upper.color = Color(.01, .02, .025, .9)
+	upper.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	upper.offset_bottom = 77
+	upper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cinema.add_child(upper)
+	cinema_title = _text(cinema, "", 28, GOLD)
+	cinema_title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	cinema_title.offset_left = 34
+	cinema_title.offset_top = 20
+	var lower = PanelContainer.new()
+	lower.name = "Lower"
+	lower.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	lower.offset_top = -274
+	lower.offset_left = 24
+	lower.offset_right = -24
+	lower.offset_bottom = -18
+	cinema.add_child(lower)
+	var vbox = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	lower.add_child(vbox)
+	cinema_body = _text(vbox, "", 24)
+	cinema_choices = VBoxContainer.new()
+	vbox.add_child(cinema_choices)
+	var row = HBoxContainer.new()
+	vbox.add_child(row)
+	cinema_hint = _text(row, "", 16, MUTED)
+	cinema_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cinema_continue = _button(row, "跳过镜头 ↵", _skip_cinema)
+	_button(row, "手记", _show_journal)
+	_button(row, "暂停", _pause_menu)
+
+func _resize():
+	if not is_instance_valid(ui): return
+	var size = get_viewport().get_visible_rect().size
+	var w = size.x
+	var h = size.y
+	menu_column.position = Vector2(56 if w > 900 else 28, maxf(50, (h - 600) / 2))
+	menu_column.size.x = minf(480, w - 56)
+	var content_width = minf(830, w - 48)
+	caption_panel.position = Vector2((w - content_width) / 2, h - 303)
+	caption_panel.size = Vector2(content_width, 110)
+	direction_row.position = Vector2((w - content_width) / 2, h - 171)
+	direction_row.size = Vector2(content_width, 59)
+	action_row.position = Vector2((w - content_width) / 2, h - 103)
+	action_row.size = Vector2(content_width, 51)
+	status_label.position = Vector2(20, h - 39)
+	status_label.size = Vector2(w - 40, 30)
+	if is_instance_valid(overlay):
+		var panel = overlay.get_node("Card")
+		panel.position = Vector2(maxf(20, (w - 760) / 2), 24)
+		panel.size = Vector2(minf(760, w - 40), h - 48)
+	if is_instance_valid(ending_layer) and ending_layer.get_child_count() > 0:
+		var p = ending_layer.get_child(0)
+		p.position = Vector2(maxf(24, (w - 860) / 2), 55)
+		p.size = Vector2(minf(860, w - 48), h - 110)
+
+func _show_menu():
+	phase = "menu"
+	menu.show()
+	hud.hide()
+	cinema.hide()
+	black.hide()
+	ending_layer.hide()
+	world.set_mode("menu")
+	audio.set_mode("menu")
+
+func _menu_start():
+	if not cached_save.is_empty():
+		_restore(cached_save)
+	elif not settings.tutorial_seen:
+		_school(true)
+	else:
+		_start_run()
+
+func _confirm_new():
+	_modal("new", "另起一局")
+	_text(overlay_body, "开始后将替换当前守夜存档。已点亮的结局会保留。", 23)
+	_button(overlay_body, "开始新的九夜", func():
+		_close_modal()
+		_school(true), true)
+
+func _start_run(seed_text = ""):
+	state = WatchRules.create_run(seed_text)
+	observations.clear()
+	menu.hide()
+	ending_layer.hide()
+	_begin_night()
+
+func _begin_night():
+	if state.finished:
+		_show_ending()
+		return
+	phase = "night"
+	ndata = WatchRules.night(state)
+	phase_time = 0
+	elapsed = 0
+	focus = ""
+	alarm = false
+	heard.clear()
+	observations.clear()
+	focus_times.clear()
+	fast = false
+	report = {}
+	menu.hide()
+	ending_layer.hide()
+	cinema.hide()
+	cinema_video.stop()
+	black.hide()
+	hud.show()
+	world.set_mode("night")
+	world.set_focus("")
+	world.update_town(state)
+	audio.set_mode("night")
+	audio.set_focus("")
+	_update_hud()
+	_persist()
+
+func _set_focus(id: String):
+	if phase != "night" or is_paused: return
+	focus = "" if focus == id else id
+	world.set_focus(focus)
+	audio.set_focus(focus)
+	_update_hud()
+
+func _toggle_speed():
+	if phase == "night" and not is_paused:
+		fast = not fast
+		speed_button.text = "恢复候声 F" if fast else "候声加速 F"
+
+func _strike():
+	if phase != "night" or is_paused: return
+	alarm = true
+	audio.drum()
+	world.strike_drum()
+	_begin_long()
+
+func _begin_long():
+	phase = "long"
+	phase_time = 0
+	audio.stop_clues()
+	world.set_mode("dark")
+	black.show()
+	# Captions sit above the blackout; town geometry never discloses a raid.
+	ui.move_child(hud, ui.get_child_count() - 1)
+	if is_instance_valid(overlay): ui.move_child(overlay, ui.get_child_count() - 1)
+	audio.long_night(alarm)
+	_update_hud()
+	_persist()
+
+func _resolve_night():
+	var result = WatchRules.resolve(state, alarm, heard.filter(func(id): return observations.get(id, false)))
+	if result.is_empty():
+		_notify("本夜尚未完成，请先处理晨间的回应。")
+		return
+	state = result.state
+	report = result.report
+	phase = "dawn"
+	phase_time = 0
+	cinema_stage = -1
+	hud.hide()
+	black.hide()
+	cinema.show()
+	ui.move_child(cinema, ui.get_child_count() - 1)
+	world.set_mode("dawn")
+	world.prepare_dawn(state, report, phase_time)
+	audio.set_mode("dawn")
+	_start_optional_video(report.outcome)
+	_update_cinema()
+	_persist()
+
+func _start_optional_video(outcome: String, from_time: float = 0):
+	cinema_video.stop()
+	cinema_video.hide()
+	# Godot's Theora player does not support reliable seeking. Resumed/skipped
+	# dawns use the native scene, which can restore the exact narrative position.
+	if from_time > 0: return
+	var path = "res://assets/video/%s.ogv" % outcome
+	if ResourceLoader.exists(path):
+		cinema_video.stream = load(path)
+		cinema_video.show()
+		cinema_video.paused = false
+		cinema_video.play()
+
+func _update_cinema():
+	var stage = 0 if phase_time < 6 else (1 if phase_time < 14 else 2)
+	if stage != cinema_stage:
+		cinema_stage = stage
+		for child in cinema_choices.get_children():
+			cinema_choices.remove_child(child)
+			child.queue_free()
+		cinema_title.text = "第%s夜之后 · 天亮" % NIGHT_WORDS[int(report.night) - 1]
+		if stage == 0:
+			cinema_body.text = report.heading + "\n" + report.body
+		elif stage == 1:
+			var names = "、".join(report.lost.map(func(p): return p.name))
+			cinema_body.text = ("记住他们的名字：" + names + "。\n" + report.memorial) if not names.is_empty() else "街坊的门，一扇扇打开。\n每一扇门后的人，都还在。"
+			cinema_body.text += "\n信任 %d → %d  ·  留在镇里的街坊 %d 人" % [report.trustBefore, report.trustAfter, WatchRules.alive(state).size()]
+		else:
+			cinema_body.text = report.morning.text
+			if not str(report.morning.response).is_empty(): cinema_body.text += "\n\n" + report.morning.response
+			if WatchRules.has_pending_choice(state):
+				for choice in report.morning.choices:
+					var id = str(choice.id)
+					_button(cinema_choices, choice.label, func(): _choose_morning(id))
+	var pending = WatchRules.has_pending_choice(state) and stage == 2
+	cinema_continue.visible = not pending
+	cinema_continue.text = "去看天明之后 ↵" if state.finished and stage == 2 else ("继续守夜 ↵" if stage == 2 else "跳过镜头 ↵")
+	cinema_hint.text = "这一刻，石头在等你的回答。" if pending else ("晨间演出自动播放 · %d 秒后继续" % maxi(0, int(ceil(27 - phase_time))))
+	if phase_time >= 27 and not WatchRules.has_pending_choice(state): _next_from_dawn()
+
+func _choose_morning(id: String):
+	if phase != "dawn" or not WatchRules.has_pending_choice(state): return
+	var result = WatchRules.morning_choice(state, id)
+	if result.is_empty(): return
+	state = result.state
+	report = result.report
+	phase_time = 19
+	world.cinematic_time = phase_time
+	_start_optional_video(report.outcome, phase_time)
+	cinema_stage = -1
+	_update_cinema()
+	_persist()
+
+func _skip_cinema():
+	if phase != "dawn" or is_paused: return
+	if phase_time < 14:
+		phase_time = 14
+		world.cinematic_time = phase_time
+		_start_optional_video(report.outcome, phase_time)
+		cinema_stage = -1
+		_update_cinema()
+	elif not WatchRules.has_pending_choice(state):
+		_next_from_dawn()
+
+func _next_from_dawn():
+	if WatchRules.has_pending_choice(state): return
+	cinema_video.stop()
+	if state.finished: _show_ending()
+	else: _begin_night()
+
+func _show_ending():
+	phase = "ending"
+	phase_time = 0
+	menu.hide()
+	hud.hide()
+	black.hide()
+	cinema.hide()
+	cinema_video.stop()
+	ending_layer.show()
+	world.set_mode("ending")
+	world.update_town(state)
+	audio.set_mode("ending")
+	var result = WatchRules.ending(state)
+	WatchStore.collect(result.id)
+	for child in ending_layer.get_children():
+		ending_layer.remove_child(child)
+		child.queue_free()
+	var card = PanelContainer.new()
+	ending_layer.add_child(card)
+	var scroll = ScrollContainer.new()
+	card.add_child(scroll)
+	var column = VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 15)
+	scroll.add_child(column)
+	_text(column, "守 望 之 后", 16, GOLD)
+	_text(column, result.title, 62, GOLD)
+	_text(column, result.subtitle, 25)
+	for paragraph in result.paragraphs: _text(column, paragraph, 23)
+	if result.has("legacy"):
+		_space(column, 10)
+		for paragraph in result.legacy: _text(column, paragraph, 24, GOLD)
+	_text(column, "守过 %d 夜  ·  留下 %d 人  ·  信任 %d" % [result.nights, result.living, result.trust], 17, MUTED)
+	_text(column, WatchRules.story().CULTURAL_NOTE, 15, MUTED)
+	var row = HBoxContainer.new()
+	column.add_child(row)
+	_button(row, "再守九夜", _confirm_new, true)
+	_button(row, "翻看这九夜", _show_journal)
+	_button(row, "返回题名", _return_menu)
+	_resize()
+	_persist()
+
+func _update_hud():
+	if state.is_empty() or ndata.is_empty(): return
+	top_label.text = "第%s夜  /  %s" % [NIGHT_WORDS[int(ndata.number) - 1], ndata.title]
+	trust_label.text = "信任 %d\n街坊 %d" % [state.trust, WatchRules.alive(state).size()]
+	progress.max_value = ndata.duration
+	progress.value = elapsed
+	drum_button.disabled = phase != "night"
+	speed_button.disabled = phase != "night"
+	speed_button.text = "恢复候声 F" if fast else "候声加速 F"
+	for id in direction_buttons:
+		direction_buttons[id].disabled = phase != "night"
+		direction_buttons[id].modulate = GOLD if focus == id else Color.WHITE
+	if phase == "long":
+		caption_source.text = "长 夜"
+		caption.text = "鼓声传向海面。你等着墙下的回应。" if alarm else "你没有敲鼓。天快亮了。"
+		status_label.text = "这一夜的决定，已经落下。"
+	else:
+		status_label.text = "一夜一次。敲鼓即结束聆听；沉默则守到天明。" if not fast else "候声间隙 ×2；声音出现时自动恢复原速。"
+		_update_caption()
+
+func _active_clues() -> Array:
+	if ndata.is_empty(): return []
+	return ndata.clues.filter(func(c): return elapsed >= c.at and elapsed < c.at + c.duration)
+
+func _update_caption():
+	var active = _active_clues()
+	for id in wave_bars:
+		wave_bars[id].visible = settings.waves
+		var level = 0.0
+		for c in active:
+			if c.direction == id: level = maxf(level, float(c.intensity) * (1.0 if focus.is_empty() or focus == id else .25))
+		wave_bars[id].value = level * (72 if settings.reduced_motion else (72 + sin(elapsed * 7.3) * 22))
+	if active.is_empty():
+		caption_source.text = "环 听 · 0 恢复" if focus.is_empty() else "专注 · " + _direction_name(focus)
+		caption.text = (ndata.opening + ("\n" + ndata.context if not ndata.context.is_empty() else "")) if elapsed < 10 else "潮声还在。留意不同方向的声音，也留意它们之间的空白。"
+	else:
+		var lines: Array[String] = []
+		active.sort_custom(func(a, b): return a.direction == focus and b.direction != focus)
+		for c in active.slice(0, 2):
+			var clear = observations.get(c.id, false)
+			lines.append("%s  %s" % [_direction_name(c.direction), c.clear if clear else c.vague])
+		caption_source.text = ("凝神片刻，辨认声音……" if active.any(func(c): return c.direction == focus and not observations.get(c.id, false)) else "侧耳听清") if not focus.is_empty() else "声 音 正 在 发 生"
+		caption.text = "\n".join(lines)
+
+func _direction_name(id: String) -> String:
+	for d in WatchRules.story().DIRECTIONS:
+		if d.id == id: return d.label
+	return "四周"
+
+func _process(delta):
+	if is_instance_valid(grade): grade.material.set_shader_parameter("clock", 0 if settings.reduced_motion else Time.get_ticks_msec() / 1000.0)
+	if toast_left > 0:
+		toast_left -= delta
+		if toast_left <= 0: toast.hide()
+	if is_paused: return
+	if phase == "night":
+		var rate = 2.0 if fast and _active_clues().is_empty() else 1.0
+		elapsed = minf(ndata.duration, elapsed + delta * rate)
+		for c in ndata.clues:
+			if elapsed >= c.at and c.id not in heard:
+				heard.append(c.id)
+				observations[c.id] = false
+				if elapsed < c.at + c.duration:
+					var audible = c.duplicate()
+					audible.duration = minf(c.duration, c.at + c.duration - elapsed)
+					audio.cue(audible)
+		for c in _active_clues():
+			if c.direction == focus:
+				focus_times[c.id] = minf(.85, focus_times.get(c.id, 0.0) + delta)
+				if focus_times[c.id] >= .85: observations[c.id] = true
+		_update_hud()
+		if elapsed >= ndata.duration: _begin_long()
+	elif phase == "long":
+		phase_time += delta
+		if phase_time >= 8: _resolve_night()
+	elif phase == "dawn":
+		phase_time = minf(27.0, phase_time + delta)
+		_update_cinema()
+	if phase in ["night", "long", "dawn"]:
+		save_clock += delta
+		if save_clock >= 5:
+			save_clock = 0
+			_persist()
+
+func _session() -> Dictionary:
+	return {"phase": phase, "elapsed": elapsed, "phase_time": phase_time,
+		"focus": focus, "alarm": alarm, "heard": heard.duplicate(), "observations": observations.duplicate(), "focus_times": focus_times.duplicate()}
+
+func _persist():
+	if state.is_empty() or phase not in ["night", "long", "dawn", "ending"]: return
+	var saved = WatchStore.envelope(state, _session())
+	save_ok = WatchStore.atomic_json(WatchStore.SAVE, saved)
+	if not save_ok: _notify(WatchStore.last_error)
+	else: cached_save = saved
+
+func _restore(saved: Dictionary):
+	if not WatchStore.validate_session(saved):
+		_notify("存档无法读取。原存档未被替换。")
+		return
+	state = saved.state.duplicate(true)
+	var session = saved.session.duplicate(true)
+	observations = session.get("observations", {}).duplicate()
+	focus_times = session.get("focus_times", {}).duplicate()
+	if session.phase == "ending":
+		_show_ending()
+		return
+	if session.phase == "dawn":
+		phase = "dawn"
+		report = state.history[-1].duplicate(true)
+		phase_time = session.phase_time
+		elapsed = session.elapsed
+		alarm = session.alarm
+		heard = session.heard
+		cinema_stage = -1
+		menu.hide(); hud.hide(); black.hide(); cinema.show(); ending_layer.hide()
+		world.set_mode("dawn")
+		world.prepare_dawn(state, report, phase_time)
+		audio.set_mode("dawn")
+		_start_optional_video(report.outcome, phase_time)
+		_update_cinema()
+		return
+	_begin_night()
+	elapsed = session.elapsed
+	focus = session.focus
+	heard = session.heard
+	observations = session.get("observations", {}).duplicate()
+	focus_times = session.get("focus_times", {}).duplicate()
+	world.set_focus(focus)
+	audio.set_focus(focus)
+	if session.phase == "long":
+		alarm = session.alarm
+		_begin_long()
+		phase_time = session.phase_time
+	else:
+		for c in _active_clues():
+			var remaining = c.duplicate()
+			remaining.duration = c.at + c.duration - elapsed
+			audio.cue(remaining)
+	_update_hud()
+	_persist()
+
+func _modal(id: String, title: String):
+	if is_instance_valid(overlay): overlay.queue_free()
+	overlay_id = id
+	is_paused = true
+	get_tree().paused = true
+	cinema_video.paused = true
+	audio.stop_audition()
+	if phase != "menu": _persist()
+	overlay = Control.new()
+	_fill(overlay)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	ui.add_child(overlay)
+	var dim = ColorRect.new()
+	_fill(dim)
+	dim.color = Color(.005, .012, .018, .78)
+	overlay.add_child(dim)
+	var card = PanelContainer.new()
+	card.name = "Card"
+	overlay.add_child(card)
+	var column = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	card.add_child(column)
+	var header = HBoxContainer.new()
+	column.add_child(header)
+	overlay_title = _text(header, title, 31, GOLD)
+	overlay_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(header, "返回 Esc", _close_modal)
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
+	overlay_body = VBoxContainer.new()
+	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overlay_body.add_theme_constant_override("separation", 14)
+	scroll.add_child(overlay_body)
+	_resize()
+
+func _close_modal():
+	if is_instance_valid(overlay):
+		overlay.queue_free()
+		overlay = null
+	overlay_id = ""
+	is_paused = false
+	get_tree().paused = false
+	cinema_video.paused = false
+	audio.stop_audition()
+	if phase == "menu": audio.set_mode("menu")
+
+func _pause_menu():
+	if phase == "menu": return
+	_modal("pause", "歇一歇，夜还在。")
+	_text(overlay_body, "守夜、声音和晨间镜头均已暂停。", 22, MUTED)
+	_button(overlay_body, "继续守望", _close_modal, true)
+	_button(overlay_body, "声音与画面", _show_settings)
+	_button(overlay_body, "再听一次重要的声音", func(): _school(false))
+	_button(overlay_body, "导出存档备份", _export_save)
+	_button(overlay_body, "导入存档备份", _import_panel)
+	_button(overlay_body, "返回题名", _return_menu)
+	_text(overlay_body, "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\n0 环听 · Space 敲鼓 · F 候声加速\nJ 手记 · L 街坊 · M 静音 · Esc 暂停", 19, MUTED)
+
+func _school(start_after: bool):
+	_modal("school", "先听，再敲。")
+	_text(overlay_body, "这一小段练习不计入九夜。先把音量调到舒服，再试听几种需要辨认的声音。", 23)
+	_text(overlay_body, "没有一种声音能够单独判定敌情。听方向、节奏、组合；字幕与声音同步，随时可翻手记。", 19, GOLD)
+	for sample in SCHOOL:
+		var row = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		overlay_body.add_child(row)
+		var kind = str(sample[0])
+		var play = _button(row, "试听 · " + sample[1], func(): audio.preview(kind))
+		play.custom_minimum_size.x = 205
+		var column = VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(column)
+		_text(column, sample[2], 18, GOLD)
+		_text(column, sample[3], 18)
+	_button(overlay_body, "另听犬吠", func(): audio.preview("dog"))
+	_text(overlay_body, "进夜后：点选一个方向会听得更清；其他方向会变远、变闷。可以随时换方向。\n声音练习不会揭示任何一夜的答案。", 19, MUTED)
+	_button(overlay_body, "我准备好了 · 开始守夜" if start_after else "听好了 · 返回", func():
+		settings.tutorial_seen = true
+		WatchStore.atomic_json(WatchStore.SETTINGS, settings)
+		_close_modal()
+		if start_after: _start_run(), true)
+
+func _show_settings():
+	_modal("settings", "听见海，也看得清。")
+	for pair in [["volume", "总音量"], ["ambience", "海风与潮声"], ["effects", "声音线索"], ["music", "晨间音乐"]]:
+		var key = str(pair[0])
+		_text(overlay_body, pair[1], 20, GOLD)
+		var slider = HSlider.new()
+		slider.min_value = 0
+		slider.max_value = 1
+		slider.step = .01
+		slider.value = settings[key]
+		slider.custom_minimum_size.y = 32
+		slider.value_changed.connect(func(value):
+			settings[key] = value
+			_apply_settings())
+		overlay_body.add_child(slider)
+	for pair in [["mute", "静音（M）"], ["waves", "显示声音方向波纹"], ["large_text", "更大的文字"], ["reduced_motion", "减少镜头移动与闪烁"], ["low_quality", "轻量画面（推荐低配置设备）"]]:
+		var key = str(pair[0])
+		var check = CheckButton.new()
+		check.text = pair[1]
+		check.button_pressed = settings[key]
+		check.custom_minimum_size.y = 45
+		check.toggled.connect(func(value):
+			settings[key] = value
+			_apply_settings())
+		overlay_body.add_child(check)
+	_button(overlay_body, "试听当前音量 · 海浪", func(): audio.preview("surf"))
+	_button(overlay_body, "导入存档备份", _import_panel)
+	_text(overlay_body, "聆听阶段不播放背景音乐。线索出现时，海风会轻轻退后。\n字幕始终保留。波纹反映正在播放的声音，不显示隐藏敌情。", 18, MUTED)
+
+func _apply_settings():
+	audio.configure(settings)
+	world.set_quality(settings.low_quality, settings.reduced_motion)
+	theme.default_font_size = 25 if settings.large_text else 21
+	_resize_text(ui)
+	WatchStore.atomic_json(WatchStore.SETTINGS, settings)
+
+func _resize_text(node: Node):
+	if node is Label and node.has_meta("base_size"):
+		node.add_theme_font_size_override("font_size", int(node.get_meta("base_size") * (1.18 if settings.large_text else 1.0)))
+	for child in node.get_children(): _resize_text(child)
+
+func _show_journal():
+	_modal("journal", "更簿 · 听过的夜")
+	if state.is_empty():
+		_text(overlay_body, "还未入夜。", 23)
+		return
+	if phase in ["night", "long"]:
+		_text(overlay_body, "本夜 · " + ndata.title, 24, GOLD)
+		var entries = ndata.clues.filter(func(c): return c.id in heard)
+		if entries.is_empty(): _text(overlay_body, "潮声还未送来别的消息。", 20)
+		for c in entries:
+			_text(overlay_body, "%s · %s" % [_direction_name(c.direction), c.clear if observations.get(c.id, false) else c.vague], 20)
+	for r in state.history:
+		_space(overlay_body, 12)
+		_text(overlay_body, "第%s夜 · %s" % [NIGHT_WORDS[int(r.night) - 1], r.title], 25, GOLD)
+		_text(overlay_body, r.heading + "\n" + r.body, 21)
+		_text(overlay_body, "敲鼓" if r.alarm else "沉默", 17, MUTED)
+		for p in r.lost: _text(overlay_body, "失去：%s · %s" % [p.name, p.street], 20, Color("d6a091"))
+		_text(overlay_body, r.morning.text + ("\n" + r.morning.response if not r.morning.response.is_empty() else ""), 20)
+		for line in r.damage: _text(overlay_body, line, 18, MUTED)
+
+func _show_roster():
+	_modal("roster", "街坊 · 每一扇门后的人")
+	var people = WatchRules.story().RESIDENTS if state.is_empty() else state.residents
+	for p in people:
+		var living = p.get("alive", true)
+		_text(overlay_body, "%s  ·  %s" % [p.name, p.street], 24, GOLD if living else Color("9a8d87"))
+		_text(overlay_body, p.role + ("\n第%s夜后，这扇门没有再打开。" % NIGHT_WORDS[int(p.lostOn) - 1] if not living else ""), 19, MUTED)
+
+func _show_collection():
+	_modal("collection", "灯火集")
+	var found = WatchStore.read_json(WatchStore.COLLECTION)
+	if not found is Array: found = []
+	for id in WatchRules.story().ENDINGS:
+		var ending = WatchRules.story().ENDINGS[id]
+		_text(overlay_body, ending.title if id in found else "尚未点亮", 29, GOLD if id in found else MUTED)
+		if id in found: _text(overlay_body, ending.subtitle, 21)
+	_text(overlay_body, "有些夜，需要再听一次。", 19, MUTED)
+
+func _show_credits():
+	_modal("credits", "制作与素材")
+	_text(overlay_body, "《更》 · THE NIGHT WATCH", 30, GOLD)
+	_text(overlay_body, "设计署名：望秦社\n原生 Godot 4.5 迁移版 · 九夜守望", 22)
+	_text(overlay_body, "海浪实录：mnalis · CC BY 3.0\n犬吠实录：Amada44 · CC BY-SA 3.0\n砂砾脚步：Gravity Sound · CC BY 4.0", 21)
+	_text(overlay_body, "实录经过裁切、滤波、淡入淡出与音量调整；犬吠改编文件仍以 CC BY-SA 3.0 发布。其余声音及晨间短乐由程序合成。本版没有使用 MiniMax 或 Suno 生成素材。", 20)
+	_text(overlay_body, "字体：Noto Serif SC · SIL Open Font License 1.1\n程序与原创程序材质：MIT\n引擎：Godot Engine · MIT", 21)
+	_text(overlay_body, "完整来源、许可证和处理方式随游戏附在 AUDIO_CREDITS.md 与 LICENSES/ 目录。", 19, MUTED)
+	_text(overlay_body, Engine.get_license_text(), 16, MUTED)
+
+func _return_menu():
+	_persist()
+	_close_modal()
+	cached_save = WatchStore.load_run()
+	menu.queue_free()
+	_build_menu()
+	_resize()
+	_show_menu()
+
+func _export_save():
+	_persist()
+	var data = WatchStore.envelope(state, _session())
+	var content = JSON.stringify(data, "  ")
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(content.to_utf8_buffer(), "geng-save.json", "application/json")
+		_notify("存档备份已交给浏览器下载。")
+		return
+	dialog = FileDialog.new()
+	dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.filters = PackedStringArray(["*.json ; 守夜存档"])
+	dialog.current_file = "geng-save.json"
+	dialog.file_selected.connect(func(path):
+		var file = FileAccess.open(path, FileAccess.WRITE)
+		if file:
+			file.store_string(content)
+			_notify("已导出存档。")
+		else: _notify("无法写入所选文件。"))
+	ui.add_child(dialog)
+	dialog.popup_centered_ratio(.8)
+	dialog.close_requested.connect(dialog.queue_free)
+
+func _import_panel():
+	_modal("import", "导入守夜存档")
+	_text(overlay_body, "打开备份 JSON，粘贴其全部内容。确认通过后会替换本地进度；读取失败时保留原存档。", 21)
+	var edit = TextEdit.new()
+	edit.custom_minimum_size.y = 220
+	edit.placeholder_text = "粘贴 geng-save.json 的内容"
+	overlay_body.add_child(edit)
+	_button(overlay_body, "校验并导入", func():
+		if edit.text.to_utf8_buffer().size() > WatchStore.LIMIT:
+			_notify("备份超过 1 MiB，无法导入。")
+			return
+		var data = JSON.parse_string(edit.text)
+		if not WatchStore.validate_session(data):
+			_notify("备份格式或进度不完整，未替换当前存档。")
+			return
+		_close_modal()
+		_restore(data)
+		_persist()
+		_notify("已恢复守夜进度。"), true)
+
+func _notify(message: String):
+	toast.text = message
+	toast_left = 5.0
+	toast.show()
+	ui.move_child(toast, ui.get_child_count() - 1)
+
+func _input(event):
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	var key = event.physical_keycode
+	if key == KEY_ESCAPE:
+		if is_instance_valid(overlay): _close_modal()
+		elif phase != "menu": _pause_menu()
+		get_viewport().set_input_as_handled()
+		return
+	if is_instance_valid(overlay): return
+	if key == KEY_M:
+		settings.mute = not settings.mute
+		_apply_settings()
+		_notify("声音已关闭；字幕保留。" if settings.mute else "声音已恢复。")
+	elif key == KEY_J and phase != "menu": _show_journal()
+	elif key == KEY_L and phase != "menu": _show_roster()
+	elif phase == "dawn" and key == KEY_ENTER: _skip_cinema()
+	elif phase == "night":
+		match key:
+			KEY_1, KEY_A: _set_focus("west")
+			KEY_2, KEY_W: _set_focus("sea")
+			KEY_3, KEY_D: _set_focus("east")
+			KEY_4, KEY_S: _set_focus("town")
+			KEY_0: _set_focus(focus)
+			KEY_SPACE: _strike()
+			KEY_F: _toggle_speed()
+			_: return
+	else: return
+	get_viewport().set_input_as_handled()
+
+func _quit():
+	if closing: return
+	closing = true
+	set_process(false)
+	_persist()
+	audio.shutdown()
+	# The mixer retires stopped Ogg playback asynchronously. Keep the tree
+	# alive briefly so a normal window close also releases looping decoders.
+	await get_tree().create_timer(.15).timeout
+	get_tree().quit()
+
+func _notification(what):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_quit()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if is_node_ready() and phase in ["night", "long", "dawn"] and not is_paused: _pause_menu()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		if is_node_ready(): _persist()
