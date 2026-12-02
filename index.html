@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091820">
+  <meta name="description" content="《更》：九个夜晚，一面鼓。在海声与人声之间，为一座镇子承担判断的重量。Three.js 叙事决策游戏。">
+  <title>更 · The Night Watch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23091820'/%3E%3Ctext x='32' y='46' text-anchor='middle' fill='%23d7b47c' font-size='44' font-family='serif'%3E更%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body data-phase="menu">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <main id="app">
+    <section id="menu-screen" class="screen menu-screen" aria-label="游戏主菜单">
+      <header class="menu-header"><span class="studio">望 秦 社 <i></i> 作品</span><button class="text-button" data-action="about">关于《更》</button></header>
+      <div class="title-block">
+        <p class="eyebrow">一场关于声音与信任的守望</p>
+        <div class="title-lockup"><h1>更</h1><div class="title-side"><span>九夜</span><b></b><span>一面鼓</span></div><span class="seal" aria-hidden="true">守<br>望</span></div>
+        <p class="english-title">THE NIGHT WATCH</p>
+        <p class="menu-quote">你守的不是城墙，<br>是城墙后的人。</p>
+        <div class="menu-actions">
+          <button id="continue-button" class="primary-button" data-action="continue" hidden>继续守更 <span id="continue-night"></span></button>
+          <button id="begin-button" class="primary-button" data-action="new">提灯上墙 <span>开始九夜</span></button>
+          <div class="menu-secondary"><button class="text-button" data-action="guide">如何守夜</button><span>·</span><button class="text-button" data-action="settings">声音与画面</button><span>·</span><button class="text-button" data-action="collection">已历之更</button></div>
+        </div>
+      </div>
+      <div class="vertical-poem" aria-hidden="true">海的那边，不只有海。</div>
+      <footer class="menu-footer"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 12H2v8h5v-8H4Zm16 0h2v8h-5v-8h3Z"/></svg><span>建议佩戴耳机 · 亦可通过字幕完整游玩</span></p><span>明初 · 东南沿海 <b>九夜 / 约 15—25 分钟</b></span></footer>
+    </section>
+
+    <section id="game-screen" class="screen game-screen" hidden aria-label="守更">
+      <header class="game-header">
+        <div class="night-heading"><button class="brand-button" data-action="pause" aria-label="暂停游戏">更</button><div><p id="night-kicker" class="eyebrow">第一夜 · 入更</p><h2 id="night-title">海风初起</h2></div></div>
+        <div id="night-progress" class="night-progress" aria-label="九夜进程"></div>
+        <div class="header-tools"><button id="trust-button" class="trust-button" data-action="ledger" aria-label="查看信任与人命账本"><span>乡里信任</span><strong id="trust-value">70</strong><span id="trust-caption">闻鼓即起</span></button><button class="icon-button audio-toggle" data-action="mute" aria-label="关闭声音" title="声音开关 (M)"></button><button class="icon-button" data-action="pause" aria-label="暂停与设置" title="暂停 (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
+      </header>
+      <div id="night-content" class="night-content">
+        <div class="night-aside"><span>宁村所 · 海墙</span><span id="watch-period">初更</span></div>
+        <section id="live-caption" class="live-caption" aria-label="当前声音字幕" aria-live="polite" aria-atomic="true"><p class="caption-location" id="caption-location">墙外，是一整片海。</p><p id="caption-text">先听一听。每一种声音，都可能有另一种来处。</p><span id="caption-status">选择方向，凝神细听</span></section>
+        <div id="sound-rings" class="sound-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+        <section class="listen-panel" aria-label="选择聆听方向">
+          <div class="listen-label"><span id="focus-label">凝神何处</span><button class="text-button small" data-action="unfocus">听四方 <kbd>0</kbd></button></div>
+          <div id="direction-controls" class="direction-controls"></div>
+          <p id="focus-hint" class="focus-hint">听清这一边，另一边便远了。</p>
+        </section>
+        <div class="night-actions"><button id="drum-button" class="drum-button" data-action="drum" aria-label="击鼓示警，每夜仅一次"><span class="drum-ring"><span>鼓</span></span><strong>击鼓示警</strong><small>每夜仅一次 <kbd>Space</kbd></small></button></div>
+        <footer class="watch-footer"><button class="journal-link" data-action="journal"><span class="journal-mark">录</span><span>听闻札记 <small id="heard-count">尚无听闻</small></span><kbd>J</kbd></button><div class="time-control"><div class="time-meta"><span id="time-label">距天明</span><span id="time-remaining">01:30</span></div><div class="time-track" role="progressbar" aria-label="夜晚进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="time-progress"><i id="time-fill"></i></div><button class="speed-button" data-action="speed" title="切换时间流速 (F)">时间 ×<span id="speed-value">1</span></button></div><button id="silence-button" class="silence-button" data-action="silence">守至天明 <span>今夜不敲</span></button></footer>
+      </div>
+    </section>
+
+    <section id="intro-screen" class="screen intro-screen" hidden aria-labelledby="intro-title"><div class="intro-content"><p id="intro-kicker" class="eyebrow">第一夜</p><h2 id="intro-title">海风初起</h2><div class="intro-rule"></div><p id="intro-text"></p><div id="intro-context" class="intro-context"></div><button class="primary-button" data-action="start-night">开始守夜 <span>听海</span></button><p class="intro-note">敲鼓唤醒一座镇子。沉默，也是一种判断。</p></div><button class="intro-menu text-button" data-action="menu">返回主菜单</button></section>
+
+    <section id="long-screen" class="screen long-screen" hidden aria-label="长夜"><div class="long-content"><p id="long-kicker" class="eyebrow">鼓声入海</p><p id="long-line" aria-live="polite">……</p><span id="long-note">今夜的决断，已无法收回。</span><button id="long-skip" class="text-button" data-action="skip-long" hidden>等到天明</button></div></section>
+
+    <section id="morning-screen" class="screen morning-screen" hidden aria-label="天明结算"><div class="morning-layout"><aside class="morning-aside"><p id="morning-kicker" class="eyebrow">第一夜之后</p><h2>天<br>明</h2><p>躲过的灾，<br>没有形状。</p><div class="morning-seal">更录</div></aside><article class="morning-body"><p id="report-outcome" class="eyebrow">平安无事</p><h3 id="report-heading"></h3><p id="report-body" class="report-body"></p><div id="report-people" class="report-people"></div><div id="report-trust" class="report-trust"></div><section class="morning-event"><span class="event-label">街巷之间</span><p id="morning-story"></p><div id="morning-choices" class="morning-choices"></div><p id="morning-response" class="morning-response" hidden></p></section><div class="morning-bottom"><button class="text-button" data-action="ledger">翻看人名册</button><button id="next-night-button" class="primary-button" data-action="next-night">再上一更 <span>第二夜</span></button></div></article></div></section>
+
+    <section id="ending-screen" class="screen ending-screen" hidden aria-labelledby="ending-title"><div class="ending-content"><p id="ending-kicker" class="eyebrow">九夜已尽 · 灯火未熄</p><h2 id="ending-title"></h2><p id="ending-subtitle"></p><div id="ending-prose" class="ending-prose"></div><div id="ending-legacy" class="ending-legacy"></div><div id="ending-summary" class="ending-summary"></div><div class="ending-actions"><button class="primary-button" data-action="new">重守九夜 <span>新的海声</span></button><button class="text-button" data-action="ledger">这些人的名字</button><button class="text-button" data-action="export-record">带走更录</button><button class="text-button" data-action="about">创作与文化</button><button class="text-button" data-action="menu">返回主菜单</button></div></div></section>
+  </main>
+  <dialog id="overlay" class="overlay" aria-labelledby="overlay-title"><div class="dialog-top"><p id="dialog-kicker" class="eyebrow">更 · 守夜手记</p><button class="close-button" data-action="close" aria-label="关闭">×</button></div><h2 id="overlay-title"></h2><div id="overlay-content"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="load-message" class="load-message"><span>更</span><p>点一盏灯，等一场海风。</p></div>
+  <noscript><div class="no-script">《更》需要启用 JavaScript。请使用现代 Chrome、Edge、Firefox 或 Safari 浏览器打开 Play.html。</div></noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

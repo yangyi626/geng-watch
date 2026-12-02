@@ -1,0 +1,14 @@
+《更》· 完整 Three.js 工程
+
+先解压整个文件夹，再双击 Play.html。
+Windows 也可双击 start-game.bat。
+
+游玩不需要联网，不需要安装 npm 或 Node.js。
+首次点击“提灯上墙”后开启声音。字幕可独立支持全部剧情。
+
+开发说明、操作表、功能列表：README.md
+原始设计：docs/ORIGINAL_DESIGN.md
+验证结果与限制：docs/TEST_REPORT.md
+
+源码入口 index.html 需要本地 HTTP 服务器。
+直接双击游玩请使用已经打包的 Play.html。
