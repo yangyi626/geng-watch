@@ -6,16 +6,6 @@ const INK = Color("0b1720")
 const PAPER = Color("ede4d2")
 const MUTED = Color("a5b4b7")
 const NIGHT_WORDS = ["一", "二", "三", "四", "五", "六", "七", "八", "九"]
-const SCHOOL = [
-	["surf", "潮与风", "环境底声", "浪有起伏，也有空隙。它一直在场，本身不能证明有船。"],
-	["oar", "木橹入水", "留意节奏", "注意水声之间的间隔。反复同拍、多处呼应才更值得警惕；归船也会有橹声。"],
-	["oar_group", "多点橹声同拍", "比较两种橹声", "再和单橹比较：几处水声同时入水，但同拍本身仍不能替你作决定。"],
-	["metal", "铁器轻碰", "留意组合", "铁环、桶与兵器都可能发响。把它和同方向的橹声、脚步放在一起听。"],
-	["bird", "鸟叫与狗吠", "容易误判", "突然响起不等于危险。动物会被浪、归人和风惊动。可再试听犬吠。"],
-	["whisper", "人声低语", "需要靠近听", "听低语里词句之间的空白。专注会让人声更清；呼名仍需要和其他声音一起判断。"],
-	["drum", "更鼓", "唯一的决断", "每夜只能敲一次。鼓声一落，聆听结束。信任决定有多少人愿意上墙。"]
-]
-
 var world: WatchWorld
 var audio: WatchAudio
 var ui: Control
@@ -73,6 +63,9 @@ var toast_left = 0.0
 var grade: ColorRect
 var dialog: FileDialog
 var closing = false
+var prologue: WatchPrologue
+var prologue_start_after = true
+var prologue_return: Dictionary = {}
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -201,11 +194,11 @@ func _build_menu():
 	_space(menu_column, 15)
 	_text(menu_column, "你唯一的武器，是一面鼓。\n你唯一的敌人，是不确定。", 25)
 	_space(menu_column, 18)
-	_button(menu_column, "续 上 一 更" if not cached_save.is_empty() else "先 听 一 听 · 开 始 守 夜", _menu_start, true)
+	_button(menu_column, "续 上 一 更" if not cached_save.is_empty() else "登 上 鼓 楼", _menu_start, true)
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	menu_column.add_child(row)
-	_button(row, "辨声练习", func(): _school(false))
+	_button(row, "上更之前", func(): _school(false))
 	_button(row, "设置", _show_settings)
 	_button(row, "灯火集", _show_collection)
 	_button(row, "制作", _show_credits)
@@ -328,6 +321,7 @@ func _build_cinema():
 
 func _resize():
 	if not is_instance_valid(ui): return
+	if is_instance_valid(prologue): prologue._layout()
 	var size = get_viewport().get_visible_rect().size
 	var w = size.x
 	var h = size.y
@@ -352,6 +346,7 @@ func _resize():
 		p.size = Vector2(minf(860, w - 48), h - 110)
 
 func _show_menu():
+	_clear_prologue()
 	phase = "menu"
 	menu.show()
 	hud.hide()
@@ -364,10 +359,8 @@ func _show_menu():
 func _menu_start():
 	if not cached_save.is_empty():
 		_restore(cached_save)
-	elif not settings.tutorial_seen:
-		_school(true)
 	else:
-		_start_run()
+		_school(true)
 
 func _confirm_new():
 	_modal("new", "另起一局")
@@ -377,6 +370,7 @@ func _confirm_new():
 		_school(true), true)
 
 func _start_run(seed_text = ""):
+	_clear_prologue()
 	state = WatchRules.create_run(seed_text)
 	observations.clear()
 	menu.hide()
@@ -412,7 +406,7 @@ func _begin_night():
 	audio.set_focus("")
 	_update_hud()
 	if ndata.has("lesson"):
-		_notify(ndata.lesson)
+		_notify("陈伯的脚步声已经下了石阶。海声还在。" if int(ndata.number) == 1 else ndata.lesson)
 		toast_left = 8.0
 	_persist()
 
@@ -628,7 +622,7 @@ func _update_caption():
 		wave_bars[id].value = level * (72 if settings.reduced_motion else (72 + sin(elapsed * 7.3) * 22))
 	if active.is_empty():
 		caption_source.text = "环 听 · 0 恢复" if focus.is_empty() else "专注 · " + _direction_name(focus)
-		caption.text = (ndata.opening + ("\n" + ndata.context if not ndata.context.is_empty() else "")) if elapsed < 10 else "潮声还在。留意不同方向的声音，也留意它们之间的空白。"
+		caption.text = ("城里的门都关了。灯还亮着，鼓槌压在你的掌心里。" if int(ndata.number) == 1 else ndata.opening) if elapsed < 10 else "海风把灯芯吹斜了。你侧耳，等下一阵动静。"
 	else:
 		var lines: Array[String] = []
 		active.sort_custom(func(a, b): return a.direction == focus and b.direction != focus)
@@ -701,6 +695,7 @@ func _restore(saved: Dictionary):
 	if not WatchStore.validate_session(saved):
 		_notify("存档无法读取。原存档未被替换。")
 		return
+	_clear_prologue()
 	state = saved.state.duplicate(true)
 	var session = saved.session.duplicate(true)
 	observations = session.get("observations", {}).duplicate()
@@ -795,42 +790,55 @@ func _close_modal():
 func _pause_menu():
 	if phase == "menu": return
 	_modal("pause", "歇一歇，夜还在。")
-	_text(overlay_body, "守夜、声音和晨间镜头均已暂停。", 22, MUTED)
+	_text(overlay_body, "陈伯的声音和海风暂时停了。" if phase == "prologue" else "守夜、声音和晨间镜头均已暂停。", 22, MUTED)
 	_button(overlay_body, "继续守望", _close_modal, true)
 	_button(overlay_body, "声音与画面", _show_settings)
-	_button(overlay_body, "再听一次重要的声音", func(): _school(false))
-	_button(overlay_body, "导出存档备份", _export_save)
-	_button(overlay_body, "导入存档备份", _import_panel)
+	if phase != "prologue":
+		_button(overlay_body, "回想陈伯的叮嘱", func(): _school(false))
+		_button(overlay_body, "导出存档备份", _export_save)
+		_button(overlay_body, "导入存档备份", _import_panel)
 	_button(overlay_body, "返回题名", _return_menu)
 	_text(overlay_body, "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\n0 环听 · Space 敲鼓 · F 候声加速\nJ 手记 · L 街坊 · M 静音 · Esc 暂停", 19, MUTED)
 
 func _school(start_after: bool):
-	_modal("school", "先听，再敲。")
-	_text(overlay_body, "这一小段练习不计入九夜。先把音量调到舒服，再试听几种需要辨认的声音。", 23)
-	_text(overlay_body, "没有一种声音能够单独判定敌情。听方向、节奏、组合；字幕与声音同步，随时可翻手记。", 19, GOLD)
-	for sample in SCHOOL:
-		var row = HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		overlay_body.add_child(row)
-		var kind = str(sample[0])
-		var play = _button(row, "试听 · " + sample[1], func(): audio.preview(kind))
-		play.custom_minimum_size.x = 205
-		var column = VBoxContainer.new()
-		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(column)
-		_text(column, sample[2], 18, GOLD)
-		_text(column, sample[3], 18)
-	_button(overlay_body, "另听犬吠", func(): audio.preview("dog"))
-	_text(overlay_body, "进夜后：点选一个方向会听得更清；其他方向会变远、变闷。可以随时换方向。\n声音练习不会揭示任何一夜的答案。", 19, MUTED)
-	_button(overlay_body, "我准备好了 · 开始守夜" if start_after else "听好了 · 返回", func():
-		settings.tutorial_seen = true
-		WatchStore.atomic_json(WatchStore.SETTINGS, settings)
-		_close_modal()
-		if start_after: _start_run(), true)
+	# This is an in-world memory, including when revisited from a paused watch.
+	prologue_return = WatchStore.envelope(state.duplicate(true), _session()) if phase in ["night", "long", "dawn", "ending"] and not state.is_empty() else {}
+	prologue_start_after = start_after
+	_close_modal()
+	phase = "prologue"
+	menu.hide()
+	hud.hide()
+	cinema.hide()
+	black.hide()
+	ending_layer.hide()
+	cinema_video.stop()
+	cinema_video.stream = null
+	if is_instance_valid(prologue): prologue.queue_free()
+	prologue = WatchPrologue.new()
+	ui.add_child(prologue)
+	prologue.completed.connect(_finish_prologue)
+	prologue.setup(self)
+
+func _clear_prologue():
+	if is_instance_valid(prologue):
+		prologue.finished = true
+		prologue.queue_free()
+	prologue = null
+	prologue_return = {}
+
+func _finish_prologue():
+	if is_instance_valid(prologue): prologue.queue_free()
+	prologue = null
+	settings.tutorial_seen = true
+	WatchStore.atomic_json(WatchStore.SETTINGS, settings)
+	if prologue_start_after: _start_run()
+	elif not prologue_return.is_empty(): _restore(prologue_return)
+	else: _show_menu()
+	prologue_return = {}
 
 func _show_settings():
 	_modal("settings", "听见海，也看得清。")
-	for pair in [["volume", "总音量"], ["ambience", "海风与潮声"], ["effects", "声音线索"], ["dialogue", "晨间旁白"], ["music", "晨间音乐"]]:
+	for pair in [["volume", "总音量"], ["ambience", "海风与潮声"], ["effects", "声音线索"], ["dialogue", "人物说话"], ["music", "晨间音乐"]]:
 		var key = str(pair[0])
 		_text(overlay_body, pair[1], 20, GOLD)
 		var slider = HSlider.new()
@@ -976,6 +984,9 @@ func _notify(message: String):
 	ui.move_child(toast, ui.get_child_count() - 1)
 
 func _input(event):
+	if phase == "prologue" and is_instance_valid(prologue) and not is_instance_valid(overlay) and event is InputEventMouseButton:
+		if prologue.handle_input(event): get_viewport().set_input_as_handled()
+		return
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	var key = event.physical_keycode
 	if key == KEY_ESCAPE:
@@ -984,6 +995,9 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if is_instance_valid(overlay): return
+	if phase == "prologue" and is_instance_valid(prologue) and key != KEY_M:
+		if prologue.handle_input(event): get_viewport().set_input_as_handled()
+		return
 	if key == KEY_M:
 		settings.mute = not settings.mute
 		_apply_settings()
@@ -1021,6 +1035,6 @@ func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if is_node_ready() and phase in ["night", "long", "dawn"] and not is_paused: _pause_menu()
+		if is_node_ready() and phase in ["night", "long", "dawn", "prologue"] and not is_paused: _pause_menu()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		if is_node_ready(): _persist()

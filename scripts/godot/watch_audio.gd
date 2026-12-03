@@ -21,6 +21,7 @@ var muted = false
 var filters = {}
 var duck = 1.0
 var quiet_watch = false
+var prologue_tick = Time.get_ticks_msec()
 
 func _exit_tree():
 	shutdown()
@@ -99,6 +100,7 @@ func configure(settings: Dictionary):
 
 func set_mode(next_mode: String, from_time: float = 0):
 	active_mode = next_mode
+	prologue_tick = Time.get_ticks_msec()
 	stop_clues()
 	stop_audition()
 	narration.stop()
@@ -113,6 +115,10 @@ func set_mode(next_mode: String, from_time: float = 0):
 
 func narrate(outcome: String, first_watch: bool = false, from_time: float = 0):
 	var name = "first_watch_voice" if first_watch else "dawn_%s_voice" % outcome.replace("-", "_")
+	narrate_named(name, from_time)
+
+func narrate_named(name: String, from_time: float = 0):
+	narration.stop()
 	if not streams.has(name): return
 	narration.stream = streams[name]
 	narration_text = transcripts.get(name, "")
@@ -188,7 +194,14 @@ func long_night(alarm: bool):
 		_one_shot("steps", "Ambience", -12)
 		_one_shot("metal", "Ambience", -16)
 
+func _notification(what):
+	if what in [NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED]: prologue_tick = Time.get_ticks_msec()
+
 func _process(delta):
+	if active_mode == "prologue":
+		var now = Time.get_ticks_msec()
+		delta = maxf(0, (now - prologue_tick)/1000.0)
+		prologue_tick = now
 	music.volume_db = move_toward(music.volume_db, -7.0 if narration.playing else 0.0, delta * 8.0)
 	duck = move_toward(duck, .65 if not voices.is_empty() else 1.0, delta * .65)
 	for i in range(beds.size()):

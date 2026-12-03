@@ -25,6 +25,10 @@ var reduced_motion = false
 var low_quality = false
 var camera_target = Vector3(0.0, 4.5, -25.0)
 var camera_position = Vector3(-0.4, 5.25, 5.5)
+var prologue_person: Node3D
+var prologue_leaving = false
+var prologue_walk = 0.0
+var prologue_tick = Time.get_ticks_msec()
 var cinematic_time = 0.0
 var cinematic_outcome = "quiet"
 var dawn_props: Node3D
@@ -444,6 +448,8 @@ func set_focus(direction: String):
 
 func set_mode(next_mode: String):
 	mode = next_mode
+	prologue_tick = Time.get_ticks_msec()
+	if is_instance_valid(prologue_person): prologue_person.visible = mode == "prologue"
 	dawn_target = 1.0 if mode == "dawn" else 0.0
 	if mode == "dawn": cinematic_time = 0
 	else:
@@ -451,6 +457,27 @@ func set_mode(next_mode: String):
 		for key in residents:
 			if key.begins_with("figure"): residents[key].hide()
 	if mode == "ending": dawn_target = 0.65
+	if mode == "prologue": dawn_target = .08
+
+func begin_prologue():
+	set_mode("prologue")
+	update_town(WatchRules.create_run("before-the-watch"))
+	if not is_instance_valid(prologue_person):
+		prologue_person = _villager(Vector3(-4.1,3.62,.7), 1)
+		prologue_person.name = "ChenBo"
+	prologue_person.position = Vector3(-4.1,3.62,.7)
+	prologue_person.rotation_degrees.y = 180
+	prologue_person.show()
+	prologue_leaving = false
+	prologue_walk = 0
+
+func depart_prologue():
+	prologue_leaving = true
+	prologue_walk = 0
+
+func prologue_target(action: String) -> Vector3:
+	if action == "drum": return drum.global_position
+	return Vector3(-24,2.1,-24) if action == "west" else Vector3(0,2,-35)
 
 func update_town(state: Dictionary):
 	for p in state.residents:
@@ -512,8 +539,18 @@ func set_quality(low: bool, reduced: bool):
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if low else Environment.REFLECTION_SOURCE_SKY
 	water_material.set_shader_parameter("motion",0.0 if reduced else 1.0)
 
+func _notification(what):
+	if what in [NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED]: prologue_tick = Time.get_ticks_msec()
+
 func _process(delta):
+	if mode == "prologue":
+		var now = Time.get_ticks_msec()
+		delta = maxf(0, (now - prologue_tick)/1000.0)
+		prologue_tick = now
 	time += delta
+	if mode == "prologue" and prologue_leaving and is_instance_valid(prologue_person):
+		prologue_walk = minf(6.0, prologue_walk + delta)
+		prologue_person.position = Vector3(-4.1,3.62,.7).lerp(Vector3(-4.1,2.5,8),prologue_walk/6.0)
 	dawn = move_toward(dawn,dawn_target,delta*.18)
 	sky_material.set_shader_parameter("clock",time if not reduced_motion else 0.0)
 	sky_material.set_shader_parameter("dawn",dawn)
@@ -563,6 +600,8 @@ func _process(delta):
 	elif focus_direction == "west": target = Vector3(-24,2.1,-24)
 	elif focus_direction == "east": target = Vector3(32,2,-32)
 	elif focus_direction == "town": target = Vector3(0,1.8,25)
+	elif mode == "prologue" and focus_direction == "lamp": target = Vector3(-3.1,4.2,1.1)
+	elif mode == "prologue" and focus_direction == "drum": target = drum.global_position
 	if mode == "dark":
 		target = Vector3(0,4.1,-28)
 	var factor = 1.0 if reduced_motion else 1.0-exp(-delta*2.5)

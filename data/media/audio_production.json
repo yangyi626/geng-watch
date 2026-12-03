@@ -372,6 +372,176 @@
           "lufs": -20
         }
       ]
+    },
+    {
+      "name": "prologue-arrival-v1",
+      "provider": "minimax-tts",
+      "purpose": "陈伯带阿更上鼓楼：arrival",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "今晚，换你上更。<#0.6#>街坊的门都关了，<#0.4#>这盏灯，给你留着。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "今晚，换你上更。 街坊的门都关了， 这盏灯，给你留着。",
+      "outputs": [
+        {
+          "name": "prologue_arrival",
+          "file": "assets/audio/prologue_arrival.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "prologue-sea-v1",
+      "provider": "minimax-tts",
+      "purpose": "陈伯带阿更上鼓楼：sea",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "听见了吗？<#0.4#>这是海浪。<#0.6#>潮会一遍一遍拍墙，<#0.4#>不必为它叫醒人。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "听见了吗？ 这是海浪。 潮会一遍一遍拍墙， 不必为它叫醒人。",
+      "outputs": [
+        {
+          "name": "prologue_sea",
+          "file": "assets/audio/prologue_sea.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "prologue-oar-v1",
+      "provider": "minimax-tts",
+      "purpose": "陈伯带阿更上鼓楼：oar",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "西埠那点灯，是收网的船。<#0.6#>你听，橹入水的时候，和浪不一样。<#0.7#>可归船有橹，陌生的船，也有。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "西埠那点灯，是收网的船。 你听，橹入水的时候，和浪不一样。 可归船有橹，陌生的船，也有。",
+      "outputs": [
+        {
+          "name": "prologue_oar",
+          "file": "assets/audio/prologue_oar.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "prologue-drum-v1",
+      "provider": "minimax-tts",
+      "purpose": "陈伯带阿更上鼓楼：drum",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "这面鼓，能把一条街的人叫起来。<#0.6#>试一下吧，轻一点。<#0.8#>上了更，这一响，可收不回去。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "这面鼓，能把一条街的人叫起来。 试一下吧，轻一点。 上了更，这一响，可收不回去。",
+      "outputs": [
+        {
+          "name": "prologue_drum",
+          "file": "assets/audio/prologue_drum.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "prologue-departure-v1",
+      "provider": "minimax-tts",
+      "purpose": "陈伯带阿更上鼓楼：departure",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "好。<#0.6#>我下去了。<#0.7#>认不准，就再听一会儿。<#0.6#>今晚，守着他们。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "好。 我下去了。 认不准，就再听一会儿。 今晚，守着他们。",
+      "outputs": [
+        {
+          "name": "prologue_departure",
+          "file": "assets/audio/prologue_departure.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
     }
   ]
 }
