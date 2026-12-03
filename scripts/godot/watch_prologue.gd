@@ -42,7 +42,7 @@ func setup(host: Node):
 	add_child(skip)
 	card = PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", game._style(Color(.02,.045,.056,.87)))
+	card.add_theme_stylebox_override("panel", game._link_box())
 	add_child(card)
 	var column = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 9)
@@ -62,7 +62,7 @@ func setup(host: Node):
 	column.add_child(dialogue)
 	gesture = Button.new()
 	gesture.add_theme_font_size_override("font_size", 19)
-	gesture.add_theme_stylebox_override("normal", game._style(Color(.025,.055,.064,.75), Color(.42,.39,.26,.7)))
+	gesture.add_theme_stylebox_override("normal", game._link_box())
 	gesture.pressed.connect(_gesture)
 	add_child(gesture)
 	game.world.begin_prologue()
@@ -146,6 +146,8 @@ func handle_input(event: InputEvent) -> bool:
 		var w = get_viewport_rect().size.x
 		if event.position.y < 95 or event.position.y > card.position.y - 10: return false
 		var action = str(story.stages[stage].action)
+		if event.position.distance_to(game.presentation.target_position(action)) < 165:
+			_gesture(); return true
 		if action == "sea" and event.position.x > w * .32:
 			look("sea"); return true
 		if action == "west" and event.position.x < w * .42:
@@ -189,8 +191,7 @@ func _layout():
 	card.size.y = height
 	if not gesture.visible: return
 	var action = str(story.stages[stage].action)
-	var target = game.world.prologue_target(action)
-	var point = game.world.camera.unproject_position(target)
+	var point = game.presentation.target_position(action)
 	gesture.size = Vector2(268, 46)
 	gesture.position = Vector2(clampf(point.x - 134, 24, size.x - 292), clampf(point.y + 28, 115, card.position.y - 62))
 

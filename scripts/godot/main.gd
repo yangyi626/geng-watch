@@ -1,10 +1,10 @@
 extends Node
 ## Native Godot controller: input, local persistence, cinematic dawns and accessible UI.
 
-const GOLD = Color("d4ba82")
-const INK = Color("0b1720")
-const PAPER = Color("ede4d2")
-const MUTED = Color("a5b4b7")
+const GOLD = Color("d7b472")
+const INK = Color("0b1318")
+const PAPER = Color("efe6d4")
+const MUTED = Color("a19d90")
 const NIGHT_WORDS = ["一", "二", "三", "四", "五", "六", "七", "八", "九"]
 var world: WatchWorld
 var audio: WatchAudio
@@ -41,10 +41,10 @@ var progress: ProgressBar
 var caption: Label
 var caption_source: Label
 var caption_panel: PanelContainer
-var direction_row: HBoxContainer
+var direction_row: Control
 var direction_buttons: Dictionary = {}
 var wave_bars: Dictionary = {}
-var action_row: HBoxContainer
+var action_row: Control
 var drum_button: Button
 var speed_button: Button
 var status_label: Label
@@ -63,6 +63,10 @@ var toast_left = 0.0
 var grade: ColorRect
 var dialog: FileDialog
 var closing = false
+var presentation: WatchPresentation
+var menu_glyph: Label
+var menu_seal: Label
+var menu_poem: Label
 var prologue: WatchPrologue
 var prologue_start_after = true
 var prologue_return: Dictionary = {}
@@ -100,13 +104,27 @@ func _fill(control: Control):
 	control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+func _paper_parent(parent: Node) -> bool:
+	return is_instance_valid(overlay) and (parent == overlay or overlay.is_ancestor_of(parent))
+
+func _link_box(color = Color(0,0,0,0), border = Color(0,0,0,0)) -> StyleBoxFlat:
+	var box = _style(color,border,0)
+	box.set_border_width_all(0)
+	box.content_margin_left = 6
+	box.content_margin_right = 6
+	box.content_margin_top = 4
+	box.content_margin_bottom = 4
+	return box
+
 func _text(parent: Node, value: String, size = 22, color = PAPER) -> Label:
 	var label = Label.new()
 	label.text = value
 	label.set_meta("base_size", size)
-	label.add_theme_font_size_override("font_size", int(size * (1.18 if settings.large_text else 1.0)))
+	label.add_theme_font_size_override("font_size", int(size * (1.22 if settings.large_text else 1.0)))
+	if _paper_parent(parent):
+		color = Color("372b20") if color == PAPER else (Color("865b34") if color == GOLD else Color("776a57"))
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .85))
+	label.add_theme_color_override("font_shadow_color", Color(0,0,0,0) if _paper_parent(parent) else Color(0,0,0,.8))
 	label.add_theme_constant_override("shadow_offset_y", 2)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -116,11 +134,18 @@ func _text(parent: Node, value: String, size = 22, color = PAPER) -> Label:
 func _button(parent: Node, value: String, callback: Callable, primary = false) -> Button:
 	var button = Button.new()
 	button.text = value
-	button.custom_minimum_size.y = 48
+	button.custom_minimum_size.y = 40
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if is_instance_valid(menu) and menu.is_ancestor_of(parent):
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if primary: button.text = "—  " + value
 	if primary:
-		button.add_theme_stylebox_override("normal", _style(Color("3c3427"), GOLD))
 		button.add_theme_color_override("font_color", GOLD)
+		button.add_theme_font_size_override("font_size", 23)
+	if _paper_parent(parent):
+		button.add_theme_color_override("font_color", Color("493626"))
+		button.add_theme_color_override("font_hover_color", Color("9a6035"))
+		button.add_theme_color_override("font_focus_color", Color("9a6035"))
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	return button
@@ -141,16 +166,20 @@ func _build_ui():
 	theme.default_font_size = 21
 	theme.set_color("font_color", "Label", PAPER)
 	for item in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var color = Color("12232b")
-		var border = Color("405052")
-		if item in ["hover", "focus"]: border = GOLD; color = Color("273731")
-		if item == "pressed": color = Color("3a3b2b")
-		if item == "disabled": color = Color("101a20")
-		theme.set_stylebox(item, "Button", _style(color, border))
+		var box = _link_box()
+		if item in ["hover", "focus", "pressed"]:
+			box.border_color = Color(.84,.70,.45,.5)
+			box.border_width_bottom = 1
+		theme.set_stylebox(item, "Button", box)
 	theme.set_color("font_color", "Button", PAPER)
-	theme.set_color("font_disabled_color", "Button", Color("657175"))
-	theme.set_stylebox("panel", "PanelContainer", _style(Color(.025, .055, .071, .94)))
+	theme.set_color("font_hover_color", "Button", GOLD)
+	theme.set_color("font_focus_color", "Button", GOLD)
+	theme.set_color("font_disabled_color", "Button", Color(.6,.58,.5,.35))
+	theme.set_stylebox("panel", "PanelContainer", _link_box())
 	ui.theme = theme
+	presentation = WatchPresentation.new()
+	ui.add_child(presentation)
+	presentation.setup(self)
 	grade = ColorRect.new()
 	_fill(grade)
 	var material = ShaderMaterial.new()
@@ -179,35 +208,44 @@ func _build_menu():
 	menu = Control.new()
 	_fill(menu)
 	ui.add_child(menu)
-	var shade = ColorRect.new()
-	shade.color = Color(.013, .033, .044, .72)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	shade.offset_right = 595
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.add_child(shade)
+	menu_glyph = _text(menu, "更", 132, PAPER)
+	menu_glyph.autowrap_mode = TextServer.AUTOWRAP_OFF
+	menu_seal = _text(menu, "", 12, PAPER)
+	menu_seal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var seal_box = _style(Color("a94536"),Color("a94536"),0)
+	seal_box.content_margin_left = 3
+	seal_box.content_margin_right = 3
+	seal_box.content_margin_top = 3
+	seal_box.content_margin_bottom = 3
+	menu_seal.add_theme_stylebox_override("normal", seal_box)
+	var seal_index = 0
+	for character in ["望","秦","社"]:
+		var seal_letter = _text(menu_seal,character,12,PAPER)
+		seal_letter.position = Vector2(5,5+seal_index*17)
+		seal_index += 1
+	menu_poem = _text(menu, "躲\n过\n的\n灾\n没\n有\n形\n状", 14, Color(.93,.9,.82,.46))
 	menu_column = VBoxContainer.new()
-	menu_column.add_theme_constant_override("separation", 10)
+	menu_column.add_theme_constant_override("separation", 13)
 	menu.add_child(menu_column)
-	_text(menu_column, "望 秦 社   ·   一 段 海 边 的 守 望", 16, GOLD)
-	_text(menu_column, "更", 118, PAPER)
-	_text(menu_column, "THE NIGHT WATCH", 17, GOLD)
-	_space(menu_column, 15)
-	_text(menu_column, "你唯一的武器，是一面鼓。\n你唯一的敌人，是不确定。", 25)
-	_space(menu_column, 18)
+	_text(menu_column, "T H E   N I G H T   W A T C H", 12, GOLD)
+	_space(menu_column, 10)
+	_text(menu_column, "你唯一的武器，是一面鼓。\n你唯一的敌人，是不确定。", 22)
+	_space(menu_column, 20)
 	_button(menu_column, "续 上 一 更" if not cached_save.is_empty() else "登 上 鼓 楼", _menu_start, true)
+	if not cached_save.is_empty(): _button(menu_column, "另 起 九 夜", _confirm_new)
 	var row = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 12)
 	menu_column.add_child(row)
-	_button(row, "上更之前", func(): _school(false))
-	_button(row, "设置", _show_settings)
-	_button(row, "灯火集", _show_collection)
-	_button(row, "制作", _show_credits)
-	if not cached_save.is_empty(): _button(menu_column, "另起一局", _confirm_new)
-	_text(menu_column, "九个夜晚  /  耳机更易辨方向  /  全程字幕", 16, MUTED)
-	var foot = _text(menu, "汤和信俗为真实文化背景，人物与情节均为艺术创作。", 14, MUTED)
+	for item in [["上更之前",func(): _school(false)],["设置",_show_settings],["灯火集",_show_collection],["制作",_show_credits]]:
+		var button = _button(row,item[0],item[1])
+		button.add_theme_font_size_override("font_size",15)
+		button.modulate.a = .65
+	_space(menu_column, 8)
+	_text(menu_column,"九 个 夜 晚  /  耳 机 听 海",13,Color(.93,.9,.82,.36))
+	var foot = _text(menu,"汤和信俗为真实文化背景，人物与情节均为艺术创作。",13,Color(.93,.9,.82,.35))
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	foot.offset_left = 30
-	foot.offset_top = -33
+	foot.offset_left = 32
+	foot.offset_top = -34
 
 func _build_hud():
 	hud = Control.new()
@@ -219,16 +257,21 @@ func _build_hud():
 	top.offset_top = 22
 	top.offset_right = -28
 	hud.add_child(top)
-	top_label = _text(top, "", 25, GOLD)
+	top_label = _text(top, "", 21, GOLD)
 	top_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	trust_label = _text(top, "", 18)
+	trust_label = _text(top, "", 15, Color(.93,.9,.82,.5))
 	trust_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	trust_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_button(top, "手记 J", _show_journal)
 	_button(top, "街坊 L", _show_roster)
 	_button(top, "暂停 Esc", _pause_menu)
+	for item in top.get_children():
+		if item is Button:
+			item.add_theme_font_size_override("font_size",15)
+			item.custom_minimum_size.y = 32
+			item.modulate.a = .6
 	progress = ProgressBar.new()
 	progress.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	progress.offset_top = 5
@@ -237,40 +280,41 @@ func _build_hud():
 	progress.offset_bottom = 8
 	progress.show_percentage = false
 	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	progress.add_theme_stylebox_override("background", _style(Color("1c3035")))
-	progress.add_theme_stylebox_override("fill", _style(GOLD, GOLD))
+	progress.add_theme_stylebox_override("background", _link_box(Color(.93,.9,.82,.15)))
+	progress.add_theme_stylebox_override("fill", _link_box(Color(.84,.70,.45,.7)))
 	hud.add_child(progress)
 	caption_panel = PanelContainer.new()
 	hud.add_child(caption_panel)
 	var column = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	caption_panel.add_child(column)
-	caption_source = _text(column, "", 16, GOLD)
+	caption_source = _text(column, "", 14, GOLD)
 	caption = _text(column, "", 23)
-	direction_row = HBoxContainer.new()
-	direction_row.add_theme_constant_override("separation", 10)
+	direction_row = Control.new()
+	_fill(direction_row)
 	hud.add_child(direction_row)
 	for d in WatchRules.story().DIRECTIONS:
 		var item = VBoxContainer.new()
-		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		item.custom_minimum_size = Vector2(180,50)
 		direction_row.add_child(item)
 		var id = str(d.id)
-		var button = _button(item, "%s  %s" % [d.key, d.label], func(): _set_focus(id))
+		var button = _button(item, d.label, func(): _set_focus(id))
 		button.tooltip_text = d.description + "。再次点击恢复环听。"
 		direction_buttons[id] = button
+		button.add_theme_font_size_override("font_size",18)
 		var bar = ProgressBar.new()
 		bar.custom_minimum_size.y = 3
 		bar.show_percentage = false
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bar.add_theme_stylebox_override("fill", _style(GOLD, GOLD))
-		bar.add_theme_stylebox_override("background", _style(Color("203136")))
+		bar.add_theme_stylebox_override("fill", _link_box(Color(.84,.70,.45,.45)))
+		bar.add_theme_stylebox_override("background", _link_box(Color(.93,.9,.82,.12)))
 		item.add_child(bar)
 		wave_bars[id] = bar
-	action_row = HBoxContainer.new()
-	action_row.add_theme_constant_override("separation", 12)
+	action_row = Control.new()
+	_fill(action_row)
 	hud.add_child(action_row)
-	drum_button = _button(action_row, "敲 鼓   Space", _strike, true)
-	drum_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	drum_button = _button(action_row, "落 槌\nSpace", _strike, true)
+	drum_button.add_theme_font_size_override("font_size",18)
 	speed_button = _button(action_row, "候声加速 F", _toggle_speed)
 	status_label = _text(hud, "一夜一次。敲鼓即结束聆听；沉默则守到天明。", 15, MUTED)
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -287,7 +331,7 @@ func _build_cinema():
 	cinema_video.finished.connect(_finish_optional_video)
 	cinema.add_child(cinema_video)
 	var upper = ColorRect.new()
-	upper.color = Color(.01, .02, .025, .9)
+	upper.color = Color(.01, .02, .025, 0)
 	upper.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	upper.offset_bottom = 77
 	upper.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -325,17 +369,40 @@ func _resize():
 	var size = get_viewport().get_visible_rect().size
 	var w = size.x
 	var h = size.y
-	menu_column.position = Vector2(56 if w > 900 else 28, maxf(50, (h - 600) / 2))
-	menu_column.size.x = minf(480, w - 56)
-	var content_width = minf(830, w - 48)
-	caption_panel.position = Vector2((w - content_width) / 2, h - 303)
-	caption_panel.size = Vector2(content_width, 110)
-	direction_row.position = Vector2((w - content_width) / 2, h - 171)
-	direction_row.size = Vector2(content_width, 59)
-	action_row.position = Vector2((w - content_width) / 2, h - 103)
-	action_row.size = Vector2(content_width, 51)
-	status_label.position = Vector2(20, h - 39)
-	status_label.size = Vector2(w - 40, 30)
+	var gx = w*.085
+	menu_seal.position = Vector2(gx+24,h*.35-65)
+	menu_seal.size = Vector2(24,65)
+	menu_glyph.position = Vector2(gx,h*.39)
+	menu_glyph.size = Vector2(154,190)
+	menu_poem.position = Vector2(gx+153,h*.43)
+	menu_poem.size = Vector2(26,230)
+	menu_column.position = Vector2(gx+195,maxf(70,h*.34))
+	menu_column.size.x = minf(440,w-gx-232)
+	var content_width = minf(930,w-64)
+	caption_panel.position = Vector2((w-content_width)/2,h-156)
+	caption_panel.size = Vector2(content_width,106)
+	direction_row.position = Vector2.ZERO
+	var points = {"west":Vector2(.12,.46),"sea":Vector2(.5,.28),"east":Vector2(.84,.46),"town":Vector2(.5,.72)}
+	for id in direction_buttons:
+		var item = direction_buttons[id].get_parent()
+		item.position = points[id]*size-Vector2(90,24)
+		item.size = Vector2(180,52)
+	action_row.position = Vector2.ZERO
+	drum_button.position = Vector2(w*.865-68,h*.70-35)
+	drum_button.size = Vector2(136,100)
+	speed_button.position = Vector2(w-200,h-40)
+	speed_button.size = Vector2(180,32)
+	speed_button.add_theme_font_size_override("font_size",14)
+	speed_button.modulate.a = .55
+	progress.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	progress.position = Vector2(-43,90)
+	progress.size = Vector2(3,82)
+	progress.fill_mode = ProgressBar.FILL_TOP_TO_BOTTOM
+	status_label.position = Vector2(28,h-39)
+	status_label.size = Vector2(w-280,28)
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	status_label.add_theme_font_size_override("font_size",13)
+	status_label.modulate.a = .45
 	if is_instance_valid(overlay):
 		var panel = overlay.get_node("Card")
 		panel.position = Vector2(maxf(20, (w - 760) / 2), 24)
@@ -599,7 +666,8 @@ func _update_hud():
 	for id in direction_buttons:
 		direction_buttons[id].get_parent().visible = id in ndata.get("directions", ["west", "sea", "east", "town"])
 		direction_buttons[id].disabled = phase != "night"
-		direction_buttons[id].modulate = GOLD if focus == id else Color.WHITE
+		direction_buttons[id].modulate = Color(1,1,1,1) if focus == id else Color(1,1,1,.55)
+		direction_buttons[id].add_theme_color_override("font_color", GOLD if focus == id else PAPER)
 	if phase == "long":
 		caption_source.text = "长 夜"
 		caption.text = "鼓声传向海面。你等着墙下的回应。" if alarm else "你没有敲鼓。天快亮了。"
@@ -757,6 +825,7 @@ func _modal(id: String, title: String):
 	dim.color = Color(.005, .012, .018, .78)
 	overlay.add_child(dim)
 	var card = PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _style(Color("e7dbc3"), Color("917954"),0))
 	card.name = "Card"
 	overlay.add_child(card)
 	var column = VBoxContainer.new()
@@ -1022,6 +1091,7 @@ func _quit():
 	if closing: return
 	closing = true
 	set_process(false)
+	if is_instance_valid(presentation): presentation.shutdown()
 	_persist()
 	cinema_video.stop()
 	cinema_video.stream = null

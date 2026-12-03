@@ -1,4 +1,4 @@
-# Godot 2.2 迁移与验证
+# Godot 2.3 迁移与验证
 
 当前原生版本加入用户补充的九夜曲线、实际中文人声/音效/器乐和两段晨间影片；规则版本 1 的历史存档仍按原规则复盘。当前验证结果以 `VALIDATION.md` 为准。
 
@@ -100,3 +100,7 @@ XDG_DATA_HOME=/tmp/geng-godot-test-media xvfb-run -a /path/to/godot --path . --a
 ```
 
 当前媒体的实测 API、采用、来源与条款见 `MEDIA_PIPELINE.md`、`../AUDIO_CREDITS.md` 和 `../MEDIA_CREDITS.md`。
+
+## 2.3 视觉
+
+场景画面改为用户提供的美术与 Godot 动态表现，原三维相机继续支持空间音频。标题、方位、对白和纸色更簿沿参考重排；规则、配音、音效、音乐、存档与原有影片保留。分镜见 VISUAL_DIRECTION.md。

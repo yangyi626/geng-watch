@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "name": "tower_night",
+      "file": "assets/art/tower_night.jpg",
+      "source": "User-provided the_night_watch (3).html embedded scene artwork",
+      "sha256": "1ebab95037780c00b0fcc5888f95ec2a5a96b2959d861b198f3fcd8b0b4b9121",
+      "use": "Scene reference artwork with original Godot lighting, motion and interface",
+      "license": "User-provided reference asset; no CC0 claim"
+    },
+    {
+      "name": "harbor_dusk",
+      "file": "assets/art/harbor_dusk.jpg",
+      "source": "User-provided the_night_watch (3).html embedded scene artwork",
+      "sha256": "8579afd2647ae18a269cdc3185d2fcb7ef50a14a3ac52abd5de59f32254c1a90",
+      "use": "Scene reference artwork with original Godot lighting, motion and interface",
+      "license": "User-provided reference asset; no CC0 claim"
+    },
+    {
+      "name": "village_dawn",
+      "file": "assets/art/village_dawn.jpg",
+      "source": "User-provided the_night_watch (3).html embedded scene artwork",
+      "sha256": "acfe1e19b114267a090bcf212bf4b0ad1a8083930c1c5a6be88bfd88ac77323a",
+      "use": "Scene reference artwork with original Godot lighting, motion and interface",
+      "license": "User-provided reference asset; no CC0 claim"
+    }
+  ]
+}
