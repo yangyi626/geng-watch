@@ -58,6 +58,6 @@ src/ / tests/*.test.mjs     保留的 Three.js 原版
 
 使用 `scripts/export_godot.sh` 导出 Linux、Windows 和 Web，需要安装 Godot 4.5.1 对应导出模板；可用 `GENG_GODOT=/path/to/godot` 指定可执行文件。测试命令和验证范围见 [迁移说明](docs/GODOT_MIGRATION.md)。
 
-视频接口与可选媒体服务见 [媒体接入说明](docs/MEDIA_PIPELINE.md)。当前版本使用 Godot 原生晨间演出，没有附带 MiniMax 视频或 Suno 音乐，也不依赖这些服务即可完整游玩。
+视频接口与可选媒体服务见 [媒体接入说明](docs/MEDIA_PIPELINE.md)。已提供独立 MiniMax / Suno 制作脚本与晨间任务清单，可先运行 `python3 scripts/produce_media.py check` 检查环境。当前版本使用 Godot 原生晨间演出，没有附带 MiniMax 视频或 Suno 音乐，也不依赖这些服务即可完整游玩。
 
 原创代码以 MIT 发布；第三方音频、字体和引擎分别保留原许可证。见 [声音来源](AUDIO_CREDITS.md)、[LICENSE](LICENSE) 与 [LICENSES](LICENSES/)。游戏「制作」面板也提供署名。

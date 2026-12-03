@@ -6,3 +6,8 @@ Thumbs.db
 builds/
 artifacts/
 deliverables/
+.local/
+.env
+.env.*
+__pycache__/
+*.pyc

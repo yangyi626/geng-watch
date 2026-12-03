@@ -1,0 +1,72 @@
+{
+  "project": "geng-watch",
+  "jobs": [
+    {
+      "name": "dawn-theme-v1",
+      "provider": "suno",
+      "purpose": "《更》晨间及结局的克制器乐；不在夜晚辨声阶段播放。下载全部候选后试听择一。",
+      "payload": {
+        "model": "suno-v6",
+        "input_type": "10",
+        "mv": "chirp-v6",
+        "gpt_description_prompt": "Instrumental only, no vocals, no chanting, no spoken words. An intimate restrained score for a historical game set in a small coastal village in early Ming China. A watchman has waited through the night; dawn reveals ordinary people whose lives depend on his decisions. Sparse low guqin plucks, soft bamboo xiao phrases, warm bowed strings, long natural room decays and breathing silences. Slow 58 BPM, understated pentatonic melody, tender but unresolved, simple arrangement. Begin quietly, allow a small rise of human warmth, end with a long gentle decay. No epic orchestra, no trailer drums, no battle rhythm, no electronic synth, no modern pop beat, no stock cinematic impact. Do not imitate a named artist. Aim for 90 seconds with clean edit points and a coherent 27-second dawn excerpt. Do not add waves, footsteps, whispers, dog barks, metal clinks or alarm drums: those are separate gameplay clues. Warm natural acoustic recording, soft transients, useful at low background volume."
+      }
+    },
+    {
+      "name": "dawn-quiet-v1",
+      "provider": "minimax",
+      "purpose": "平安清晨：日常重新开始。通用街巷，不固定具名人物、生死、人数或字幕。",
+      "payload": {
+        "model": "MiniMax-H3",
+        "content": [{"type": "text", "text": "One continuous 12-second cinematic historical shot of a small coastal village in Zhejiang, China, early Ming dynasty. Restrained realism, ordinary people, no palace. Camera at human eye level slowly moves along a narrow worn stone lane between simple timber and grey plaster homes with weathered tiled roofs. Cool blue dawn mist, soft warm light beginning to touch the eaves, damp stones, distant fishing nets and the suggestion of the sea. From 0 to 4 seconds the lane is still; from 4 to 9 seconds an anonymous adult villager in simple period cloth slowly opens a wooden shutter and sets an ordinary woven basket beside the doorway; from 9 to 12 seconds hold on this quiet return to daily life. A view from behind or in profile, no close facial acting, no named character, no exact crowd count. Natural cloth movement and believable proportions, subtle fine grain, gentle muted colours. Calm, small human gestures, no grand spectacle. No fighting, no weapons, no soldiers, no destruction, no visible dead or injured people. No modern objects, no writing, no captions, no subtitle, no watermark. Slow steady camera, no cuts, no dramatic zoom."}],
+        "duration": 12,
+        "resolution": "768P",
+        "aspect_ratio": "16:9",
+        "generate_audio": false,
+        "response_format": "task"
+      }
+    },
+    {
+      "name": "dawn-false-alarm-v1",
+      "provider": "minimax",
+      "purpose": "虚警清晨：街坊疲惫与疏离。情绪交给无名背影，具体反应由游戏文字呈现。",
+      "payload": {
+        "model": "MiniMax-H3",
+        "content": [{"type": "text", "text": "One continuous 12-second restrained historical film shot. A modest coastal village in Zhejiang, China, early Ming dynasty, at cool overcast dawn. Human eye-level camera slowly approaches a simple doorway off a damp stone lane, weathered timber, grey plaster, old tiled eaves, fishing basket beside the threshold. An anonymous adult villager in plain period clothing stands tired in profile at the doorway, pauses while looking toward the unseen watchtower, then quietly draws a wooden shutter partly closed and turns back indoors. Very small natural movement, restrained disappointment and weariness after a needless sleepless night, no theatrical gestures or shouting. Do not show a named resident, no detailed face closeup, no exact crowd count. Natural skin, textured cloth, soft dawn light, muted blue-grey and warm brown, subtle film grain. No fighting, weapons, injuries, bodies, damage, modern objects, writing, captions, subtitles or watermark. Keep the setting simple and historically plausible. Slow steady camera, no cuts, no dramatic zoom."}],
+        "duration": 12,
+        "resolution": "768P",
+        "aspect_ratio": "16:9",
+        "generate_audio": false,
+        "response_format": "task"
+      }
+    },
+    {
+      "name": "dawn-defended-v1",
+      "provider": "minimax",
+      "purpose": "守住清晨：松一口气后的照料。避免具体伤亡及居民身份与游戏状态冲突。",
+      "payload": {
+        "model": "MiniMax-H3",
+        "content": [{"type": "text", "text": "One continuous 12-second restrained historical film shot in an ordinary coastal Zhejiang village in early Ming China. Dawn after a frightening night. Eye-level camera slowly moves toward a worn timber doorway, grey plaster walls, damp stone lane and old tiled eaves. An anonymous adult villager seen from behind carefully sets a small clay bowl of hot water on a plain wooden bench, steadies it, then rests one hand on the doorframe and releases a quiet breath. This is relief expressed through care for ordinary life, not celebration or victory. Thin steam catches the first soft warm dawn light through cool mist. Natural human movement, real cloth texture, weathered wood and stone, subtle fine film grain, low contrast muted colours. No identifiable named residents or exact crowd count, no dead or injured people, no corpses, no fighting, weapons, soldiers, banners, spectacular damage or cheering. No modern objects, text, subtitles, logos or watermark. Slow steady camera, no cuts, no dramatic zoom."}],
+        "duration": 12,
+        "resolution": "768P",
+        "aspect_ratio": "16:9",
+        "generate_audio": false,
+        "response_format": "task"
+      }
+    },
+    {
+      "name": "dawn-breach-v1",
+      "provider": "minimax",
+      "purpose": "失守清晨：空门、停下的日常。伤亡名单和悼念保留为状态驱动文本。",
+      "payload": {
+        "model": "MiniMax-H3",
+        "content": [{"type": "text", "text": "One continuous 12-second restrained historical film shot of an empty modest coastal village lane in Zhejiang, China, early Ming dynasty, at cold grey dawn. Human eye-level camera very slowly approaches an old half-open timber doorway in a weathered grey plaster wall beneath worn tiled eaves. A plain woven basket and clay water jar stand untouched beside the threshold, the interior remains dark. A light sea breeze moves a simple unmarked hanging cloth and the door very slightly. Daily life has failed to begin; absence and silence carry the emotion. Damp stones, subtle mist, believable wood and cloth textures, soft natural overcast light, muted blue-grey colours, delicate film grain. No people, no identifiable houses of named characters, no explicit destruction or specific casualty count, no blood, corpses, injuries, combat, weapons, soldiers or fire. No modern objects, writing, captions, subtitles, logos or watermark. Quiet observational camera, no cuts, no dramatic zoom, no supernatural figures."}],
+        "duration": 12,
+        "resolution": "768P",
+        "aspect_ratio": "16:9",
+        "generate_audio": false,
+        "response_format": "task"
+      }
+    }
+  ]
+}
