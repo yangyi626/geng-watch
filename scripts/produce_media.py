@@ -96,6 +96,61 @@ def require_tools():
         raise ProductionError("Install required tools before generation: " + ", ".join(missing))
 
 
+def payload_digest(payload):
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def validate_video_payload(payload):
+    """Check the official H3 text-to-video schema before reserving paid work."""
+    duration = payload.get("duration")
+    if (payload.get("model") != "MiniMax-H3"
+            or type(duration) is not int or not 4 <= duration <= 15
+            or payload.get("resolution") not in ("768P", "2K")
+            or payload.get("ratio") not in ("21:9", "16:9", "4:3", "1:1", "3:4", "9:16")
+            or "aspect_ratio" in payload):
+        raise ProductionError("Invalid H3 text-to-video payload: use ratio, duration 4–15, and 768P/2K. No request sent.")
+
+
+def reserve_video_authorization(job):
+    """A private grant names exact payloads; even unknown submissions consume it."""
+    if job["provider"] != "minimax":
+        return
+    validate_video_payload(job["payload"])
+    try:
+        grant = json.loads((PRIVATE / "video-authorization.json").read_text())
+        names = grant["allowed_jobs"]
+        limit = grant["max_jobs"]
+        duration = job["payload"]["duration"]
+        maximum = grant["max_duration_seconds"]
+        identity = grant["id"]
+        valid = (grant["project"] == PROJECT and bool(grant["user_instruction"])
+                 and isinstance(names, dict) and type(limit) is int and limit > 0
+                 and 0 < len(names) <= limit and job["name"] in names
+                 and type(duration) is int and type(maximum) is int
+                 and 0 < duration <= maximum
+                 and names[job["name"]] == payload_digest(job["payload"])
+                 and isinstance(identity, str)
+                 and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", identity))
+        if not valid:
+            raise ValueError("Grant does not cover this exact video")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise ProductionError("Video requires a recorded, explicit user authorization for this exact job and duration.") from exc
+    receipt = PRIVATE / "video-reservations" / identity / (job["name"] + ".json")
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError as exc:
+        raise ProductionError("Video authorization already consumed, including unknown/failed submissions. Reconcile; do not retry POST.") from exc
+    with os.fdopen(descriptor, "w") as stream:
+        json.dump({"project": PROJECT, "grant": identity, "name": job["name"],
+                   "reference": job["reference"], "reserved_at": stamp(),
+                   "payload_sha256": payload_digest(job["payload"])}, stream)
+        stream.flush()
+        os.fsync(stream.fileno())
+    job["authorization_id"] = identity
+
+
 def record(job, status):
     """Optional workspace ledger; the portable source also runs outside /root."""
     if not MEMORY_CLI.is_file() or not (ROOT.parent / ".agent-memory/projects/geng-watch/MEMORY.md").is_file():
@@ -132,7 +187,22 @@ def request(provider, method, route, key, payload=None):
         response = subprocess.run(command, input="Authorization: Bearer " + key +
                                   "\nContent-Type: application/json\n", capture_output=True, text=True)
         if response.returncode or not response.stdout.isdigit() or not 200 <= int(response.stdout) < 300:
-            raise ProductionError("Provider transport/HTTP failure. Reconcile the existing job; no POST retry was made.")
+            diagnostic = {"provider": provider, "method": method,
+                          "http_status": response.stdout if response.stdout.isdigit() else None,
+                          "curl_exit": response.returncode, "checked_at": stamp()}
+            try:
+                body = json.loads(output.read_text())
+                error = body.get("error") or body.get("base_resp") or {}
+                if isinstance(error, dict):
+                    for field in ("type", "code", "status_code", "message", "status_msg"):
+                        if isinstance(error.get(field), (str, int)):
+                            message = str(error[field]).replace(key, "[REDACTED]")
+                            diagnostic[field] = re.sub(r"https?://\S+", "[URL REDACTED]", message)[:500]
+            except (OSError, ValueError, AttributeError):
+                pass
+            write_json(PRIVATE / "diagnostics" / (uuid.uuid4().hex + ".json"), diagnostic)
+            raise ProductionError("Provider transport/HTTP failure (HTTP " + str(diagnostic["http_status"]) +
+                                  "). Private diagnostic saved. Reconcile the existing job; no POST retry was made.")
         try:
             data = json.loads(output.read_text())
         except (OSError, ValueError) as exc:
@@ -155,6 +225,7 @@ def submit(name, key=None):
         key = credential(definition["provider"])
     job = {**definition, "project": PROJECT, "reference": "geng-media-" + uuid.uuid4().hex,
            "created_at": stamp(), "status": "unknown"}
+    reserve_video_authorization(job)
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         # Exclusive creation also prevents two workers submitting the same job.

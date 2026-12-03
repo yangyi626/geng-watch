@@ -1,0 +1,377 @@
+{
+  "project": "geng-watch",
+  "authorization": "User requested better realistic audio, authorizes MiniMax speech and music use, and supplied ElevenLabs sound-generation models as an additional option. Video authorization is separate.",
+  "official_sources": {
+    "minimax": "https://platform.minimax.cn/docs/api-reference/speech-t2a-http",
+    "elevenlabs": "https://elevenlabs.io/docs/api-reference/text-to-sound-effects/convert",
+    "gateway": "User-provided POST https://api.openai-next.com/elevenlabs/v1/tasks; GET /elevenlabs/v1/tasks/{data.task_id}"
+  },
+  "jobs": [
+    {
+      "name": "oar-solo-v4",
+      "provider": "elevenlabs",
+      "purpose": "《更》关键声音：oar",
+      "payload": {
+        "text": "Close natural Foley of one wooden rowing oar slowly dipping into calm harbour water three times. Each stroke has a soft wooden creak, a wet blade entering and pulling through water, then small separate drips. Gentle uneven human timing, about 1.5 seconds between strokes. Quiet dry recording suitable for directional game audio. Only the oar, water and tiny wood sounds. No voice, no music, no dramatic impact, no broad wind or sea ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "oar",
+          "file": "assets/audio/oar.ogg",
+          "channels": 1,
+          "lufs": -21
+        }
+      ],
+      "supersedes": "v1/v2 wrong routes and v3 rejected body format retained; structured task input"
+    },
+    {
+      "name": "oar-group-v1",
+      "provider": "elevenlabs",
+      "purpose": "《更》关键声音：oar_group",
+      "payload": {
+        "text": "Natural Foley of three wooden oars on nearby small wooden boats rowing in the same slow coordinated rhythm. Three audible sets of soft water entries and pulls occur together, then a breathing pause and drips; repeat three times in six seconds. Distinct layered splashes and restrained wood creaks, human rather than mechanical. A close, clean harbour recording for a listening game. No voices, no music, no broad sea or wind bed, no cinematic impact.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "oar_group",
+          "file": "assets/audio/oar_group.ogg",
+          "channels": 1,
+          "lufs": -21
+        }
+      ]
+    },
+    {
+      "name": "iron-clinks-v1",
+      "provider": "elevenlabs",
+      "purpose": "《更》关键声音：metal",
+      "payload": {
+        "text": "Three small quiet irregular clinks of old iron boat rings and a short iron chain touching, recorded close in a wooden boat. Natural hard metal attacks with brief varied ringing tails, slight wood contact underneath. Small and restrained, not a sword fight or industrial machine. Isolated clean Foley, no speech, music, drums, wind or sea bed.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3.5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "metal",
+          "file": "assets/audio/metal.ogg",
+          "channels": 1,
+          "lufs": -21
+        }
+      ]
+    },
+    {
+      "name": "watch-drum-v1",
+      "provider": "elevenlabs",
+      "purpose": "《更》关键声音：drum",
+      "payload": {
+        "text": "One single firm wooden mallet strike on a large old wooden barrel drum with a natural stretched hide head. Deep warm resonant body, a distinct soft leather attack and a natural fading resonance. Intimate realistic unprocessed Foley for a historical coastal watchman. Exactly one strike, not a rhythm. No music, voices, cinematic braam, synthesizer or stock impact.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum",
+          "file": "assets/audio/drum.ogg",
+          "channels": 1,
+          "lufs": -21
+        }
+      ]
+    },
+    {
+      "name": "seabirds-v1",
+      "provider": "elevenlabs",
+      "purpose": "《更》关键声音：bird",
+      "payload": {
+        "text": "A few natural distant gull and coastal seabird calls, spaced irregularly over five seconds. Small birds over rocky shore, restrained and believable, with silence between calls. Isolated bird recording for directional game clues. No water bed, no wind, no human voice, music, barking or footsteps.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "bird",
+          "file": "assets/audio/bird.ogg",
+          "channels": 1,
+          "lufs": -21
+        }
+      ]
+    },
+    {
+      "name": "sea-wind-v1",
+      "provider": "elevenlabs",
+      "purpose": "《更》关键声音：wind",
+      "payload": {
+        "text": "Soft natural coastal wind breathing through a weathered timber railing. Fine airy texture with a gentle slow gust and a very slight wood-shutter rustle, settling again. Seamless eight-second loop with no obvious beginning or ending. Quiet field-recording character, no gale, dramatic whoosh, voices, music, waves, birds or footsteps.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 8,
+        "prompt_influence": 0.65,
+        "loop": true
+      },
+      "outputs": [
+        {
+          "name": "wind",
+          "file": "assets/audio/wind.ogg",
+          "channels": 1,
+          "lufs": -21
+        },
+        {
+          "name": "wind_bed",
+          "file": "assets/audio/wind_bed.ogg",
+          "channels": 2,
+          "lufs": -25,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "name": "harbor-call-v1",
+      "provider": "minimax-tts",
+      "purpose": "《更》中文人声：voice",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "你回来了？<#0.8#>这边，这边。<#0.8#>听得到吗？",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "female-yujie",
+          "speed": 0.9,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "surprised"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "你回来了？ 这边，这边。 听得到吗？",
+      "outputs": [
+        {
+          "name": "voice",
+          "file": "assets/audio/voice.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "low-whisper-v1",
+      "provider": "minimax-tts",
+      "purpose": "《更》中文人声：whisper",
+      "payload": {
+        "model": "speech-2.6-hd",
+        "text": "轻些。<#0.9#>等一等。<#1.0#>听见了吗？",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-qingse",
+          "speed": 0.9,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "whisper"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "轻些。 等一等。 听见了吗？",
+      "outputs": [
+        {
+          "name": "whisper",
+          "file": "assets/audio/whisper.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "first-watch-voice-v1",
+      "provider": "minimax-tts",
+      "purpose": "《更》中文人声：first_watch_voice",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "今晚平安，你守住了这一更。<#0.6#>那些响动，是海鸟和浪声。先听，再敲。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.9,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "今晚平安，你守住了这一更。 那些响动，是海鸟和浪声。先听，再敲。",
+      "outputs": [
+        {
+          "name": "first_watch_voice",
+          "file": "assets/audio/first_watch_voice.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "dawn-quiet-voice-v1",
+      "provider": "minimax-tts",
+      "purpose": "《更》中文人声：dawn_quiet_voice",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "天亮了。<#0.6#>街巷又有了炊烟。你守着的人，开始了平常的一天。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.9,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "天亮了。 街巷又有了炊烟。你守着的人，开始了平常的一天。",
+      "outputs": [
+        {
+          "name": "dawn_quiet_voice",
+          "file": "assets/audio/dawn_quiet_voice.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "dawn-false-alarm-voice-v1",
+      "provider": "minimax-tts",
+      "purpose": "《更》中文人声：dawn_false_alarm_voice",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "鼓声把人叫上了墙。<#0.5#>天亮了，海上没有敌人。上墙的人，天亮后还要做工。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.9,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "鼓声把人叫上了墙。 天亮了，海上没有敌人。上墙的人，天亮后还要做工。",
+      "outputs": [
+        {
+          "name": "dawn_false_alarm_voice",
+          "file": "assets/audio/dawn_false_alarm_voice.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "dawn-defended-voice-v1",
+      "provider": "minimax-tts",
+      "purpose": "《更》中文人声：dawn_defended_voice",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "天亮了。上墙的人已经散去。<#0.5#>街巷照常醒来，没有人知道，昨夜哪些声音曾让你握紧鼓槌。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.9,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "天亮了。上墙的人已经散去。 街巷照常醒来，没有人知道，昨夜哪些声音曾让你握紧鼓槌。",
+      "outputs": [
+        {
+          "name": "dawn_defended_voice",
+          "file": "assets/audio/dawn_defended_voice.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "dawn-breach-voice-v1",
+      "provider": "minimax-tts",
+      "purpose": "《更》中文人声：dawn_breach_voice",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "天亮了。<#0.7#>有些门，没有再打开。<#0.7#>你记得他们的名字。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "male-qn-jingying",
+          "speed": 0.9,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "天亮了。 有些门，没有再打开。 你记得他们的名字。",
+      "outputs": [
+        {
+          "name": "dawn_breach_voice",
+          "file": "assets/audio/dawn_breach_voice.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    }
+  ]
+}

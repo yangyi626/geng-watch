@@ -9,9 +9,10 @@ const NIGHT_WORDS = ["一", "二", "三", "四", "五", "六", "七", "八", "�
 const SCHOOL = [
 	["surf", "潮与风", "环境底声", "浪有起伏，也有空隙。它一直在场，本身不能证明有船。"],
 	["oar", "木橹入水", "留意节奏", "注意水声之间的间隔。反复同拍、多处呼应才更值得警惕；归船也会有橹声。"],
+	["oar_group", "多点橹声同拍", "比较两种橹声", "再和单橹比较：几处水声同时入水，但同拍本身仍不能替你作决定。"],
 	["metal", "铁器轻碰", "留意组合", "铁环、桶与兵器都可能发响。把它和同方向的橹声、脚步放在一起听。"],
 	["bird", "鸟叫与狗吠", "容易误判", "突然响起不等于危险。动物会被浪、归人和风惊动。可再试听犬吠。"],
-	["whisper", "人声低语", "需要靠近听", "人声与呼名容易牵动判断。方向专注会使细节变清；语义以同步字幕为准。"],
+	["whisper", "人声低语", "需要靠近听", "听低语里词句之间的空白。专注会让人声更清；呼名仍需要和其他声音一起判断。"],
 	["drum", "更鼓", "唯一的决断", "每夜只能敲一次。鼓声一落，聆听结束。信任决定有多少人愿意上墙。"]
 ]
 
@@ -290,6 +291,7 @@ func _build_cinema():
 	_fill(cinema_video)
 	cinema_video.expand = true
 	cinema_video.bus = "Music"
+	cinema_video.finished.connect(_finish_optional_video)
 	cinema.add_child(cinema_video)
 	var upper = ColorRect.new()
 	upper.color = Color(.01, .02, .025, .9)
@@ -303,6 +305,7 @@ func _build_cinema():
 	cinema_title.offset_top = 20
 	var lower = PanelContainer.new()
 	lower.name = "Lower"
+	lower.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	lower.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	lower.offset_top = -274
 	lower.offset_left = 24
@@ -319,7 +322,7 @@ func _build_cinema():
 	vbox.add_child(row)
 	cinema_hint = _text(row, "", 16, MUTED)
 	cinema_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cinema_continue = _button(row, "跳过镜头 ↵", _skip_cinema)
+	cinema_continue = _button(row, "跳过镜头 Enter", _skip_cinema)
 	_button(row, "手记", _show_journal)
 	_button(row, "暂停", _pause_menu)
 
@@ -405,12 +408,17 @@ func _begin_night():
 	world.set_focus("")
 	world.update_town(state)
 	audio.set_mode("night")
+	audio.set_soundscape(int(ndata.number) == 8)
 	audio.set_focus("")
 	_update_hud()
+	if ndata.has("lesson"):
+		_notify(ndata.lesson)
+		toast_left = 8.0
 	_persist()
 
 func _set_focus(id: String):
 	if phase != "night" or is_paused: return
+	if not id.is_empty() and id not in ndata.get("directions", ["west", "sea", "east", "town"]): return
 	focus = "" if focus == id else id
 	world.set_focus(focus)
 	audio.set_focus(focus)
@@ -458,6 +466,7 @@ func _resolve_night():
 	world.set_mode("dawn")
 	world.prepare_dawn(state, report, phase_time)
 	audio.set_mode("dawn")
+	audio.narrate(report.outcome, int(report.night) == 1 and report.outcome == "quiet")
 	_start_optional_video(report.outcome)
 	_update_cinema()
 	_persist()
@@ -465,17 +474,26 @@ func _resolve_night():
 func _start_optional_video(outcome: String, from_time: float = 0):
 	cinema_video.stop()
 	cinema_video.hide()
+	cinema_video.stream = null
 	# Godot's Theora player does not support reliable seeking. Resumed/skipped
 	# dawns use the native scene, which can restore the exact narrative position.
 	if from_time > 0: return
-	var path = "res://assets/video/%s.ogv" % outcome
+	var path = "res://assets/video/%s.ogv" % ("breach" if outcome == "breach" else "quiet")
 	if ResourceLoader.exists(path):
 		cinema_video.stream = load(path)
 		cinema_video.show()
+		cinema_video.modulate = Color(1, 1, 1, 0)
 		cinema_video.paused = false
 		cinema_video.play()
 
+func _finish_optional_video():
+	cinema_video.hide()
+	cinema_video.stream = null
+
 func _update_cinema():
+	if cinema_video.is_playing():
+		var at = cinema_video.get_stream_position()
+		cinema_video.modulate.a = clampf(minf(at / .45, (12.0 - at) / .6), 0, 1)
 	var stage = 0 if phase_time < 6 else (1 if phase_time < 14 else 2)
 	if stage != cinema_stage:
 		cinema_stage = stage
@@ -484,10 +502,10 @@ func _update_cinema():
 			child.queue_free()
 		cinema_title.text = "第%s夜之后 · 天亮" % NIGHT_WORDS[int(report.night) - 1]
 		if stage == 0:
-			cinema_body.text = report.heading + "\n" + report.body
+			cinema_body.text = report.heading + "\n" + _visible_account_body(report)
 		elif stage == 1:
 			var names = "、".join(report.lost.map(func(p): return p.name))
-			cinema_body.text = ("记住他们的名字：" + names + "。\n" + report.memorial) if not names.is_empty() else "街坊的门，一扇扇打开。\n每一扇门后的人，都还在。"
+			cinema_body.text = ("记住他们的名字：" + names + "。\n" + report.memorial) if not names.is_empty() else "街巷又有了日常的声音。\n昨夜，没有新的名字添进更簿。"
 			cinema_body.text += "\n信任 %d → %d  ·  留在镇里的街坊 %d 人" % [report.trustBefore, report.trustAfter, WatchRules.alive(state).size()]
 		else:
 			cinema_body.text = report.morning.text
@@ -498,8 +516,9 @@ func _update_cinema():
 					_button(cinema_choices, choice.label, func(): _choose_morning(id))
 	var pending = WatchRules.has_pending_choice(state) and stage == 2
 	cinema_continue.visible = not pending
-	cinema_continue.text = "去看天明之后 ↵" if state.finished and stage == 2 else ("继续守夜 ↵" if stage == 2 else "跳过镜头 ↵")
+	cinema_continue.text = "去看天明之后 Enter" if state.finished and stage == 2 else ("继续守夜 Enter" if stage == 2 else "跳过镜头 Enter")
 	cinema_hint.text = "这一刻，石头在等你的回答。" if pending else ("晨间演出自动播放 · %d 秒后继续" % maxi(0, int(ceil(27 - phase_time))))
+	if audio.narration.playing: cinema_hint.text = audio.narration_text
 	if phase_time >= 27 and not WatchRules.has_pending_choice(state): _next_from_dawn()
 
 func _choose_morning(id: String):
@@ -584,6 +603,7 @@ func _update_hud():
 	speed_button.disabled = phase != "night"
 	speed_button.text = "恢复候声 F" if fast else "候声加速 F"
 	for id in direction_buttons:
+		direction_buttons[id].get_parent().visible = id in ndata.get("directions", ["west", "sea", "east", "town"])
 		direction_buttons[id].disabled = phase != "night"
 		direction_buttons[id].modulate = GOLD if focus == id else Color.WHITE
 	if phase == "long":
@@ -596,7 +616,7 @@ func _update_hud():
 
 func _active_clues() -> Array:
 	if ndata.is_empty(): return []
-	return ndata.clues.filter(func(c): return elapsed >= c.at and elapsed < c.at + c.duration)
+	return ndata.clues.filter(func(c): return elapsed >= c.at and elapsed < c.at + audio.cue_duration(c))
 
 func _update_caption():
 	var active = _active_clues()
@@ -623,6 +643,13 @@ func _direction_name(id: String) -> String:
 		if d.id == id: return d.label
 	return "四周"
 
+func _visible_account_body(entry: Dictionary) -> String:
+	# Historical version-one reports are preserved for replay, while their
+	# presentation must still respect casualties from earlier nights.
+	if entry.saved.size() < 20:
+		return str(entry.body).replace("每一扇门里的人，都还在。", "昨夜没有再失去谁。留下来的人，又开始了平常的一天。")
+	return entry.body
+
 func _process(delta):
 	if is_instance_valid(grade): grade.material.set_shader_parameter("clock", 0 if settings.reduced_motion else Time.get_ticks_msec() / 1000.0)
 	if toast_left > 0:
@@ -639,6 +666,7 @@ func _process(delta):
 				if elapsed < c.at + c.duration:
 					var audible = c.duplicate()
 					audible.duration = minf(c.duration, c.at + c.duration - elapsed)
+					audible.offset = elapsed - c.at
 					audio.cue(audible)
 		for c in _active_clues():
 			if c.direction == focus:
@@ -691,7 +719,8 @@ func _restore(saved: Dictionary):
 		menu.hide(); hud.hide(); black.hide(); cinema.show(); ending_layer.hide()
 		world.set_mode("dawn")
 		world.prepare_dawn(state, report, phase_time)
-		audio.set_mode("dawn")
+		audio.set_mode("dawn", phase_time)
+		audio.narrate(report.outcome, int(report.night) == 1 and report.outcome == "quiet", phase_time)
 		_start_optional_video(report.outcome, phase_time)
 		_update_cinema()
 		return
@@ -711,6 +740,7 @@ func _restore(saved: Dictionary):
 		for c in _active_clues():
 			var remaining = c.duplicate()
 			remaining.duration = c.at + c.duration - elapsed
+			remaining.offset = elapsed - c.at
 			audio.cue(remaining)
 	_update_hud()
 	_persist()
@@ -800,7 +830,7 @@ func _school(start_after: bool):
 
 func _show_settings():
 	_modal("settings", "听见海，也看得清。")
-	for pair in [["volume", "总音量"], ["ambience", "海风与潮声"], ["effects", "声音线索"], ["music", "晨间音乐"]]:
+	for pair in [["volume", "总音量"], ["ambience", "海风与潮声"], ["effects", "声音线索"], ["dialogue", "晨间旁白"], ["music", "晨间音乐"]]:
 		var key = str(pair[0])
 		_text(overlay_body, pair[1], 20, GOLD)
 		var slider = HSlider.new()
@@ -853,7 +883,7 @@ func _show_journal():
 	for r in state.history:
 		_space(overlay_body, 12)
 		_text(overlay_body, "第%s夜 · %s" % [NIGHT_WORDS[int(r.night) - 1], r.title], 25, GOLD)
-		_text(overlay_body, r.heading + "\n" + r.body, 21)
+		_text(overlay_body, r.heading + "\n" + _visible_account_body(r), 21)
 		_text(overlay_body, "敲鼓" if r.alarm else "沉默", 17, MUTED)
 		for p in r.lost: _text(overlay_body, "失去：%s · %s" % [p.name, p.street], 20, Color("d6a091"))
 		_text(overlay_body, r.morning.text + ("\n" + r.morning.response if not r.morning.response.is_empty() else ""), 20)
@@ -882,9 +912,9 @@ func _show_credits():
 	_text(overlay_body, "《更》 · THE NIGHT WATCH", 30, GOLD)
 	_text(overlay_body, "设计署名：望秦社\n原生 Godot 4.5 迁移版 · 九夜守望", 22)
 	_text(overlay_body, "海浪实录：mnalis · CC BY 3.0\n犬吠实录：Amada44 · CC BY-SA 3.0\n砂砾脚步：Gravity Sound · CC BY 4.0", 21)
-	_text(overlay_body, "实录经过裁切、滤波、淡入淡出与音量调整；犬吠改编文件仍以 CC BY-SA 3.0 发布。其余声音及晨间短乐由程序合成。本版没有使用 MiniMax 或 Suno 生成素材。", 20)
+	_text(overlay_body, "实录经过裁切、滤波与音量调整；犬吠改编仍以 CC BY-SA 3.0 发布。橹、铁器、更鼓、海鸟与风声由 ElevenLabs 生成；中文人声和两段晨间影片由 MiniMax 生成，晨间与结局器乐由 Suno 生成。", 20)
 	_text(overlay_body, "字体：Noto Serif SC · SIL Open Font License 1.1\n程序与原创程序材质：MIT\n引擎：Godot Engine · MIT", 21)
-	_text(overlay_body, "完整来源、许可证和处理方式随游戏附在 AUDIO_CREDITS.md 与 LICENSES/ 目录。", 19, MUTED)
+	_text(overlay_body, "完整来源、生成说明、处理方式和许可随游戏附在 AUDIO_CREDITS.md、MEDIA_CREDITS.md 与 LICENSES/。", 19, MUTED)
 	_text(overlay_body, Engine.get_license_text(), 16, MUTED)
 
 func _return_menu():
@@ -979,6 +1009,8 @@ func _quit():
 	closing = true
 	set_process(false)
 	_persist()
+	cinema_video.stop()
+	cinema_video.stream = null
 	audio.shutdown()
 	# The mixer retires stopped Ogg playback asynchronously. Keep the tree
 	# alive briefly so a normal window close also releases looping decoders.

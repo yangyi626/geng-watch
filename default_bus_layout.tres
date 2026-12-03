@@ -23,3 +23,5 @@ bus/3/send = &"Master"
 bus/3/volume_db = -12.0
 bus/4/name = &"Interface"
 bus/4/send = &"Master"
+bus/5/name = &"Narration"
+bus/5/send = &"Master"

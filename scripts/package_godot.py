@@ -27,8 +27,8 @@ def archive(name, entries):
 def main():
     OUT.mkdir(exist_ok=True)
     common = [ROOT / name for name in [
-        "README.md", "LICENSE", "AUDIO_CREDITS.md", "assets/fonts/OFL.txt",
-        "data/field_sources.json", "data/audio_manifest.json",
+        "README.md", "LICENSE", "AUDIO_CREDITS.md", "MEDIA_CREDITS.md", "assets/fonts/OFL.txt",
+        "data/field_sources.json", "data/audio_manifest.json", "data/media_manifest.json", "data/night_curve.json",
         "vendor/THREE-LICENSE.txt",
     ]]
     common += sorted((ROOT / "docs").glob("*.md"))

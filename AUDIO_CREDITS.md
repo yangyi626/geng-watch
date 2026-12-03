@@ -1,24 +1,31 @@
-# 《更》Godot 版：声音与素材来源
+# 声音来源与许可
 
-实录文件经裁切、单声道重采样（44.1 kHz）、70–8500 Hz 滤波、淡入淡出和音量调整后用于游戏。海浪底声另作循环接缝处理，脚步由单步实录排列成六步。没有采用 MiniMax、Suno 或其他媒体生成服务的成品。
+当前音效、语音及音乐均随游戏本地交付。生成素材条款与视频见 [MEDIA_CREDITS.md](MEDIA_CREDITS.md)。
 
-| 游戏文件 | 原作与作者 | 原作页面 | 许可 |
-| --- | --- | --- | --- |
-| `assets/audio/sea_bed.ogg`、`surf.ogg` | Small sea waves at rocky beach — mnalis | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| `assets/audio/dog.ogg` | Barking of a dog — Amada44 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| `assets/audio/steps.ogg` | Footstep on Gravel — Gravity Sound | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| 声音 | 来源 | 许可与处理 |
+| --- | --- | --- |
+| sea_bed | [mnalis](https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus) | CC BY 3.0；mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized |
+| wind_bed | elevenlabs / eleven_text_to_sound_v3 | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| surf | [mnalis](https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus) | CC BY 3.0；mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized |
+| drum | elevenlabs / eleven_text_to_sound_v3 | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| oar | elevenlabs / eleven_text_to_sound_v3 | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| metal | elevenlabs / eleven_text_to_sound_v3 | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| steps | [Gravity Sound](https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3) | CC BY 4.0；mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized |
+| whisper | minimax-tts / speech-2.6-hd | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| voice | minimax-tts / speech-2.8-hd | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| dog | [Amada44](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) | CC BY-SA 3.0；mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized |
+| bird | elevenlabs / eleven_text_to_sound_v3 | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| bell | 原创物理/模态合成 | MIT |
+| dawn_music | suno / suno-v6 | 生成输出条款；excerpt, 44.1 kHz stereo Vorbis, -22 LUFS/-3 dBTP normalization, entrance and ending fades |
+| oar_group | elevenlabs / eleven_text_to_sound_v3 | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| wind | elevenlabs / eleven_text_to_sound_v3 | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| first_watch_voice | minimax-tts / speech-2.8-hd | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| dawn_quiet_voice | minimax-tts / speech-2.8-hd | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| dawn_false_alarm_voice | minimax-tts / speech-2.8-hd | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| dawn_defended_voice | minimax-tts / speech-2.8-hd | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| dawn_breach_voice | minimax-tts / speech-2.8-hd | 生成输出条款；44.1 kHz Vorbis, channel conversion, 40 Hz highpass, loudness/peak normalization and short entrance fade |
+| ending_music | suno / suno-v6 | 生成输出条款；excerpt, 44.1 kHz stereo Vorbis, -22 LUFS/-3 dBTP normalization, entrance and ending fades |
 
-上述文件均为改编；`dog.ogg` 的改编版本继续依 CC BY-SA 3.0 发布。这项许可适用于该音频文件，不改变其他代码或素材的独立许可。发布、复制或继续改编时，请保留本署名与适用的许可条款。作者没有为本游戏背书。
+声源参数、哈希及来源完整见 `data/audio_manifest.json`。犬吠改编仍按 CC BY-SA 3.0 发布；其他实录各依其许可。许可文本和适配 OGG 随运行包独立附带。
 
-其余 OGG（风底声、木橹、铁器、低语、人声、鸟叫、钟、更鼓与晨间短乐）由 `scripts/generate_native_assets.py` 以波形、噪声与衰减包络合成，按仓库 MIT 许可证发布。低语与人声为无语义声音，不是真人配音；剧情语义以字幕为准。音频方向由 Godot 三维声源、立体声声像与总线滤波实现，未使用经过验证的 HRTF 系统。
-
-`data/field_sources.json` 保存原始来源与原文件 SHA-256；`data/audio_manifest.json` 保存处理方式与改编文件哈希。运行 `scripts/prepare_field_recordings.py` 可在本地缓存原件并重建改编，需 Python 3、NumPy、ffmpeg 和 curl。不同 ffmpeg 版本的压缩结果可能不同。
-
-其他素材：
-
-- Noto Serif SC 字体：Noto 项目，SIL Open Font License 1.1；完整声明见 `assets/fonts/OFL.txt` 与 `LICENSES/NOTO-OFL.txt`。
-- Godot Engine 4.5.1：Godot contributors，MIT；引擎及其第三方组件声明见 `LICENSES/GODOT.txt`、`LICENSES/GODOT-COPYRIGHT.txt`。
-- 海岸、城楼、居民、材质、图标与着色器是仓库内程序生成/代码绘制内容，采用仓库 MIT 许可证。
-- 保留的 Three.js 参考版：Three.js authors，MIT；见 `vendor/THREE-LICENSE.txt`。
-
-CC 许可全文随包保存在 `LICENSES/`。发行包同时保留可独立提取的四个改编实录文件与来源记录，便于履行署名及共享要求。
+另提供可复现的实录 Foley 方案 `scripts/prepare_key_effects.py` 与 `data/key_effect_sources.json`，作为可选替代；当前六项主要音效实际采用已完成的 ElevenLabs 任务。

@@ -36,6 +36,15 @@ class MediaProductionTests(unittest.TestCase):
         self.tools = patch.object(media, "require_tools").start()
         self.credential = patch.object(media, "credential", side_effect=AssertionError("Unexpected credential prompt")).start()
         self.addCleanup(patch.stopall)
+        self.authorize()
+
+    def authorize(self, identity="fixture-two-videos"):
+        grant = {"id": identity, "project": "geng-watch", "max_jobs": 2,
+                 "max_duration_seconds": 15, "user_instruction": "Fixture: two videos <=15s",
+                 "allowed_jobs": {name: media.payload_digest(media.definitions()[name]["payload"])
+                                  for name in ("dawn-quiet-v1", "dawn-breach-v1")}}
+        media.write_json(self.private / "video-authorization.json", grant)
+        return grant
 
     def job(self, name="dawn-quiet-v1", **changes):
         value = {**media.definitions()[name], "project": "geng-watch",
@@ -75,13 +84,58 @@ class MediaProductionTests(unittest.TestCase):
         self.assertEqual(len({call.args[0]["reference"] for call in self.record.call_args_list}), 1)
 
     def test_missing_task_id_remains_unknown(self):
-        for response in ({"task": None}, {"task_id": True}, {"data": {"task_id": "wrong-shape"}}):
+        for index, response in enumerate(({"task": None}, {"task_id": True}, {"data": {"task_id": "wrong-shape"}})):
             with self.subTest(response=response):
+                self.authorize("fixture-" + str(index))
                 media.job_path("dawn-quiet-v1").unlink(missing_ok=True)
                 with patch.object(media, "request", return_value=response):
                     with self.assertRaises(media.ProductionError):
                         media.submit("dawn-quiet-v1", "fixture-token")
                 self.assertEqual(json.loads(media.job_path("dawn-quiet-v1").read_text())["status"], "unknown")
+
+    def test_video_without_authorization_cannot_post_but_music_can(self):
+        (self.private / "video-authorization.json").unlink()
+        with patch.object(media, "request", return_value={"data": "music-123"}) as request:
+            with self.assertRaises(media.ProductionError):
+                media.submit("dawn-quiet-v1", "fixture-token")
+            request.assert_not_called()
+            media.submit("dawn-theme-v1", "fixture-token")
+            self.assertEqual(request.call_count, 1)
+
+    def test_video_grant_blocks_extra_and_changed_payloads(self):
+        with patch.object(media, "request") as request:
+            with self.assertRaises(media.ProductionError):
+                media.submit("dawn-defended-v1", "fixture-token")
+            plan = json.loads(self.plan.read_text())
+            plan["jobs"][1]["payload"]["resolution"] = "2K"
+            media.write_json(self.plan, plan)
+            with self.assertRaises(media.ProductionError):
+                media.submit("dawn-quiet-v1", "fixture-token")
+            request.assert_not_called()
+
+    def test_consumed_grant_survives_missing_job_and_unknown_submission(self):
+        with patch.object(media, "request", side_effect=media.ProductionError("Timeout")) as request:
+            for name in ("dawn-quiet-v1", "dawn-breach-v1"):
+                with self.assertRaises(media.ProductionError):
+                    media.submit(name, "fixture-token")
+                media.job_path(name).unlink()
+                with self.assertRaises(media.ProductionError):
+                    media.submit(name, "fixture-token")
+            self.assertEqual(request.call_count, 2)
+
+    def test_video_grant_checks_count_and_duration_even_with_matching_digest(self):
+        grant = self.authorize()
+        grant["max_jobs"] = 1
+        media.write_json(self.private / "video-authorization.json", grant)
+        with patch.object(media, "request") as request:
+            with self.assertRaises(media.ProductionError):
+                media.submit("dawn-quiet-v1", "fixture-token")
+            grant = self.authorize()
+            grant["max_duration_seconds"] = 11
+            media.write_json(self.private / "video-authorization.json", grant)
+            with self.assertRaises(media.ProductionError):
+                media.submit("dawn-quiet-v1", "fixture-token")
+            request.assert_not_called()
 
     def test_missing_tools_fail_before_credentials_reservation_or_post(self):
         self.tools.side_effect = media.ProductionError("ffmpeg unavailable")
@@ -168,6 +222,8 @@ class MediaProductionTests(unittest.TestCase):
         self.assertEqual(self.record.call_args.args[1], "unknown")
 
     def test_all_dry_runs_have_no_side_effects(self):
+        (self.private / "video-authorization.json").unlink()
+        self.private.rmdir()
         with patch.object(media, "request") as request:
             for name in media.definitions():
                 with patch.object(sys, "argv", ["produce_media.py", "submit", name, "--dry-run"]):
@@ -192,6 +248,44 @@ class MediaProductionTests(unittest.TestCase):
                 else:
                     with self.assertRaises(media.ProductionError):
                         media.request("minimax", "POST", "/v2/video_generation", "fixture-token", {})
+
+    def test_invalid_video_schema_is_blocked_before_authorization_or_post(self):
+        for field, value in (("ratio", None), ("ratio", "adaptive"), ("duration", 16), ("duration", True)):
+            with self.subTest(field=field, value=value):
+                plan = json.loads(self.plan.read_text())
+                payload = next(j["payload"] for j in plan["jobs"] if j["name"] == "dawn-quiet-v1")
+                payload[field] = value
+                media.write_json(self.plan, plan)
+                self.authorize()
+                with patch.object(media, "request") as request:
+                    with self.assertRaises(media.ProductionError):
+                        media.submit("dawn-quiet-v1", "fixture-token")
+                    request.assert_not_called()
+                self.assertFalse((self.private / "video-reservations").exists())
+        for definition in media.definitions().values():
+            if definition["provider"] == "minimax":
+                payload = dict(definition["payload"], ratio="16:9")
+                payload["duration"] = 12
+                media.validate_video_payload(payload)
+                payload["aspect_ratio"] = payload.pop("ratio")
+                with self.assertRaises(media.ProductionError):
+                    media.validate_video_payload(payload)
+
+    def test_http_rejection_is_diagnosed_without_retry_or_sensitive_urls(self):
+        def transport(command, **kwargs):
+            body = {"error": {"type": "bad_request_error", "code": "2013",
+                              "message": "invalid ratio fixture-token https://example.test/?signature=private"}}
+            Path(command[command.index("--output") + 1]).write_text(json.dumps(body))
+            return subprocess.CompletedProcess(command, 0, "400", "")
+        with patch.object(media.subprocess, "run", side_effect=transport) as run:
+            with self.assertRaisesRegex(media.ProductionError, "HTTP 400"):
+                media.request("minimax", "POST", "/v2/video_generation", "fixture-token", {})
+            self.assertEqual(run.call_count, 1)
+        diagnostic = json.loads(next((self.private / "diagnostics").glob("*.json")).read_text())
+        self.assertEqual(diagnostic["http_status"], "400")
+        self.assertEqual(diagnostic["code"], "2013")
+        self.assertNotIn("fixture-token", json.dumps(diagnostic))
+        self.assertNotIn("signature", json.dumps(diagnostic))
 
     def test_ledger_uses_geng_identity_and_stable_reference(self):
         cli = self.root.parent / "memory_ctl.py"

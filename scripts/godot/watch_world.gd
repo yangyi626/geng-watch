@@ -57,7 +57,7 @@ func _pbr(name: String, tint = Color.WHITE, scale_uv = 1.0) -> StandardMaterial3
 	m.albedo_texture = load("res://assets/textures/%s.png" % name)
 	m.normal_enabled = true
 	m.normal_texture = load("res://assets/textures/%s_normal.png" % name)
-	m.normal_scale = 0.8
+	m.normal_scale = 0.32
 	m.roughness_texture = load("res://assets/textures/%s_roughness.png" % name)
 	m.uv1_scale = Vector3.ONE * scale_uv
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -144,10 +144,10 @@ func _environment():
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.32, 0.44, 0.51)
-	environment.ambient_light_energy = 0.68
+	environment.ambient_light_energy = 0.24
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.tonemap_exposure = 1.1
+	environment.tonemap_exposure = 1.0
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(0.09, 0.16, 0.19)
 	environment.fog_light_energy = 0.65
@@ -158,7 +158,7 @@ func _environment():
 	moonlight = DirectionalLight3D.new()
 	moonlight.rotation_degrees = Vector3(-31, -29, 0)
 	moonlight.light_color = Color(0.57, 0.72, 0.80)
-	moonlight.light_energy = 1.55
+	moonlight.light_energy = 0.58
 	moonlight.shadow_enabled = true
 	moonlight.directional_shadow_max_distance = 100
 	moonlight.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -519,11 +519,11 @@ func _process(delta):
 	sky_material.set_shader_parameter("dawn",dawn)
 	water_material.set_shader_parameter("clock",time)
 	water_material.set_shader_parameter("dawn",dawn)
-	moonlight.light_color = Color(.57,.72,.8).lerp(Color(1.0,.78,.48),dawn)
-	moonlight.light_energy = lerpf(1.55,2.1,dawn)
-	environment.ambient_light_color = Color(.32,.44,.51).lerp(Color(.6,.62,.57),dawn)
-	environment.ambient_light_energy = lerpf(.68,.8,dawn)
-	environment.fog_light_color = Color(.09,.16,.19).lerp(Color(.37,.39,.35),dawn)
+	moonlight.light_color = Color(.57,.72,.8).lerp(Color(.98,.90,.76),dawn)
+	moonlight.light_energy = lerpf(.58,1.35,dawn)
+	environment.ambient_light_color = Color(.32,.44,.51).lerp(Color(.55,.61,.65),dawn)
+	environment.ambient_light_energy = lerpf(.24,.55,dawn)
+	environment.fog_light_color = Color(.09,.16,.19).lerp(Color(.30,.34,.37),dawn)
 	if torch and not reduced_motion: torch.light_energy = 1.85+sin(time*7.2)*.08+sin(time*12.1)*.05
 	if not reduced_motion:
 		for i in range(boats.size()):

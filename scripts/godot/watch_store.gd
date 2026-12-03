@@ -7,6 +7,7 @@ const SETTINGS = "user://watch-settings.json"
 const COLLECTION = "user://watch-endings.json"
 const LIMIT = 1048576
 const DEFAULTS = {"volume": .8, "ambience": .65, "effects": 1.0, "music": .4,
+	"dialogue": .85,
 	"mute": false, "waves": true, "large_text": false, "reduced_motion": false,
 	"low_quality": false, "tutorial_seen": false}
 static var last_error = ""
@@ -62,18 +63,18 @@ static func validate_session(data) -> bool:
 	var times = s.get("focus_times", {})
 	if not observed is Dictionary or not times is Dictionary: return false
 	if s.phase == "ending": return data.state.finished and not WatchRules.has_pending_choice(data.state)
-	var nstate = WatchRules.create_run(data.state.seed)
+	var nstate = data.state
 	if s.phase == "dawn":
 		if data.state.history.is_empty() or s.phase_time > 27: return false
 		var r = data.state.history[-1]
-		nstate.night = r.night
+		nstate = WatchRules.before_last_night(data.state)
 		if s.alarm != r.alarm: return false
 	else:
 		if data.state.finished or WatchRules.has_pending_choice(data.state): return false
-		nstate.night = data.state.night
 		if s.phase == "night" and (s.alarm or s.phase_time != 0): return false
 		if s.phase == "long" and s.phase_time > 8: return false
 	var n = WatchRules.night(nstate)
+	if not s.focus.is_empty() and s.focus not in n.get("directions", ["west", "sea", "east", "town"]): return false
 	if s.elapsed > n.duration: return false
 	if s.phase == "long" and not s.alarm and s.elapsed != n.duration: return false
 	var ids = n.clues.filter(func(c): return c.at <= s.elapsed).map(func(c): return c.id)

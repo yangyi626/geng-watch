@@ -1,0 +1,57 @@
+{
+  "water": {
+    "title": "Bathtub water splashes.ogg",
+    "author": "gradha",
+    "page": "https://commons.wikimedia.org/wiki/File:Bathtub_water_splashes.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Bathtub_water_splashes.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "license_url": "",
+    "description": "Title Bathtub water splashes\nArtist gradha\nOriginal mp3 data Length:0:48 minutes (756.37 KB) Format:MP3 Mono 44kHz 128Kbps (CBR)\nUser tags bathtub water splash\nType Natural\nPDSounds record number 775\nComment Sounds of a splashes in a half full bathtub. The splashes were done inserting vertically a small plastic podium, so sometimes you can hear the bubbles going out from under the podium because I couldn't held it completely vertical.",
+    "bytes": 768038,
+    "sha256": "471b9c2cc35a183d74af61abc1352c93ecc457450cef1c29aa79669113010f38"
+  },
+  "metal": {
+    "title": "Bag of coins.ogg",
+    "author": "cori",
+    "page": "https://commons.wikimedia.org/wiki/File:Bag_of_coins.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Bag_of_coins.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "license_url": "",
+    "description": "Title Bag of coins jingling\nArtist cori\nOriginal mp3 data Length:0:41 minutes (964.74 KB) Format:MP3 Mono 44kHz 192Kbps (CBR)\nUser tags Bag, clinking, coins, jingling, money, paying, Payment, Pennies, Pouch, Purse\nType Single Subject, Natural\nPDSounds record number 601\nComment A cloth bag of modern English coins clinking and jingling.",
+    "bytes": 857731,
+    "sha256": "478507dc15f4f55f324bc7c5faad31d4ccc8de56752d69cf4437b4410f6206b5"
+  },
+  "drum": {
+    "title": "02 Taiko2 (short).oga",
+    "author": "English: Scott Harding's Taiko performed live by the Singapore Wind Symphony's Percussion Ensemble. Original uploader was Teohui at en.wikipedia.",
+    "page": "https://commons.wikimedia.org/wiki/File:02_Taiko2_(short).oga",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/02_Taiko2_%28short%29.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "description": "First 25 seconds.",
+    "bytes": 357243,
+    "sha256": "b5a584cdfd363c501a40f06cc210f77a460c0bc6dabd98a0184e42e622ca0bbb"
+  },
+  "bird": {
+    "title": "XC707075 - European Herring Gull - Larus argentatus.mp3",
+    "author": "Sonothèque ADVL",
+    "page": "https://commons.wikimedia.org/wiki/File:XC707075_-_European_Herring_Gull_-_Larus_argentatus.mp3",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/XC707075_-_European_Herring_Gull_-_Larus_argentatus.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "description": "Flight call of the European Herring Gull (Larus argentatus). Recorded at Carolles, Manche, Normandy, France and the French bay Mont-Saint-Michel in the Association of Defense of the Valley of Lude and the surrounding sites, at an elevation of 40 meters.",
+    "bytes": 595428,
+    "sha256": "ae6efd68b13693c81b875720af6783eea5281a6606d27c67673d420424d59fea"
+  },
+  "wind": {
+    "title": "20221229 - Abisko Turiststation at night - Wind and snow.wav",
+    "author": "Fabricio Cardenas",
+    "page": "https://commons.wikimedia.org/wiki/File:20221229_-_Abisko_Turiststation_at_night_-_Wind_and_snow.wav",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/20221229_-_Abisko_Turiststation_at_night_-_Wind_and_snow.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "description": "Recording of the wind blowing the snow on December 29 2022 in the evening at Abisko Turiststation.",
+    "bytes": 7774108,
+    "sha256": "4fd34f8effcffeb9965601a343a489af7928c25825ebd62cb615cc44b5662fb2"
+  }
+}

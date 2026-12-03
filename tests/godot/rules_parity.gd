@@ -47,7 +47,7 @@ func run():
 		var line = file.get_line()
 		if line.is_empty(): continue
 		var fixture = JSON.parse_string(line)
-		var state = WatchRules.create_run(fixture.route.seed)
+		var state = WatchRules.create_run(fixture.route.seed, 1)
 		compare(state, fixture.initial, "initial")
 		for step in fixture.steps:
 			var prefix = "%s/%d/night%d" % [fixture.route.seed, fixture.route.mask, step.night.number]

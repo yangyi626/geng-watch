@@ -103,10 +103,21 @@ func run():
 	# A known test seed makes assertions deterministic; test knowledge of threats
 	# is not evidence that a human can distinguish all the clues.
 	game._start_run("native-integration")
+	game.audio._process(1.0)
+	var listening_bus = AudioServer.get_bus_index("Clue_sea")
+	var neutral_hz = game.audio.filters.sea.cutoff_hz
+	var neutral_db = AudioServer.get_bus_volume_db(listening_bus)
 	await press(KEY_1)
-	require(game.focus == "west", "physical direction key reaches controller")
-	await press(KEY_1)
+	require(game.focus == "", "first night ignores directions not yet introduced")
+	await press(KEY_2)
+	require(game.focus == "sea", "physical direction key reaches controller")
+	game.audio._process(1.0)
+	require(game.audio.filters.sea.cutoff_hz > neutral_hz and AudioServer.get_bus_volume_db(listening_bus) > neutral_db, "focus makes target clearer and louder than neutral")
+	require(game.audio.filters.west.cutoff_hz < neutral_hz and AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Clue_west")) < neutral_db, "focus muffles and lowers competing source")
+	await press(KEY_2)
 	require(game.focus == "", "second press returns to neutral")
+	game.audio._process(1.0)
+	require(absf(game.audio.filters.sea.cutoff_hz - neutral_hz) < 10 and absf(AudioServer.get_bus_volume_db(listening_bus) - neutral_db) < .1, "leaving focus restores neutral hearing")
 	var clue = game.ndata.clues[0]
 	game.elapsed = clue.at
 	game._set_focus(clue.direction)

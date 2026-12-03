@@ -6,6 +6,7 @@ const TOTAL_NIGHTS = 9
 const SKELETON = [0, 1, 0, 2, 0, 1, 3, 0]
 const LOSSES = [0, 1, 3, 5]
 static var _story: Dictionary = {}
+static var _curve: Dictionary = {}
 
 class Seeded:
 	extends RefCounted
@@ -29,13 +30,14 @@ static func story() -> Dictionary:
 		_story = JSON.parse_string(FileAccess.get_file_as_string("res://data/story.json"))
 	return _story
 
-static func create_run(seed_text: String = "") -> Dictionary:
+static func create_run(seed_text: String = "", rules_version: int = 2) -> Dictionary:
+	if rules_version not in [1, 2]: return {}
 	if seed_text.strip_edges().is_empty():
 		seed_text = "watch-%d-%d" % [Time.get_unix_time_from_system(), Time.get_ticks_msec()]
 	var people = story().RESIDENTS.duplicate(true)
 	for person in people:
 		person.alive = true
-	return {"version": 1, "seed": seed_text.strip_edges().left(200), "night": 1,
+	return {"version": rules_version, "seed": seed_text.strip_edges().left(200), "night": 1,
 		"trust": 70, "residents": people, "history": [], "stoneProgress": 0,
 		"falseStreak": 0, "finished": false, "endReason": null}
 
@@ -53,6 +55,51 @@ static func person_alive(state: Dictionary, id: String) -> bool:
 
 static func night(state: Dictionary) -> Dictionary:
 	if state.finished: return {}
+	if state.version == 2: return _progression_night(state)
+	return _legacy_night(state)
+
+static func finale_threat(state: Dictionary) -> int:
+	# A full town with strong trust earns a manageable final watch. Earlier
+	# losses still count, even when trust has subsequently recovered.
+	if state.trust >= 70 and alive(state).size() == story().RESIDENTS.size(): return 2
+	return 3 if state.trust >= 40 else 1
+
+static func _progression_night(state: Dictionary) -> Dictionary:
+	if _curve.is_empty():
+		_curve = JSON.parse_string(FileAccess.get_file_as_string("res://data/night_curve.json"))
+	var n = int(state.night)
+	var authored = _curve.nights[n - 1]
+	var threat = finale_threat(state) if n == 9 else int(authored.threat)
+	var scores = _curve.final_scores[str(threat)] if n == 9 else authored.scores
+	var rng = Seeded.new("%s|curve:%d" % [state.seed, n])
+	var variant = int(floor(rng.next() * scores.size()))
+	var duration = int(authored.duration)
+	var clues = []
+	for i in range(scores[variant].size()):
+		var e = scores[variant][i]
+		clues.append({"id": "n%d-v%d-c%d" % [n, variant, i],
+			"at": maxi(2, int(floor(e[0] / 100.0 * duration + (rng.next() - 0.5) * 1.0 + 0.5))),
+			"duration": e[6], "direction": e[1], "kind": e[2],
+			"vague": e[3], "clear": e[4], "intensity": snappedf(clampf(e[5] + (rng.next() - 0.5) * 0.04, 0.18, 0.88), 0.01),
+			"sample": e[7] if e.size() > 7 else e[2]})
+	clues.sort_custom(func(a, b): return a.at < b.at if a.at != b.at else a.id < b.id)
+	var context = _night_context(state, n)
+	if n == 7 or n == 9:
+		var response = "街坊还愿意应鼓而起。" if state.trust >= 70 else ("有人会起身，也有人会等别人先开门。" if state.trust >= 40 else "愿意应鼓的人，已经很少了。")
+		context = "你身后还有%d位街坊。%s" % [alive(state).size(), response]
+	return {"number": n, "title": authored.title, "opening": authored.opening,
+		"duration": duration, "threat": threat, "clues": clues, "context": context,
+		"directions": authored.directions, "lesson": authored.lesson}
+
+static func _night_context(state: Dictionary, n: int) -> String:
+	if not person_alive(state, "chen"): return ""
+	if n == 5:
+		return "陈伯把一盏小灯留在城门下。「夜里冷。」他说完便走了。" if state.trust >= 60 else "陈伯在城门下站了一会儿。「人要做工，也要睡觉。」他的声音很轻。"
+	if n == 8:
+		return "陈伯说：「有些夜，什么也不发生。也得有人守。」" if state.trust >= 40 else "陈伯看着磨损的鼓槌，没有抬头。「他们还会起来么？」"
+	return ""
+
+static func _legacy_night(state: Dictionary) -> Dictionary:
 	var n = int(state.night)
 	var data = story()
 	var rng = Seeded.new("%s|night:%d" % [state.seed, n])
@@ -109,7 +156,7 @@ static func _morning(state, n: int, outcome: String, rng: Seeded) -> Dictionary:
 	picked.merge({"choices": [], "selectedChoiceId": null, "response": ""}, true)
 	return picked
 
-static func _account(night_data, alarm: bool, defend: float, lost: Array) -> Dictionary:
+static func _account(night_data, alarm: bool, defend: float, lost: Array, living: int = 20) -> Dictionary:
 	var n = int(night_data.number)
 	if night_data.threat == 0:
 		if alarm:
@@ -118,7 +165,8 @@ static func _account(night_data, alarm: bool, defend: float, lost: Array) -> Dic
 		return {"heading": "船回来了。门也开了。" if n == 3 else "平常的早晨。",
 			"body": "林成的船在天亮前靠上西埠。林嫂把炉火重新生起来，船头那条红布晾在门边。" if n == 3 else ("那几声你几乎敲鼓的响动，天亮后有了模样：一根断绳，一只空船，一群落在礁上的鸟。" if n == 8 else "海潮照常退下去，街巷照常醒来。没有人知道，你曾在黑暗里把那些声音辨认了多少遍。")}
 	if lost.is_empty():
-		return {"heading": "镇子醒了，像什么也没发生。", "body": "鼓响以后，人们及时上了城墙。岸边留下一些陌生的脚印，随后又被潮水抹掉。每一扇门里的人，都还在。"}
+		var ending_line = "每一扇门里的人，都还在。" if living == 20 else "昨夜没有再失去谁。留下来的人，又开始了平常的一天。"
+		return {"heading": "镇子醒了，像什么也没发生。", "body": "鼓响以后，人们及时上了城墙。岸边留下一些陌生的脚印，随后又被潮水抹掉。" + ending_line}
 	if not alarm:
 		return {"heading": "有些门，天亮也没有打开。", "body": "没有鼓声。最先传来的，是岸边的喊叫。等街坊推开门，火已经越过了窄巷。你记得自己听到过一些声音。"}
 	if defend == 0:
@@ -158,7 +206,9 @@ static func resolve(input: Dictionary, alarm: bool, heard: Array = []) -> Dictio
 	var lost = state.residents.filter(func(p): return p.id in ids)
 	var saved = alive(state)
 	var outcome = ("false-alarm" if alarm else "quiet") if ndata.threat == 0 else ("breach" if not lost.is_empty() else "defended")
-	var account = _account(ndata, alarm, defend, lost)
+	var account = _account(ndata, alarm, defend, lost, saved.size() if state.version == 2 else 20)
+	if state.version == 2 and ndata.number == 1 and not alarm:
+		account = {"heading": "今晚平安，你守住了这一更。", "body": "那些响动是海鸟和浪声。你没有急着敲鼓，街坊安稳地睡到天亮。下一夜，留意水声之间的节拍。"}
 	var damage = []
 	for p in lost:
 		var line = "%s的屋门与沿街铺面受损。" % p.street
@@ -232,13 +282,27 @@ static func equivalent(a, b) -> bool:
 		return true
 	return a == b
 
+static func before_last_night(state: Dictionary) -> Dictionary:
+	# Dawn saves contain the resolved state. Reconstruct the preceding state
+	# so a dynamic final-night score is checked against the actual first eight nights.
+	var replay = create_run(state.seed, int(state.version))
+	for entry in state.history.slice(0, state.history.size() - 1):
+		replay = resolve(replay, entry.alarm, entry.heard).state
+		if entry.morning.selectedChoiceId != null:
+			replay = morning_choice(replay, entry.morning.selectedChoiceId).state
+	return replay
+
 static func validate_state(state) -> bool:
 	# Replay authored history instead of trusting editable names, casualty lists,
 	# defenses or responses. This also rejects saves from another rules version.
-	if not state is Dictionary or state.get("version") != 1: return false
+	if not state is Dictionary: return false
+	# JSON numbers are floats. Array membership distinguishes numeric types,
+	# while the supported-version comparison must accept 1.0 and 2.0 as well.
+	var rules_version = state.get("version")
+	if not (rules_version is int or rules_version is float) or (rules_version != 1 and rules_version != 2): return false
 	if not state.get("seed") is String or state.seed.is_empty() or state.seed.length() > 200: return false
 	if not state.get("history") is Array or state.history.size() > TOTAL_NIGHTS: return false
-	var replay = create_run(state.seed)
+	var replay = create_run(state.seed, int(state.version))
 	for index in range(state.history.size()):
 		var entry = state.history[index]
 		if not entry is Dictionary or not entry.get("alarm") is bool or not entry.get("heard") is Array: return false

@@ -12,11 +12,15 @@ var voices: Array = []
 var beds: Array = []
 var music: AudioStreamPlayer
 var audition: AudioStreamPlayer
+var narration: AudioStreamPlayer
+var narration_text = ""
+var transcripts = {}
 var focus = ""
 var active_mode = "menu"
 var muted = false
 var filters = {}
 var duck = 1.0
+var quiet_watch = false
 
 func _exit_tree():
 	shutdown()
@@ -33,6 +37,7 @@ func shutdown():
 	beds.clear()
 	music = null
 	audition = null
+	narration = null
 	streams.clear()
 	filters.clear()
 
@@ -40,6 +45,17 @@ func _ready():
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	for name in ["sea_bed", "wind_bed", "surf", "oar", "metal", "steps", "whisper", "voice", "bird", "dog", "bell", "drum", "dawn_music"]:
 		streams[name] = load("res://assets/audio/%s.ogg" % name)
+	for pair in [["oar_group", "oar"], ["wind", "wind_bed"]]:
+		var path = "res://assets/audio/%s.ogg" % pair[0]
+		streams[pair[0]] = load(path) if ResourceLoader.exists(path) else streams[pair[1]]
+	var manifest = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio_manifest.json"))
+	for entry in manifest.assets:
+		if entry.has("transcript"):
+			var name = entry.get("name", str(entry.file).get_file().get_basename())
+			streams[name] = load("res://" + entry.file)
+			transcripts[name] = entry.transcript
+	if ResourceLoader.exists("res://assets/audio/ending_music.ogg"):
+		streams["ending_music"] = load("res://assets/audio/ending_music.ogg")
 	for direction in POSITIONS:
 		var index = AudioServer.get_bus_index("Clue_" + direction)
 		if index < 0:
@@ -70,32 +86,52 @@ func _ready():
 	audition.process_mode = Node.PROCESS_MODE_ALWAYS
 	audition.bus = "Clues"
 	add_child(audition)
+	narration = AudioStreamPlayer.new()
+	narration.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	narration.bus = "Narration"
+	add_child(narration)
 
 func configure(settings: Dictionary):
 	muted = settings.mute
 	AudioServer.set_bus_mute(0, muted)
-	for pair in [["Master", "volume"], ["Ambience", "ambience"], ["Clues", "effects"], ["Music", "music"]]:
+	for pair in [["Master", "volume"], ["Ambience", "ambience"], ["Clues", "effects"], ["Music", "music"], ["Narration", "dialogue"]]:
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]), linear_to_db(maxf(.0001, settings[pair[1]])))
 
-func set_mode(next_mode: String):
+func set_mode(next_mode: String, from_time: float = 0):
 	active_mode = next_mode
 	stop_clues()
 	stop_audition()
+	narration.stop()
+	narration_text = ""
 	if next_mode in ["dawn", "ending"]:
-		music.play()
+		music.stream = streams.get("ending_music", streams.dawn_music).duplicate() if next_mode == "ending" else streams.dawn_music
+		music.stream.loop = next_mode == "ending"
+		if next_mode == "ending" or from_time < music.stream.get_length(): music.play(from_time)
+		else: music.stop()
 	else:
 		music.stop()
+
+func narrate(outcome: String, first_watch: bool = false, from_time: float = 0):
+	var name = "first_watch_voice" if first_watch else "dawn_%s_voice" % outcome.replace("-", "_")
+	if not streams.has(name): return
+	narration.stream = streams[name]
+	narration_text = transcripts.get(name, "")
+	if from_time < narration.stream.get_length(): narration.play(from_time)
 
 func set_focus(direction: String):
 	focus = direction
 
+func set_soundscape(quiet: bool):
+	quiet_watch = quiet
+
 func cue(data: Dictionary):
-	if not streams.has(data.kind): return
+	var sample = data.get("sample", data.kind)
+	if not streams.has(sample): return
 	var player = AudioStreamPlayer3D.new()
 	# Web sample playback bypasses buses/effects. Stream mixing keeps the
 	# direction filters and ambience ducking consistent with desktop exports.
 	player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
-	player.stream = streams[data.kind]
+	player.stream = streams[sample]
 	player.bus = "Clue_" + data.direction
 	player.position = POSITIONS[data.direction]
 	player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
@@ -103,8 +139,19 @@ func cue(data: Dictionary):
 	player.volume_db = linear_to_db(float(data.intensity)) + 1.0
 	player.max_db = 3.0
 	add_child(player)
-	player.play()
-	voices.append({"node": player, "left": float(data.duration)})
+	var offset = maxf(0, float(data.get("offset", 0)))
+	var repeating = data.kind not in ["voice", "whisper"]
+	if repeating: offset = fposmod(offset, maxf(.01, player.stream.get_length()))
+	var remaining = float(data.duration) if repeating else minf(data.duration, player.stream.get_length() - offset)
+	if remaining <= 0:
+		player.queue_free()
+		return
+	player.play(offset)
+	voices.append({"node": player, "left": remaining, "repeat": repeating})
+
+func cue_duration(data: Dictionary) -> float:
+	var sample = data.get("sample", data.kind)
+	return minf(data.duration, streams[sample].get_length()) if data.kind in ["voice", "whisper"] and streams.has(sample) else float(data.duration)
 
 func stop_clues():
 	for voice in voices:
@@ -142,15 +189,19 @@ func long_night(alarm: bool):
 		_one_shot("metal", "Ambience", -16)
 
 func _process(delta):
+	music.volume_db = move_toward(music.volume_db, -7.0 if narration.playing else 0.0, delta * 8.0)
 	duck = move_toward(duck, .65 if not voices.is_empty() else 1.0, delta * .65)
 	for i in range(beds.size()):
 		var base = -12.0 if i == 1 else -7.0
+		if active_mode in ["dawn", "ending"]: base -= 6.0
+		if active_mode == "night" and quiet_watch: base -= 10.0 if i == 0 else 6.0
+		if narration.playing: base -= 5.0
 		beds[i].volume_db = base + linear_to_db(duck) + (-5.0 if active_mode == "tutorial" else 0.0)
 	for direction in POSITIONS:
-		var target = 0.0 if focus.is_empty() or direction == focus else -12.0
+		var target = -3.0 if focus.is_empty() else (0.0 if direction == focus else -12.0)
 		var index = AudioServer.get_bus_index("Clue_" + direction)
 		AudioServer.set_bus_volume_db(index, lerpf(AudioServer.get_bus_volume_db(index), target, 1.0 - exp(-delta * 8)))
-		filters[direction].cutoff_hz = lerpf(filters[direction].cutoff_hz, (14000.0 if focus.is_empty() else (9000.0 if focus == direction else 850.0)), 1.0 - exp(-delta * 8))
+		filters[direction].cutoff_hz = lerpf(filters[direction].cutoff_hz, (2100.0 if focus.is_empty() else (9000.0 if focus == direction else 850.0)), 1.0 - exp(-delta * 8))
 	for i in range(voices.size() - 1, -1, -1):
 		var voice = voices[i]
 		voice.left -= delta
@@ -158,5 +209,8 @@ func _process(delta):
 			voice.node.stop()
 			voice.node.queue_free()
 			voices.remove_at(i)
-		elif not voice.node.playing:
+		elif not voice.node.playing and voice.repeat:
 			voice.node.play()
+		elif not voice.node.playing:
+			voice.node.queue_free()
+			voices.remove_at(i)
