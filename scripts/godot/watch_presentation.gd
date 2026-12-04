@@ -71,6 +71,9 @@ func _shot():
 	target_anchor = Vector2(.5,.5)
 	target_scale = 1.06
 	match game.phase:
+		"preface":
+			target_scale = 1.22
+			target_anchor = Vector2(.5, .65)
 		"prologue":
 			if is_instance_valid(game.prologue):
 				match game.prologue.stage:

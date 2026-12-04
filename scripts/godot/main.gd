@@ -70,6 +70,7 @@ var menu_poem: Label
 var prologue: WatchPrologue
 var prologue_start_after = true
 var prologue_return: Dictionary = {}
+var preface: WatchPreface
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -427,14 +428,33 @@ func _menu_start():
 	if not cached_save.is_empty():
 		_restore(cached_save)
 	else:
-		_school(true)
+		_begin_preface()
 
 func _confirm_new():
 	_modal("new", "另起一局")
 	_text(overlay_body, "开始后将替换当前守夜存档。已点亮的结局会保留。", 23)
 	_button(overlay_body, "开始新的九夜", func():
 		_close_modal()
-		_school(true), true)
+		_begin_preface(), true)
+
+func _begin_preface():
+	_clear_prologue()
+	_close_modal()
+	phase = "preface"
+	for layer in [menu, hud, cinema, black, ending_layer, toast]: layer.hide()
+	cinema_video.stop()
+	cinema_video.stream = null
+	preface = WatchPreface.new()
+	ui.add_child(preface)
+	preface.completed.connect(func(): _school(true))
+	preface.setup(self)
+
+func _clear_preface():
+	if is_instance_valid(preface):
+		preface.finished = true
+		preface.shutdown()
+		preface.queue_free()
+	preface = null
 
 func _start_run(seed_text = ""):
 	_clear_prologue()
@@ -859,10 +879,10 @@ func _close_modal():
 func _pause_menu():
 	if phase == "menu": return
 	_modal("pause", "歇一歇，夜还在。")
-	_text(overlay_body, "陈伯的声音和海风暂时停了。" if phase == "prologue" else "守夜、声音和晨间镜头均已暂停。", 22, MUTED)
+	_text(overlay_body, "字幕、声音和光晕均已暂停。" if phase == "preface" else ("陈伯的声音和海风暂时停了。" if phase == "prologue" else "守夜、声音和晨间镜头均已暂停。"), 22, MUTED)
 	_button(overlay_body, "继续守望", _close_modal, true)
 	_button(overlay_body, "声音与画面", _show_settings)
-	if phase != "prologue":
+	if phase not in ["preface", "prologue"]:
 		_button(overlay_body, "回想陈伯的叮嘱", func(): _school(false))
 		_button(overlay_body, "导出存档备份", _export_save)
 		_button(overlay_body, "导入存档备份", _import_panel)
@@ -871,6 +891,7 @@ func _pause_menu():
 
 func _school(start_after: bool):
 	# This is an in-world memory, including when revisited from a paused watch.
+	_clear_preface()
 	prologue_return = WatchStore.envelope(state.duplicate(true), _session()) if phase in ["night", "long", "dawn", "ending"] and not state.is_empty() else {}
 	prologue_start_after = start_after
 	_close_modal()
@@ -889,6 +910,7 @@ func _school(start_after: bool):
 	prologue.setup(self)
 
 func _clear_prologue():
+	_clear_preface()
 	if is_instance_valid(prologue):
 		prologue.finished = true
 		prologue.queue_free()
@@ -1053,6 +1075,11 @@ func _notify(message: String):
 	ui.move_child(toast, ui.get_child_count() - 1)
 
 func _input(event):
+	if phase == "preface" and is_instance_valid(preface) and not is_instance_valid(overlay):
+		var system_key = event is InputEventKey and event.physical_keycode in [KEY_ESCAPE, KEY_M]
+		if not system_key and preface.handle_input(event):
+			get_viewport().set_input_as_handled()
+			return
 	if phase == "prologue" and is_instance_valid(prologue) and not is_instance_valid(overlay) and event is InputEventMouseButton:
 		if prologue.handle_input(event): get_viewport().set_input_as_handled()
 		return
@@ -1091,6 +1118,7 @@ func _quit():
 	if closing: return
 	closing = true
 	set_process(false)
+	_clear_preface()
 	if is_instance_valid(presentation): presentation.shutdown()
 	_persist()
 	cinema_video.stop()
@@ -1105,6 +1133,6 @@ func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if is_node_ready() and phase in ["night", "long", "dawn", "prologue"] and not is_paused: _pause_menu()
+		if is_node_ready() and phase in ["night", "long", "dawn", "preface", "prologue"] and not is_paused: _pause_menu()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		if is_node_ready(): _persist()

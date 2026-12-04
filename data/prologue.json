@@ -5,7 +5,8 @@
     {
       "id": "arrival",
       "action": "auto",
-      "min_time": 5,
+      "min_time": 18,
+      "voice_delay": 8,
       "voice": "prologue_arrival",
       "narrative": "陈伯把那盏灯给你留在鼓楼。更簿的第一页，还是空的。",
       "text": "今晚，换你上更。 街坊的门都关了， 这盏灯，给你留着。"
@@ -13,7 +14,7 @@
     {
       "id": "sea",
       "action": "sea",
-      "min_time": 4,
+      "min_time": 12,
       "voice": "prologue_sea",
       "narrative": "海风从垛口穿过来。墙外的潮声，一遍一遍。",
       "text": "听见了吗？ 这是海浪。 潮会一遍一遍拍墙， 不必为它叫醒人。"
@@ -21,7 +22,8 @@
     {
       "id": "oar",
       "action": "west",
-      "min_time": 4,
+      "min_time": 23,
+      "action_after": 15,
       "voice": "prologue_oar",
       "narrative": "西埠的一点灯火，在水面上晃。",
       "text": "西埠那点灯，是收网的船。 你听，橹入水的时候，和浪不一样。 可归船有橹，陌生的船，也有。"
@@ -29,7 +31,8 @@
     {
       "id": "drum",
       "action": "drum",
-      "min_time": 4,
+      "min_time": 13,
+      "action_after": 10,
       "voice": "prologue_drum",
       "narrative": "陈伯把鼓槌递给你。木柄被许多双手握得发亮。",
       "text": "这面鼓，能把一条街的人叫起来。 试一下吧，轻一点。 上了更，这一响，可收不回去。"
@@ -37,7 +40,7 @@
     {
       "id": "departure",
       "action": "auto",
-      "min_time": 6,
+      "min_time": 17,
       "voice": "prologue_departure",
       "narrative": "脚步声下了石阶。灯还在，海还在。",
       "text": "好。 我下去了。 认不准，就再听一会儿。 今晚，守着他们。"

@@ -100,6 +100,9 @@ func configure(settings: Dictionary):
 
 func set_mode(next_mode: String, from_time: float = 0):
 	active_mode = next_mode
+	for bed in beds:
+		if next_mode == "preface": bed.stop()
+		elif not bed.playing: bed.play()
 	prologue_tick = Time.get_ticks_msec()
 	stop_clues()
 	stop_audition()

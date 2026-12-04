@@ -18,6 +18,9 @@ var card: PanelContainer
 var narrative: Label
 var dialogue: Label
 var gesture: Button
+var voice_started = false
+var curtain: ColorRect
+var night_title: Label
 
 func setup(host: Node):
 	game = host
@@ -65,6 +68,21 @@ func setup(host: Node):
 	gesture.add_theme_stylebox_override("normal", game._link_box())
 	gesture.pressed.connect(_gesture)
 	add_child(gesture)
+	curtain = ColorRect.new()
+	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	curtain.color = Color(0, 0, 0, 0)
+	add_child(curtain)
+	night_title = Label.new()
+	night_title.text = "第 一 夜" if game.prologue_start_after else "灯 还 在"
+	night_title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	night_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	night_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	night_title.add_theme_font_size_override("font_size", 34)
+	night_title.add_theme_color_override("font_color", game.PAPER)
+	night_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	night_title.modulate.a = 0
+	curtain.add_child(night_title)
 	game.world.begin_prologue()
 	game.audio.set_mode("prologue")
 	game.audio.set_soundscape(false)
@@ -79,15 +97,19 @@ func _enter(index: int):
 	acted = false
 	looked_at = game.world.focus_direction if game.world.focus_direction in ["sea", "west"] else ""
 	var beat = story.stages[stage]
+	voice_started = false
 	narrative.text = beat.narrative
 	dialogue.text = story.speaker + "：" + beat.text
-	game.audio.narrate_named(beat.voice)
 	var length = game.audio.streams[beat.voice].get_length() if game.audio.streams.has(beat.voice) else float(beat.text.length()) / 4.5
-	wait_time = maxf(beat.min_time, length + .7)
+	wait_time = maxf(beat.min_time, float(beat.get("voice_delay", 0)) + length + .7)
+	card.visible = float(beat.get("voice_delay", 0)) == 0
+	if card.visible: _begin_voice()
 	match beat.action:
 		"auto":
 			gesture.hide()
-			if stage == 0: game.world.set_focus("lamp")
+			if stage == 0:
+				game.world.set_focus("lamp")
+				_sound("steps", "town", 3.0, .22)
 			else:
 				game.world.set_focus("sea")
 				game.audio.set_focus("sea")
@@ -109,12 +131,26 @@ func _enter(index: int):
 			gesture.text = "轻试鼓沿 · Space"
 			gesture.show()
 	_layout()
+	_update_staging()
+
+func _begin_voice():
+	voice_started = true
+	card.show()
+	game.audio.narrate_named(story.stages[stage].voice)
+
+func _update_staging():
+	var beat = story.stages[stage]
+	if beat.action != "auto": gesture.visible = not acted and stage_time >= float(beat.get("action_after", 0))
+	var closing_age = stage_time - 12.0 if stage == story.stages.size() - 1 else -1.0
+	curtain.color = Color(0, 0, 0, clampf(closing_age / 3.0, 0, 1))
+	night_title.modulate.a = clampf((closing_age - 0.5) / 1.5, 0, 1)
 
 func _sound(kind: String, direction: String, duration: float, intensity: float):
 	game.audio.cue({"kind":kind, "sample":kind, "direction":direction, "duration":duration, "intensity":intensity})
 
 func _gesture():
 	var action = str(story.stages[stage].action)
+	if stage_time < float(story.stages[stage].get("action_after", 0)): return
 	if action == "drum":
 		if acted: return
 		acted = true
@@ -126,6 +162,7 @@ func _gesture():
 
 func look(direction: String):
 	if direction not in ["sea", "west"]: return
+	if direction == story.stages[stage].action and stage_time < float(story.stages[stage].get("action_after", 0)): return
 	looked_at = direction
 	listening_time = 0
 	game.world.set_focus(direction)
@@ -169,6 +206,7 @@ func _process(_delta: float):
 func _tick(delta: float):
 	if finished: return
 	stage_time += delta
+	if not voice_started and stage_time >= float(story.stages[stage].get("voice_delay", 0)): _begin_voice()
 	var action = str(story.stages[stage].action)
 	if action in ["sea", "west"] and looked_at == action:
 		listening_time += delta
@@ -178,6 +216,7 @@ func _tick(delta: float):
 	if stage_time >= wait_time and (action == "auto" or acted):
 		if stage + 1 == story.stages.size(): finish()
 		else: _enter(stage + 1)
+	_update_staging()
 	_layout()
 
 func _layout():
