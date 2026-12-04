@@ -4,8 +4,8 @@ extends Node
 ## This class accepts audible cue attributes only; it never receives a threat value.
 
 const POSITIONS = {
-	"west": Vector3(-23, 5, -17), "sea": Vector3(0, 5, -30),
-	"east": Vector3(25, 5, -18), "town": Vector3(3, 3, 23)
+	"west": Vector2(-600, 0), "sea": Vector2(0, -250),
+	"east": Vector2(600, 0), "town": Vector2(0, 250)
 }
 var streams = {}
 var voices: Array = []
@@ -17,6 +17,7 @@ var narration_text = ""
 var transcripts = {}
 var focus = ""
 var active_mode = "menu"
+var strike_age = 100.0
 var muted = false
 var filters = {}
 var duck = 1.0
@@ -31,7 +32,7 @@ func shutdown():
 	# freeing the player leaves its active playback queued on the mixer.
 	set_process(false)
 	for player in get_children():
-		if player is AudioStreamPlayer or player is AudioStreamPlayer3D:
+		if player is AudioStreamPlayer or player is AudioStreamPlayer2D:
 			player.stop()
 			player.stream = null
 	voices.clear()
@@ -46,6 +47,8 @@ func _ready():
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	for name in ["sea_bed", "wind_bed", "surf", "oar", "metal", "steps", "whisper", "voice", "bird", "dog", "bell", "drum", "dawn_music"]:
 		streams[name] = load("res://assets/audio/%s.ogg" % name)
+	streams["strike_hit"] = preload("res://assets/audio/opening/drum_hit.ogg")
+	streams["strike_tail"] = preload("res://assets/audio/opening/drum_reverb.ogg")
 	for pair in [["oar_group", "oar"], ["wind", "wind_bed"]]:
 		var path = "res://assets/audio/%s.ogg" % pair[0]
 		streams[pair[0]] = load(path) if ResourceLoader.exists(path) else streams[pair[1]]
@@ -136,17 +139,17 @@ func set_soundscape(quiet: bool):
 func cue(data: Dictionary):
 	var sample = data.get("sample", data.kind)
 	if not streams.has(sample): return
-	var player = AudioStreamPlayer3D.new()
+	var player = AudioStreamPlayer2D.new()
 	# Web sample playback bypasses buses/effects. Stream mixing keeps the
 	# direction filters and ambience ducking consistent with desktop exports.
 	player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	player.stream = streams[sample]
 	player.bus = "Clue_" + data.direction
-	player.position = POSITIONS[data.direction]
-	player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	player.position = get_viewport().get_visible_rect().size*.5 + POSITIONS[data.direction]
+	player.attenuation = 0
+	player.max_distance = 20000
 	player.panning_strength = 1.25
 	player.volume_db = linear_to_db(float(data.intensity)) + 1.0
-	player.max_db = 3.0
 	add_child(player)
 	var offset = maxf(0, float(data.get("offset", 0)))
 	var repeating = data.kind not in ["voice", "whisper"]
@@ -179,7 +182,8 @@ func stop_audition():
 	if is_instance_valid(audition): audition.stop()
 
 func drum():
-	_one_shot("drum", "Interface", 0)
+	strike_age = 0
+	_one_shot("strike_hit","Interface",0)
 
 func _one_shot(kind: String, bus: String, level: float):
 	var player = AudioStreamPlayer.new()
@@ -191,16 +195,13 @@ func _one_shot(kind: String, bus: String, level: float):
 	player.finished.connect(player.queue_free)
 	player.play()
 
-func long_night(alarm: bool):
-	# Deliberately ambiguous: tension sounds never disclose the hidden outcome.
-	if alarm:
-		_one_shot("steps", "Ambience", -12)
-		_one_shot("metal", "Ambience", -16)
-
 func _notification(what):
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED]: prologue_tick = Time.get_ticks_msec()
 
 func _process(delta):
+	var last_age = strike_age
+	strike_age += delta
+	if last_age < .55 and strike_age >= .55: _one_shot("strike_tail","Interface",-3)
 	if active_mode == "prologue":
 		var now = Time.get_ticks_msec()
 		delta = maxf(0, (now - prologue_tick)/1000.0)
@@ -212,7 +213,7 @@ func _process(delta):
 		if active_mode in ["dawn", "ending"]: base -= 6.0
 		if active_mode == "night" and quiet_watch: base -= 10.0 if i == 0 else 6.0
 		if narration.playing: base -= 5.0
-		beds[i].volume_db = base + linear_to_db(duck) + (-5.0 if active_mode == "tutorial" else 0.0)
+		beds[i].volume_db = lerpf(-80,0,clampf((strike_age-.5)/2,0,1)) + base + linear_to_db(duck) + (-5.0 if active_mode == "tutorial" else 0.0)
 	for direction in POSITIONS:
 		var target = -3.0 if focus.is_empty() else (0.0 if direction == focus else -12.0)
 		var index = AudioServer.get_bus_index("Clue_" + direction)

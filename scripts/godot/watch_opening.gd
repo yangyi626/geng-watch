@@ -16,10 +16,14 @@ var stage = 0
 var stage_age = 0.0
 var flags = {}
 var practice_done = false
-var compressed = false
-var focused = false
-var oar_pending = false
-var quiet_age = -1.0
+const CUES = ["seabird_flock","oar_single","dog_bark","oar_distant"]
+const LESSON_VOICES = ["chen_night1_02","chen_night1_03","chen_night1_04","chen_night1_05"]
+const LEVELS = [-10,-8,-8,-14]
+var lesson = 0
+var lesson_state = ""
+var lesson_clock = 0.0
+var decision_left = 20.0
+var drum_marks = []
 var alarm = false
 var loading = []
 var load_done = false
@@ -30,7 +34,7 @@ var previous_disable_3d = false
 var scene_requested = false
 var closing = false
 var last_tick = Time.get_ticks_msec()
-var save_clock = 0.0
+
 var refusal_done = false
 var pure_keys_hint = false
 signal finished
@@ -118,27 +122,29 @@ func once(id: String, after: float) -> bool:
 func _tick(delta: float):
 	match step:
 		"boot": _boot()
+		"title":
+			view.corner.visible = view.corner.visible and age < 5
 		"history": _history()
 		"history_skip":
 			view.main.modulate.a = 1-clampf(age/.3,0,1)
-			if age >= .3: _handover()
+			if age >= .3: _start_trial()
 		"history_touch":
 			view.halo_touch = age
-			if age >= .5:
-				_scene(true)
-				var mat = view.veil.material
-				mat.set_shader_parameter("aspect",get_viewport_rect().size.x/get_viewport_rect().size.y)
-				mat.set_shader_parameter("reveal_origin",game.presentation.art_position(Vector2(.182,.269))/get_viewport_rect().size)
-				mat.set_shader_parameter("touch_age",.5+(age-.5)*3)
-			if age >= 1: _handover(true)
+			if age >= .3: _handover()
+		"handover_skip":
+			if age >= .3: _start_trial()
+
 		"handover": _handover_tick(delta)
 		"choice":
-			view.main.modulate.a = clampf(age/.5,0,1)
-			view.lower.visible = age >= 1.5
-			view.actions.visible = age >= 2.5
+			view.blackness = .5*clampf(age/.8,0,1)
+			view.main.text = "更夫。九夜之后换防。" if age < 3.5 else "这九夜，这一镇子里的人，就交给你了。"
+			view.main.modulate.a = clampf(fmod(age,3.5)/1.5,0,1) if age < 7 else 1
+			view.lower.visible = age >= 7
+			view.actions.visible = age >= 8
 		"accept":
-			view.main.modulate.a = WatchPreface.envelope(age,.8,2,.4)
-			if age >= 3.6: _intro()
+			view.blackness = .5*(1-clampf(age/.8,0,1))
+			if age >= 3: _intro()
+
 		"refuse": _refusal()
 		"intro":
 			view.blackness = 1-clampf(age/.5,0,1)
@@ -146,10 +152,11 @@ func _tick(delta: float):
 			if age >= 15: _listen()
 		"listen": _listen_tick(delta)
 		"long":
-			view.flash = maxf(0,1-age/.1) if not game.settings.reduced_motion else 0
-			view.blackness = clampf((age-1.5)/.5,0,1)
-			view.main.visible = age >= 2 and age < 5
-			if age >= 10: _morning()
+			game.presentation.wait_light(age)
+			sound.sea_level = lerpf(-80,-14,clampf((age-.5)/2,0,1))
+			sound.wind_level = sound.sea_level-4
+			if age >= WatchPresentation.WAIT_SECONDS: _morning()
+
 		"dawnrise":
 			world.morning = clampf(age/10,0,1)
 			game.presentation.dawn_light = world.morning
@@ -161,16 +168,13 @@ func _tick(delta: float):
 		"report":
 			if age >= maxf(7,sound.duration("chen_morning1_a" if alarm else "chen_morning1_b")+2): _stone()
 		"departure":
-			world.leaving = age
 			sound.music_level = lerpf(-12,-80,clampf(age/8,0,1))
 			if age >= 8: _gate2()
 		"gate2":
 			view.main.modulate.a = clampf(age/3,0,1)
 			view.lower.modulate.a = .5*clampf(age/3,0,1)
-			view.actions.visible = age >= 10
-	if step in SAVE_STEPS:
-		save_clock += delta
-		if save_clock >= 5: checkpoint(); save_clock = 0
+			view.actions.visible = age >= 2
+
 
 func _boot():
 	var ready = 0.0
@@ -216,7 +220,10 @@ func title():
 	sound.wind_level = -80
 	sound.silence_until = 0
 	_enter("title")
-	_scene(false)
+	world.set_shot("title")
+	_scene(true)
+	view.blackness = .32
+	sound.set_scene("tower")
 	view.text("更")
 	var items = [["入  夜", new_opening]]
 	game.cached_save = WatchStore.load_run()
@@ -234,14 +241,14 @@ func title():
 func new_opening():
 	if game.is_paused: return
 	practice_done = false
-	compressed = false
-	world.at_window = false
-	world.leaving = -1
 	world.morning = 0
 	game.presentation.dawn_light = 0
 	_enter("history")
 	view.skip.show()
-	_scene(false)
+	_scene(true)
+	view.blackness = .38
+	drum_marks = [27.0,31.0,35.0,39.0,42.0]
+	for i in range(drum_marks.size()): drum_marks[i] += randf_range(-.3,.3)
 	sound.sea_level = -18
 	_history()
 
@@ -255,49 +262,49 @@ func _history():
 		view.main.text = "东南沿海，倭患方烈。\n一座卫所，兵力不足。"
 		view.main.modulate.a = WatchPreface.envelope(age,12,5,2)
 		sound.sea_level = -16
-	elif age < 38:
-		view.main.text = "守夜的，只剩一个人。"
-		view.main.modulate.a = minf(clampf((age-24)/2,0,1),clampf((37-age)/2,0,1))
-		view.lower.text = "他手里有一面鼓。"
-		view.lower.show()
-		view.lower.modulate.a = minf(clampf((age-28)/2,0,1),clampf((37-age)/2,0,1))
-		if once("context-drum",35): sound.drum(-10)
-		sound.sea_level = lerpf(-16,-18,clampf((age-35)/2,0,1))
+	elif age < 44:
+		view.main.text = "离换防，还有九夜。"
+		view.main.modulate.a = WatchPreface.envelope(age,24,16,2)
+		view.lower.text = "你能凭的，是这双耳朵。"
+		view.lower.visible = age >= 28
+		for i in range(drum_marks.size()):
+			if once("drum%d"%i,drum_marks[i]):
+				sound.drum([-18,-14,-10,-6,0][i])
+				if i == 4: world.strike()
 	else:
-		view.main.text = "他唯一的敌人，是不确定。"
-		view.main.modulate.a = WatchPreface.envelope(age,38,6,2)
-		view.halo = age >= 44
-		view.halo_at = .56
-		view.lower.text = "轻触，开始"
+		var count = mini(3,1+int((age-44)/1.5))
+		view.main.text = "\n".join(["九夜。","一面鼓。","一座镇子。"].slice(0,count))
+		view.main.modulate.a = 1
+		view.halo = age >= 48
+		view.halo_at = .58
 		view.lower.visible = view.halo
-		view.lower.modulate.a = (.3+.25*(.5-.5*cos((age-44)*PI))) if not game.settings.reduced_motion else .55
-		sound.sea_level = -18
-		if age >= 52 and not flags.has("reminder-%d" % int((age-52)/11)):
-			flags["reminder-%d" % int((age-52)/11)] = true
-			sound.effect("ui_alert",-20,0,.2)
-	if once("wind",5): sound.effect("wind_window",-22,1,.3)
+		view.lower.text = "轻触，开始"
+		if age >= 56 and once("reminder%d"%int((age-56)/10),56): sound.effect("ui_alert",-20)
 
 func touch_light():
-	if step != "history" or age < 44: return
+	if step != "history" or not view.halo: return
 	_enter("history_touch")
+	view.blackness = .38
 	view.halo = true
-	view.halo_at = .56
-	var mat = ShaderMaterial.new()
-	mat.shader = load("res://shaders/preface.gdshader")
-	mat.set_shader_parameter("gate_age",1.0)
-	mat.set_shader_parameter("touch_age",0.0)
-	view.veil.material = mat
-	world.set_shot("lamp")
-	sound.drum(-8)
+	sound.effect("drum_trial",-10)
 
-func _handover(from_light = false):
+func _start_trial():
+	sound.stop_effects()
+	sound.reset_fade()
+	_enter("handover")
+	_scene(true)
+	stage = 3
+	view.skip.hide()
+	_enter_beat()
+
+
+func _handover():
 	_enter("handover")
 	_scene(true)
 	view.blackness = 0
 	view.skip.show()
 	stage = 0
 	_enter_beat()
-	flags.lamp_revealed = from_light
 	sound.effect("footsteps",-12,0,5)
 
 func _enter_beat():
@@ -306,6 +313,8 @@ func _enter_beat():
 	sound.stop_speech()
 	var beat = spec.handover[stage]
 	world.set_shot(beat.id)
+	view.actions.hide()
+	sound.set_scene("harbor" if beat.id == "oar" else "tower")
 	view.text("上更之前")
 	view.blackness = 0
 	view.drum_button.visible = beat.id == "stick"
@@ -313,7 +322,8 @@ func _enter_beat():
 	view.drum_button.disabled = false
 	view.lower.text = "轻触鼓沿，试试手感"
 	view.lower.visible = beat.id == "stick"
-	if beat.id == "duty": world.at_window = true
+	if beat.id == "sea": sound.focus_water(true)
+	if beat.id == "sea": sound.effect("seabird_flock",-14)
 	if beat.voice_at == 0: sound.say(beat.voice,true); flags.voice = true
 
 func _handover_tick(delta: float):
@@ -322,72 +332,86 @@ func _handover_tick(delta: float):
 	if stage_age >= beat.voice_at and not flags.has("voice"):
 		flags.voice = true
 		sound.say(beat.voice,true)
-	if beat.id == "lamp" and stage_age < 8 and not flags.lamp_revealed:
-		view.blackness = 1-clampf(stage_age/8,0,1)
-	if beat.id == "oar" and stage_age >= 2 and not flags.has("oar"):
-		flags.oar = true
-		sound.effect("oar_single",-6)
-		sound.sea_level = -15
-	if beat.id == "sea": sound.sea_level = -10
-	elif beat.id == "lamp": sound.sea_level = -18
-	elif beat.id == "duty": sound.sea_level = -12
+	if beat.id in ["sea","oar"]:
+		if flags.has("sea_end"): return
+		if not sound.busy() and not view.actions.visible:
+			view.choices([["再听一遍",replay_handover],["我听清了",confirm_handover]])
+		return
 	if beat.id == "stick":
-		view.lower.visible = not practice_done
-		if not practice_done or world.impact_age < .35: return
-		if compressed: _choice(); return
-		if not sound.busy(): stage += 1; _enter_beat(); return
+		view.lower.visible = not practice_done and (stage_age < 3 or stage_age > 8)
+		if not practice_done or world.impact_age < 1: return
+		stage += 1
+		_enter_beat()
+		return
 	if stage_age >= float(beat.duration) and not sound.busy():
-		if stage == spec.handover.size()-1: _choice()
-		else: stage += 1; _enter_beat()
+		if beat.id == "duty": _choice()
+		else:
+			stage += 1
+			_enter_beat()
+
+func replay_handover():
+	if step != "handover": return
+	if stage == 1: sound.replay_water()
+	elif stage == 2: sound.replay_oar()
+
+func confirm_handover():
+	if step != "handover" or stage not in [1,2] or not view.actions.visible: return
+	if stage == 1 and not flags.has("sea_end"):
+		flags.sea_end = true
+		view.actions.hide()
+		sound.say("chen_02_sea_end",true)
+		return
+	stage += 1
+	_enter_beat()
+
 
 func _choice():
 	sound.stop_speech()
 	_enter("choice")
-	_scene(false)
+	_scene(true)
 	sound.sea_level = -16
 	view.text("更夫。\n九夜之后换防。\n这九夜，这一镇子里的人，就交给你了。","你，接不接？")
-	view.vertical_text(["更夫。","九夜之后换防。","这九夜，","这一镇子里的人，","就交给你了。"])
 	view.choices([["我 接 。",accept_watch],["我 不 接 。",refuse_watch]])
 	view.lower.hide()
 	view.actions.hide()
 
 func accept_watch():
-	if step != "choice" or age < 2.5: return
+	if step != "choice" or age < 8: return
 	game.state = WatchRules.create_run("",3)
 	alarm = false
 	_enter("accept")
 	view.text("守望，从今夜开始。")
-	checkpoint("intro")
+	view.blackness = .5
 
 func refuse_watch():
-	if step != "choice" or age < 2.5: return
+	if step != "choice" or age < 8: return
 	game.settings.refused_first = true
 	WatchStore.atomic_json(WatchStore.SETTINGS,game.settings)
 	WatchStore.collect("refused")
 	refusal_done = false
 	_enter("refuse")
-	_scene(false)
+	_scene(true)
+	view.blackness = .5
 
 func _refusal():
-	var index = mini(3,int(age/6))
+	var index = mini(3,int(age/3))
 	view.text(spec.refusal[index])
-	var local_age = age-index*6
-	view.main.modulate.a = minf(clampf(local_age/2,0,1),clampf(6-local_age,0,1)) if index < 3 else clampf((age-18)/2,0,1)
-	refusal_done = age >= 24
+	var local_age = age-index*3
+	view.main.modulate.a = minf(clampf(local_age/2,0,1),clampf(3-local_age,0,1)) if index < 3 else clampf((age-9)/2,0,1)
+	refusal_done = age >= 13
 	if refusal_done:
 		view.corner.text = "回到标题  Space"
 		view.corner.modulate.a = .5
 		view.corner.show()
 
 func _intro():
+	sound.set_scene("tower")
 	_enter("intro")
 	_scene(true)
-	world.at_window = true
 	world.morning = 0
-	world.leaving = -1
 	game.presentation.dawn_light = 0
 	world.set_shot("watch")
-	view.text("一更  第一夜 · 初更")
+	view.text("第一夜 · 初更")
 	view.show_clock = true
 	view.remaining = 90
 	view.sea_button.show()
@@ -403,92 +427,110 @@ func _listen():
 	_scene(true)
 	world.set_shot("watch")
 	view.blackness = 0
-	view.text("一更  第一夜 · 初更")
+	view.text("第一夜 · 初更")
 	view.show_clock = not game.settings.pure_audio
 	view.remaining = 90
 	view.sea_button.show()
 	view.drum_button.show()
-	view.drum_button.disabled = false
-	focused = true
-	oar_pending = false
-	quiet_age = -1
-	flags.bird = true
-	sound.effect("seabird_flock",-10,0,3)
-	sound.say("chen_night1_02")
-	sound.sea_level = -8
-	checkpoint()
+	view.drum_button.disabled = true
+	view.show_clock = false
+	lesson = 0
+	decision_left = 20
+	_begin_cue()
+
+func _begin_cue():
+	lesson_state = "answer"
+	lesson_clock = 0
+	view.remaining = [90,70,50,35][lesson]
+	view.cue_light = 1
+	view.focus_on = false
+	sound.focus_water(false)
+	sound.effect(CUES[lesson],LEVELS[lesson])
+	var items = []
+	if lesson < 3: items.append(["再听一遍",replay_cue])
+	items.append(["我听到了" if lesson == 3 else "我听清了",confirm_cue])
+	view.choices(items)
+	if lesson == 3: sound.sea_level = -22
+
+func replay_cue():
+	if step != "listen" or lesson_state != "answer" or lesson >= 3: return
+	sound.stop_sample(CUES[lesson])
+	sound.effect(CUES[lesson],LEVELS[lesson])
+
+func confirm_cue():
+	if step != "listen" or lesson_state != "answer": return
+	lesson_state = "explaining"
+	lesson_clock = 0
+	view.actions.hide()
+	flags.erase("explanation")
+
 
 func _listen_tick(delta: float):
-	view.remaining = maxf(0,90-age)
-	view.focus_on = focused
-	if game.settings.pure_audio:
-		view.blackness = 1
-		view.show_clock = false
-		view.main.hide()
-		view.sea_button.text = "▲ 海面"
-	view.cue_light = 0
-	for at in [0.0,40.0,55.0]:
-		if age >= at and age < at+.4: view.cue_light = 1-(age-at)/.4
-	if age >= 20 and age <= 21: view.cue_light = sin((age-20)*PI)
-	if age > 3 and quiet_age < 0: sound.sea_level = -12
-	if once("first-oar",20):
-		focused = false
-		oar_pending = true
-		sound.effect("oar_single",-8,0,3)
-		view.lower.text = "点击 海面 ，靠近去听"
-		view.lower.show()
-	if age > 23: view.lower.hide()
-	if once("dog",40): sound.effect("dog_bark",-8,0,2)
-	if once("dog-question",45): sound.say("chen_night1_04")
-	if once("far-oar",55): sound.effect("oar_single",-12,0,3)
-	if once("decision-question",60): sound.say("chen_night1_05")
-	if quiet_age >= 0:
-		quiet_age += delta
-		sound.sea_level = -20 if quiet_age < 4 else -12
-		sound.wind_level = -80 if quiet_age < 4 else -16
-	if age >= 75:
-		view.wait_button.show()
-		view.lower.text = "敲鼓                 等天亮"
-		view.lower.visible = age < 78
-	if age >= 90:
-		if sound.busy() or (quiet_age >= 0 and quiet_age < 4): age = 89.9
-		else: alarm = false; _enter("dawnrise"); _scene(true); view.blackness = 0; view.show_clock = false; checkpoint()
+	lesson_clock += delta
+	view.cue_light = maxf(0,1-lesson_clock*2.5)
+	if lesson_state == "explaining":
+		var delay = [0,0,5,3][lesson]
+		if lesson_clock >= delay and not sound.active.any(func(e): return e.sample == CUES[lesson]) and not flags.has("explanation"):
+			flags.explanation = true
+			sound.say(LESSON_VOICES[lesson],true)
+		if flags.has("explanation") and not sound.busy():
+			if lesson == 3:
+				lesson_state = "decision"
+				view.show_clock = not game.settings.pure_audio
+				view.remaining = decision_left
+				view.drum_button.disabled = false
+				view.wait_button.show()
+				view.lower.text = "点鼓或按 Enter 落槌，也可等候天明"
+				view.lower.show()
+			else:
+				lesson += 1
+				_begin_cue()
+	elif lesson_state == "decision":
+		decision_left = maxf(0,decision_left-delta)
+		view.remaining = decision_left
+		view.lower.visible = decision_left > 15
+		sound.pulse_heart(decision_left,false)
+		if decision_left <= 0: wait_until_dawn()
 
 func focus_sea():
 	if step not in ["intro","listen"] or game.is_paused: return
-	focused = true
-	if oar_pending:
-		oar_pending = false
-		sound.effect("oar_single",-6,0,3)
-		sound.say("chen_night1_03")
 	view.focus_on = true
+	sound.focus_water(true)
+	if step == "listen" and lesson == 0: replay_cue()
+
 
 func strike():
 	if game.is_paused: return
 	if step == "handover" and spec.handover[stage].id == "stick":
 		if practice_done: return
 		practice_done = true
-		sound.drum(-8)
+		sound.effect("drum_trial",-8)
 		world.strike()
 		return
-	if step != "listen": return
+	if step != "listen" or lesson_state != "decision": return
 	alarm = true
 	sound.stop_speech()
-	sound.silence_until = sound.time+10
+	sound.heartbeat.stop()
+	sound.silence_until = sound.time+.5
 	sound.sea.volume_db = -80
 	sound.wind.volume_db = -80
-	sound.drum(0)
+	sound.stop_effects()
+	sound.due.clear()
+	game.audio.drum()
 	world.strike()
+	game.presentation.begin_wait()
 	_enter("long")
 	view.blackness = 0
-	view.text("长夜")
-	view.main.hide()
+	view.text(WatchPresentation.WAIT_TEXT)
 	checkpoint()
 
 func wait_until_dawn():
-	if step != "listen": return
-	view.lower.text = "你继续听着，等天亮。"
-	view.lower.show()
+	if step != "listen" or lesson_state != "decision": return
+	alarm = false
+	sound.heartbeat.stop()
+	_enter("dawnrise")
+	view.blackness = 0
+
 
 func _morning():
 	if game.state.night == 1:
@@ -496,6 +538,8 @@ func _morning():
 		game.state = result.state
 		game.report = result.report
 	_enter("morning")
+	game.presentation.end_wait()
+	sound.set_scene("dawn")
 	world.set_shot("dawn")
 	_scene(true)
 	view.blackness = 0
@@ -507,7 +551,9 @@ func _morning():
 
 func _report():
 	_enter("report")
-	_scene(false)
+	world.set_shot("dawn")
+	_scene(true)
+	view.blackness = .12
 	var report = game.state.history[0]
 	view.text("第一夜  · 初更\n"+report.heading+"\n"+report.body,
 		"信任  70 → %d（%s）\n存活  20 / 20" % [report.trustAfter,"-3" if alarm else "+2"])
@@ -519,9 +565,9 @@ func _report():
 
 func _stone():
 	_enter("stone")
-	world.at_window = true
 	world.morning = 1
 	game.presentation.dawn_light = 1
+	sound.set_scene("tower")
 	world.set_shot("stone")
 	_scene(true)
 	view.blackness = .68
@@ -542,12 +588,11 @@ func _departure():
 	world.set_shot("morning")
 	world.morning = 1
 	game.presentation.dawn_light = 1
-	world.at_window = true
-	world.leaving = 0
 	view.blackness = 0
 	sound.stop_speech()
 	sound.say("chen_morning1_leave",true)
-	sound.effect("footsteps",-6,0,6)
+	sound.set_scene("tower")
+	sound.effect("footsteps",-6,-1,5)
 	sound.sea_level = -14
 	checkpoint()
 
@@ -556,6 +601,7 @@ func _gate2():
 	_scene(true)
 	world.morning = 1
 	game.presentation.dawn_light = 1
+	sound.set_scene("tower")
 	world.set_shot("gate2")
 	view.blackness = .65 if not game.settings.pure_audio else 1
 	view.text("第二夜 · 海面有声","今夜起，只有你。")
@@ -566,18 +612,19 @@ func _gate2():
 	checkpoint()
 
 func finish_to_night():
-	if step != "gate2" or age < 10 or game.is_paused: return
+	if step != "gate2" or age < 2 or game.is_paused: return
 	close()
 	game.opening = null
-	game.world.camera.current = true
 	game.presentation.visible = not game.settings.pure_audio
 	game.grade.show()
 	game._begin_night()
 	queue_free()
 
 func _voice_done(id: String):
-	if id == "chen_02_sea" and step == "handover": sound.effect("ocean_waves_bed",-10,0,3)
-	if id == "chen_night1_05": quiet_age = 0; sound.sea_level = -20; sound.wind_level = -80
+	if id == "chen_02_sea_end" and step == "handover" and stage == 1:
+		stage += 1
+		_enter_beat()
+
 
 func _subtitle() -> String:
 	if sound == null or sound.speaking.is_empty(): return ""
@@ -586,14 +633,11 @@ func _subtitle() -> String:
 
 func skip():
 	if game.is_paused: return
-	if step == "history": _enter("history_skip"); return
-	if step == "handover":
-		if stage < 3:
-			compressed = true
-			stage = 3
-			_enter_beat()
-		return
-	if step == "intro": sound.stop_speech(); _listen()
+	if step == "history" or (step == "handover" and stage < 3):
+		sound.fade_out()
+		_enter("history_skip" if step == "history" else "handover_skip")
+		view.blackness = .35
+
 	elif step == "morning": _report()
 	elif step == "report": sound.stop_speech(); _stone()
 	elif step == "departure": sound.stop_speech(); _gate2()
@@ -601,7 +645,7 @@ func skip():
 func checkpoint(segment = ""):
 	if game.state.is_empty() or game.state.get("version") != 3: return
 	var at = step if segment.is_empty() else segment
-	if at not in SAVE_STEPS: return
+	if at not in ["departure","gate2"]: return
 	var envelope = WatchStore.envelope(game.state,{"phase":"opening","segment":at,"elapsed":age,"alarm":alarm})
 	if WatchStore.validate_session(envelope):
 		WatchStore.atomic_json(WatchStore.SAVE,envelope)
@@ -623,7 +667,6 @@ func continue_run():
 		saved.session.focus_times = {}
 	close()
 	game.opening = null
-	game.world.camera.current = true
 	game.presentation.visible = not game.settings.pure_audio
 	game.grade.show()
 	game._restore(saved)
@@ -662,7 +705,7 @@ func settings():
 
 func apply_accessibility():
 	if step in ["intro","listen"]:
-		view.show_clock = not game.settings.pure_audio
+		view.show_clock = not game.settings.pure_audio and (step == "intro" or lesson_state == "decision")
 		# Keep actionable controls available to mouse/touch in the audio-only view.
 		view.sea_button.show()
 		view.blackness = 1 if game.settings.pure_audio else 0
@@ -688,16 +731,17 @@ func input_event(event: InputEvent) -> bool:
 				else: skip()
 				return true
 			KEY_W,KEY_2: focus_sea(); return true
-			KEY_ENTER:
+			KEY_ENTER,KEY_KP_ENTER:
 				if step == "history": touch_light()
 				elif step == "handover" and stage == 3: strike()
-				elif step == "listen": strike()
+				elif step == "listen" and lesson_state == "decision": strike()
+				else: return false
 				return true
 	if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed):
 		if view.skip.visible and view.skip.get_global_rect().has_point(event.position): return false
 		if step == "refuse" and refusal_done: title(); return true
 		if step == "history" and age >= 44:
-			if event is InputEventScreenTouch or event.position.distance_to(get_viewport_rect().size*Vector2(.5,.56)) < maxf(80,get_viewport_rect().size.x*.10):
+			if event is InputEventScreenTouch or event.position.distance_to(get_viewport_rect().size*Vector2(.5,.58)) < maxf(80,get_viewport_rect().size.x*.10):
 				touch_light(); return true
 	return false
 
@@ -715,6 +759,7 @@ func close():
 				ResourceLoader.load_threaded_get("res://"+entry.file)
 	if load_done: sound.close()
 	game.presentation.dawn_light = 0
+	game.presentation.end_wait()
 	get_viewport().disable_3d = previous_disable_3d
 	world.hide()
 

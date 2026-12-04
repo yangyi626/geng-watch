@@ -14,7 +14,9 @@
     "chen_night1_05": "听到了吗？ 现在，只有你能决定。 敲，还是不敲。",
     "chen_morning1_a": "敲了。今夜是平安的。 第一夜，可以。记住这次的感觉。",
     "chen_morning1_b": "没敲。今夜确实平安。 忍住了。好。",
-    "chen_morning1_leave": "第二夜起，我不在了。 你自己听。"
+    "chen_morning1_leave": "第二夜起，我不在了。 你自己听。",
+    "chen_02_sea_intro": "听。这是海浪。潮起潮落，这是平安的声音。",
+    "chen_02_sea_end": "记住它。"
   },
   "handover": [
     {
@@ -28,7 +30,7 @@
       "id": "sea",
       "start": 18,
       "duration": 15,
-      "voice": "chen_02_sea",
+      "voice": "chen_02_sea_intro",
       "voice_at": 0
     },
     {

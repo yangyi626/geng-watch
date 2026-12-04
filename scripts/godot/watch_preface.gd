@@ -227,7 +227,7 @@ func shutdown():
 
 func _show_scene():
 	if not underlay_hidden: return
-	get_viewport().disable_3d = previous_disable_3d
+	get_viewport().disable_3d = true
 	game.presentation.show()
 	game.grade.show()
 	underlay_hidden = false

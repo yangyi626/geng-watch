@@ -64,6 +64,7 @@ func _process(delta):
 					if o.age >= 55: o.touch_light()
 				elif o.age >= 2: o.skip()
 			"handover":
+				if o.stage in [1,2] and o.view.actions.visible: o.confirm_handover()
 				if variant != "quiet" and o.stage < 3: o.skip()
 				if o.stage == 3 and o.stage_age >= 8.5 and not o.practice_done: o.strike()
 			"choice":
@@ -73,8 +74,8 @@ func _process(delta):
 			"refuse":
 				if o.age > 25: ending = true; finish()
 			"listen":
-				if o.oar_pending and o.age >= 23: o.focus_sea()
-				if variant == "alarm" and o.age >= 42 and not did_strike: did_strike = true; o.strike()
+				if o.lesson_state == "answer" and o.lesson_clock > 5: o.confirm_cue()
+				if variant == "alarm" and o.lesson_state == "decision" and not did_strike: did_strike = true; o.strike()
 			"stone":
 				if o.age >= 5: o.stone_choice("send-home" if variant == "alarm" else "teach")
 			"gate2":

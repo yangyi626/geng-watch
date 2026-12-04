@@ -75,6 +75,7 @@ var opening: WatchOpening
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_viewport().disable_3d = true
 	settings = WatchStore.settings()
 	cached_save = WatchStore.load_run()
 	world = WatchWorld.new()
@@ -315,7 +316,7 @@ func _build_hud():
 	action_row = Control.new()
 	_fill(action_row)
 	hud.add_child(action_row)
-	drum_button = _button(action_row, "落 槌\nSpace", _strike, true)
+	drum_button = _button(action_row, "落 槌\nEnter", _strike, true)
 	drum_button.add_theme_font_size_override("font_size",18)
 	speed_button = _button(action_row, "候声加速 F", _toggle_speed)
 	status_label = _text(hud, "一夜一次。敲鼓即结束聆听；沉默则守到天明。", 15, MUTED)
@@ -432,7 +433,6 @@ func _clear_opening():
 		opening.close()
 		opening.queue_free()
 	opening = null
-	world.camera.current = true
 	presentation.show()
 	grade.show()
 
@@ -498,6 +498,7 @@ func _begin_night():
 	cinema_video.stop()
 	black.hide()
 	hud.show()
+	presentation.end_wait()
 	world.set_mode("night")
 	world.set_focus("")
 	world.update_town(state)
@@ -505,7 +506,7 @@ func _begin_night():
 	audio.set_soundscape(int(ndata.number) == 8)
 	audio.set_focus("")
 	_update_hud()
-	if ndata.has("lesson"):
+	if ndata.has("lesson") and state.get("version",2) < 3:
 		_notify("陈伯的脚步声已经下了石阶。海声还在。" if int(ndata.number) == 1 else ndata.lesson)
 		toast_left = 8.0
 	_persist()
@@ -535,11 +536,11 @@ func _begin_long():
 	phase_time = 0
 	audio.stop_clues()
 	world.set_mode("dark")
-	black.show()
+	black.visible = not alarm
+	if alarm: presentation.begin_wait()
 	# Captions sit above the blackout; town geometry never discloses a raid.
 	ui.move_child(hud, ui.get_child_count() - 1)
 	if is_instance_valid(overlay): ui.move_child(overlay, ui.get_child_count() - 1)
-	audio.long_night(alarm)
 	_update_hud()
 	_persist()
 
@@ -553,6 +554,7 @@ func _resolve_night():
 	phase = "dawn"
 	phase_time = 0
 	cinema_stage = -1
+	presentation.end_wait()
 	hud.hide()
 	black.hide()
 	cinema.show()
@@ -689,7 +691,9 @@ func _show_ending():
 
 func _update_hud():
 	if state.is_empty() or ndata.is_empty(): return
-	caption.visible = settings.subtitles
+	for child in hud.get_children():
+		child.visible = phase != "long" or child == caption_panel
+	caption.visible = settings.subtitles or phase == "long"
 	caption_source.visible = settings.subtitles
 	top_label.text = "第%s夜  /  %s" % [NIGHT_WORDS[int(ndata.number) - 1], ndata.title]
 	trust_label.text = "信任 %d\n街坊 %d" % [state.trust, WatchRules.alive(state).size()]
@@ -704,11 +708,11 @@ func _update_hud():
 		direction_buttons[id].modulate = Color(1,1,1,1) if focus == id else Color(1,1,1,.55)
 		direction_buttons[id].add_theme_color_override("font_color", GOLD if focus == id else PAPER)
 	if phase == "long":
-		caption_source.text = "长 夜"
-		caption.text = "鼓声传向海面。你等着墙下的回应。" if alarm else "你没有敲鼓。天快亮了。"
+		caption_source.text = ""
+		caption.text = WatchPresentation.WAIT_TEXT if alarm else "你继续听着。天快亮了。"
 		status_label.text = "这一夜的决定，已经落下。"
 	else:
-		status_label.text = "一夜一次。敲鼓即结束聆听；沉默则守到天明。" if not fast else "候声间隙 ×2；声音出现时自动恢复原速。"
+		status_label.text = "" if not fast else "候声间隙 ×2；声音出现时自动恢复原速。"
 		_update_caption()
 
 func _active_clues() -> Array:
@@ -754,6 +758,8 @@ func _process(delta):
 		if toast_left <= 0: toast.hide()
 	if is_paused: return
 	if phase == "night":
+		if not settings.pure_audio:
+			drum_button.position = presentation.target_position("drum") - drum_button.size*.5
 		var rate = 2.0 if fast and _active_clues().is_empty() else 1.0
 		elapsed = minf(ndata.duration, elapsed + delta * rate)
 		for c in ndata.clues:
@@ -773,7 +779,8 @@ func _process(delta):
 		if elapsed >= ndata.duration: _begin_long()
 	elif phase == "long":
 		phase_time += delta
-		if phase_time >= 8: _resolve_night()
+		if alarm: presentation.wait_light(phase_time)
+		if phase_time >= (WatchPresentation.WAIT_SECONDS if alarm else 8.0): _resolve_night()
 	elif phase == "dawn":
 		phase_time = minf(27.0, phase_time + delta)
 		_update_cinema()
@@ -910,7 +917,7 @@ func _pause_menu():
 		_button(overlay_body, "导出存档备份", _export_save)
 		_button(overlay_body, "导入存档备份", _import_panel)
 	_button(overlay_body, "返回题名", _return_menu)
-	_text(overlay_body, "Space 跳过对白与过场；试敲与第一夜聆听保留。\n轻触海面，靠近听；轻触鼓沿，试敲或落槌。\nM 静音 · Esc 暂停" if phase == "opening" else "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\n0 环听 · Space 敲鼓 · F 候声加速\nJ 手记 · L 街坊 · M 静音 · Esc 暂停", 19, MUTED)
+	_text(overlay_body, "Space 跳过对白与过场；试敲与第一夜聆听保留。\n轻触海面，靠近听；轻触鼓沿，试敲或落槌。\nM 静音 · Esc 暂停" if phase == "opening" else "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\n0 环听 · Enter 敲鼓 · F 候声加速\nJ 手记 · L 街坊 · M 静音 · Esc 暂停", 19, MUTED)
 
 func _school(start_after: bool):
 	# This is an in-world memory, including when revisited from a paused watch.
@@ -1143,7 +1150,10 @@ func _input(event):
 			KEY_3, KEY_D: _set_focus("east")
 			KEY_4, KEY_S: _set_focus("town")
 			KEY_0: _set_focus(focus)
-			KEY_SPACE: _strike()
+			KEY_ENTER, KEY_KP_ENTER:
+				get_viewport().set_input_as_handled()
+				_strike()
+			KEY_SPACE: get_viewport().set_input_as_handled()
 			KEY_F: _toggle_speed()
 			_: return
 	else: return

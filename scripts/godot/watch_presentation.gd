@@ -17,6 +17,23 @@ var last_tick = Time.get_ticks_msec()
 var last_pulse = 0.0
 var hit_time = -10.0
 var dawn_light = 0.0
+const WAIT_SECONDS = 5.0
+const WAIT_TEXT = "鼓声已传出，不必再敲。稍候片刻，天会自明。"
+var lamp_wait = 0.0
+
+func begin_wait():
+	frame_art("tower_night",1.09,Vector2(.30,.48),true)
+	hit_time = time
+	wait_light(0)
+
+func wait_light(elapsed: float):
+	lamp_wait = smoothstep(0,.65,elapsed)
+	dawn_light = smoothstep(2.4,WAIT_SECONDS,elapsed)
+	lamp_wait *= 1.0-.55*dawn_light
+
+func end_wait():
+	lamp_wait = 0.0
+	dawn_light = 0.0
 
 func shutdown():
 	set_process(false)
@@ -68,7 +85,7 @@ func _change(name: String):
 	fade = 0
 
 func _shot():
-	if game.phase == "opening": return # The opening director frames each authored beat.
+	if game.phase == "opening" or (game.phase == "long" and game.alarm): return # The opening director frames each authored beat.
 	var name = "tower_night"
 	target_anchor = Vector2(.5,.5)
 	target_scale = 1.06
@@ -86,7 +103,8 @@ func _shot():
 					4: target_scale = 1.08; target_anchor = Vector2(.52,.5)
 		"night":
 			target_scale = 1.09
-			if game.focus == "west": target_anchor.x = .44
+			if get_viewport_rect().size.aspect() < 1.5: target_anchor.x = .75
+			elif game.focus == "west": target_anchor.x = .44
 			elif game.focus == "east": target_anchor.x = .57
 			elif game.focus == "town": target_anchor.y = .55
 		"dawn", "ending":
@@ -141,6 +159,7 @@ func _process(_delta):
 		image.material.set_shader_parameter("motion",0.0 if reduced else 1.0)
 		image.material.set_shader_parameter("impact",impact)
 		image.material.set_shader_parameter("dawn_light",dawn_light)
+		image.material.set_shader_parameter("lamp_wait",lamp_wait)
 	queue_redraw()
 
 func _layout_front():

@@ -204,6 +204,7 @@ func layout():
 	drum_button.custom_minimum_size = Vector2(116,106)
 	drum_button.size = drum_button.custom_minimum_size
 	drum_button.position = center-drum_button.size*.5
+	drum_button.modulate.a = .35 if drum_button.disabled else 1
 	if show_mallet:
 		lower.size = Vector2(minf(w,370),48)
 		lower.position = Vector2(clampf(center.x-lower.size.x*.5,0,w-lower.size.x),center.y+64)
@@ -212,6 +213,8 @@ func layout():
 	wait_button.custom_minimum_size = Vector2(140,45)
 	actions.position = Vector2(24,h*.70)
 	actions.size = Vector2(w-48,180)
+	if director.step == "listen" and actions.visible:
+		actions.position.y = h*.61
 	if director.step == "title":
 		main.position = Vector2(0,h*.025)
 		main.size = Vector2(w,h*.43)
@@ -256,7 +259,7 @@ func _draw():
 	if ledger:
 		var spread = clampf(director.age/.6,0,1)
 		var rect = Rect2(Vector2(viewport.x*(.5-.36*spread),viewport.y*.12),Vector2(viewport.x*.72*spread,viewport.y*.65))
-		draw_rect(rect,Color("e7dbc3"))
+		draw_rect(rect,Color(.91,.86,.76,.94))
 		draw_rect(rect,Color("a08765"),false,1,true)
 		draw_line(Vector2(rect.position.x+22,rect.position.y+20),Vector2(rect.position.x+22,rect.end.y-20),Color("b49772"),1,true)
 		draw_line(Vector2(rect.position.x+32,rect.position.y+20),Vector2(rect.position.x+32,rect.end.y-20),Color(.5,.4,.3,.22),1,true)
@@ -275,7 +278,7 @@ func _draw():
 	if show_clock:
 		var center = Vector2(viewport.x-68,76)
 		draw_arc(center,25,-PI/2,TAU-PI/2,80,Color(PAPER,.16),2,true)
-		draw_arc(center,25,-PI/2,-PI/2+TAU*clampf(remaining/90,0,1),80,Color(PAPER,.8),2,true)
+		draw_arc(center,25,-PI/2,-PI/2+TAU*clampf(remaining/(20.0 if director.lesson_state == "decision" and director.step == "listen" else 90.0),0,1),80,Color(GOLD if remaining <= 20 else PAPER,.8),2,true)
 	if drum_button.visible or director.step == "long" and director.world.impact_age < .4:
 		var center = drum_button.get_rect().get_center()
 		if director.step == "long" and not director.game.settings.pure_audio:

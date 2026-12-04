@@ -295,6 +295,101 @@
       "source_sha256": "6fcce895766ec871c98964e1b20f62212440a37fff63bc0c7ab193af47a4e547",
       "sha256": "5eb1044496c54f11157e1ed3668f40e1bc47a09d338d5a396a47470b9867ce76",
       "duration": 5.0
+    },
+    {
+      "name": "heartbeat",
+      "file": "assets/audio/opening/heartbeat.ogg",
+      "provider": "local authored sound",
+      "source_sha256": "d8fbf0b7a5a1896b0cc348c5928afbd64cd8d2631f644ac87a3e4313a772876b",
+      "sha256": "78cf4b9e4cc17d3f8dea711f104dc7b088b679e701d899de7f67a4ffe5e3c5cb",
+      "duration": 20.0,
+      "edits": "original damped two-part heart pulses accelerating65 to110BPM over20s; source code scripts/adopt_opening_2d.py"
+    },
+    {
+      "name": "tower_beam",
+      "file": "assets/audio/opening/v3/tower_beam.ogg",
+      "provider": "local-foley",
+      "sha256": "d539ac9ebc4e46828b233949f41f18e09cef13b615e1919f31b276073beaa4da",
+      "duration": 0.44
+    },
+    {
+      "name": "harbor_rope",
+      "file": "assets/audio/opening/v3/harbor_rope.ogg",
+      "provider": "local-foley",
+      "sha256": "ac928c705e341f33e68114ef4ec6c5cfd395a29240a30782c4f484ec83103eaa",
+      "duration": 0.55
+    },
+    {
+      "name": "harbor_plank",
+      "file": "assets/audio/opening/v3/harbor_plank.ogg",
+      "provider": "local-foley",
+      "sha256": "ff8d431aea8abc179c4b389792266a53ab91e7313cfcbc8dc0708f6884692175",
+      "duration": 0.45
+    },
+    {
+      "name": "tower_flame",
+      "file": "assets/audio/opening/v3/tower_flame.ogg",
+      "provider": "local-foley",
+      "sha256": "267b6ed996701e78207ba7753a65c0a88228328fbb3406ed57d3b8e6ed2c875d",
+      "duration": 0.32
+    },
+    {
+      "name": "dawn_broom",
+      "file": "assets/audio/opening/v3/dawn_broom.ogg",
+      "provider": "local-foley",
+      "sha256": "740bb64a1545f17688bf8bbddc763997a7b77506921657a1cbae7414cc6b655f",
+      "duration": 2.0
+    },
+    {
+      "name": "dawn_bucket",
+      "file": "assets/audio/opening/v3/dawn_bucket.ogg",
+      "provider": "local-foley",
+      "sha256": "5538a8f4f426148ff9da93bd4f81e1194da654448b606d1752bd12ef97c9d486",
+      "duration": 0.36
+    },
+    {
+      "name": "dawn_rooster",
+      "file": "assets/audio/opening/v3/dawn_rooster.ogg",
+      "provider": "local-foley",
+      "sha256": "ebda015d2c3df57a2a4a8d8aee71ba9df5c1557da0a2d0576b7a548ade5b36d0",
+      "duration": 2.0
+    },
+    {
+      "name": "harbor_water",
+      "file": "assets/audio/opening/v3/harbor_water.ogg",
+      "provider": "edit:ocean_waves_bed",
+      "sha256": "d9479000f770fe59224cbd7e8c2b0b4937127c077f65528b0ca38871d152668f",
+      "duration": 6.0
+    },
+    {
+      "name": "drum_trial",
+      "file": "assets/audio/opening/v3/drum_trial.ogg",
+      "provider": "edit:drum_hit",
+      "sha256": "334e352d0aacf4dac9e328c067e4f49eeb07522c9e15617e87477bd7dccb7e34",
+      "duration": 0.5
+    },
+    {
+      "name": "oar_distant",
+      "file": "assets/audio/opening/v3/oar_distant.ogg",
+      "provider": "edit:oar_single",
+      "sha256": "421f61bcb39c0d0925e3206f267255981f68f5551261f2a202c5f67091bfbd19",
+      "duration": 3.0
+    },
+    {
+      "name": "chen_02_sea_intro",
+      "file": "assets/audio/opening/v3/chen_02_sea_intro.ogg",
+      "provider": "edit:chen_02_sea",
+      "sha256": "ef2731b58fb0e19c45b89949bd2d606138bcad33e8b758fa5efd6df1891fe1fa",
+      "duration": 7.08,
+      "transcript": "听。这是海浪。潮起潮落，这是平安的声音。"
+    },
+    {
+      "name": "chen_02_sea_end",
+      "file": "assets/audio/opening/v3/chen_02_sea_end.ogg",
+      "provider": "edit:chen_02_sea",
+      "sha256": "d6261bfd8f8f0e0794f37e3e0c4d9039028ff2bdcf0774fd66b11d2188630cd5",
+      "duration": 1.22,
+      "transcript": "记住它。"
     }
   ]
 }

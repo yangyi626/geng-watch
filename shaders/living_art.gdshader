@@ -3,6 +3,7 @@ uniform float clock = 0.0;
 uniform float motion = 1.0;
 uniform int scene_kind = 0;
 uniform float impact = 0.0;
+uniform float lamp_wait = 0.0;
 uniform float dawn_light = 0.0;
 varying vec4 item_tint;
 
@@ -40,5 +41,6 @@ void fragment() {
 		float mist = sin(UV.x*8.0-clock*.055)*.5+.5;
 		art.rgb = mix(art.rgb,vec3(.51,.55,.55),mist*.055*motion);
 	}
+	art.rgb *= 1.0 - lamp_wait * .82 * smoothstep(.04,.33,length((UV-vec2(.182,.269))*vec2(1.8,1.0)));
 	COLOR = art * item_tint;
 }
