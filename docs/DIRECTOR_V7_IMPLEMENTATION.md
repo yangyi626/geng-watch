@@ -48,3 +48,7 @@ python3 -m unittest discover -s tests -p 'test_*production.py'
 ```
 
 完整录像应使用`--fixed-fps 24 --write-movie`，不得启用`GENG_DIRECTOR_FAST`。该变量仅供无画面的逻辑回归，不能用它录制后当正常节奏视频交付。录制元数据含`fast_logic_test=false`以便核查。
+
+结局正文直接复用已有`data/story.json`，`hearth`对应旧`lights`，在其后接v7指定尾声。新增晚间伤亡回归保证石头死后不进入十年后接鼓剧情；234项规则检查通过，七条指定完整录像路线结果保持一致。
+
+纯粹听觉模式下，强制试鼓也可以用Space完成同样的一次试敲和音效反馈；此操作不是跳过，交接仍必须完成试鼓。相关交互回归27项通过。

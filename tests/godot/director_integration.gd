@@ -43,8 +43,15 @@ func run():
 	o.skip()
 	check(o.step == "handover" and not o.practice_done,"mandatory trial cannot skip")
 	o.advance(1.3)
-	o.strike()
+	game.settings.pure_audio = true
+	o.apply_accessibility()
+	var trial_key = InputEventKey.new()
+	trial_key.pressed = true
+	trial_key.physical_keycode = KEY_SPACE
+	o.input_event(trial_key)
 	check(o.practice_done and o.step == "trial_result","trial requires one drum interaction")
+	check(o.sound.effects_played.get("drum_trial",0) >= 2,"audio-only keyboard trial produces the same strike feedback")
+	game.settings.pure_audio = false
 	o.run = DirectorRules.create("integration")
 	o._enter_night()
 	o._night()

@@ -856,6 +856,9 @@ func input_event(event: InputEvent) -> bool:
 		if (event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed(): activity()
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key = event.physical_keycode
+		if key == KEY_SPACE and step == "handover" and stage == 3 and flags.has("scene_ready"):
+			strike()
+			return true
 		if key == KEY_SPACE and step == "ending":
 			if ending_done: title()
 			return true
