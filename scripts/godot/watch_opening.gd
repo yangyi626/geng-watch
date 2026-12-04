@@ -695,6 +695,7 @@ func input_event(event: InputEvent) -> bool:
 func close():
 	if closing: return
 	closing = true
+	view.shutdown()
 	sound.shutdown()
 	resources.clear()
 	finished.emit()

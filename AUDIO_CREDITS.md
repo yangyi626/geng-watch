@@ -52,3 +52,7 @@
 ## v5序幕（2026-12-05）
 
 `data/opening_v5_media.json`为新序幕运行清单。`guqin_open`、`guqin_tension`分别来自本轮独立Suno生成，裁为3秒单音／6秒双音片段；远中近全鼓分别来自4个ElevenLabs任务，3秒含余韵。原始候选哈希、任务ID、采用编号、裁切／归一化记录随清单提供。没有重复生成已有陈伯语音、鼓图和匹配场景音；没有新增视频生成。供应商生成音频不标作CC0，遵循各自输出条款。
+
+## 导演全剧本 v7（2026-12-05）
+
+沿用已核对的2D插画版音频；新增30项ElevenLabs声效、9项MiniMax精确对白与3首Suno配乐。对应源任务、提示词和台词在`data/media/audio_production.json`、`data/media/production.json`；采用的输出、加工、时长与内容哈希在`data/director_v7_media.json`。语音、环境、线索和配乐分总线混合，按时间轴定位。原始生成响应与私人凭据不随发行包发布。视频均为实际Godot游戏录制，不是生成的视频。

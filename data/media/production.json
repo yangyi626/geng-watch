@@ -212,6 +212,60 @@
           "duration": 6
         }
       ]
+    },
+    {
+      "name": "director-v7-main-theme",
+      "provider": "suno",
+      "purpose": "v7指定配乐：main_theme",
+      "payload": {
+        "model": "suno-v6",
+        "input_type": "10",
+        "mv": "chirp-v6",
+        "gpt_description_prompt": "Ancient Chinese ambient theme, solo guqin with low erhu, melancholic but resolute, slow 50 BPM, sparse, builds quiet tension, no vocals, 90 seconds loop. Instrumental only, no vocals or chanting, no modern sounds, restrained historical coastal watch narrative."
+      },
+      "outputs": [
+        {
+          "name": "main_theme",
+          "file": "assets/audio/v7/main_theme.ogg",
+          "duration": 90
+        }
+      ]
+    },
+    {
+      "name": "director-v7-music-morning-loss",
+      "provider": "suno",
+      "purpose": "v7指定配乐：music_morning_loss",
+      "payload": {
+        "model": "suno-v6",
+        "input_type": "10",
+        "mv": "chirp-v6",
+        "gpt_description_prompt": "Erhu solo, minor key, somber, 50 BPM, 20 seconds, no vocals. Instrumental only, no vocals or chanting, no modern sounds, restrained historical coastal watch narrative."
+      },
+      "outputs": [
+        {
+          "name": "music_morning_loss",
+          "file": "assets/audio/v7/music_morning_loss.ogg",
+          "duration": 20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-music-ending-legacy",
+      "provider": "suno",
+      "purpose": "v7指定配乐：music_ending_legacy",
+      "payload": {
+        "model": "suno-v6",
+        "input_type": "10",
+        "mv": "chirp-v6",
+        "gpt_description_prompt": "Guqin grows to full Chinese ensemble, legacy theme, 60 seconds, ends in silence. Instrumental only, no vocals or chanting, no modern sounds, restrained historical coastal watch narrative."
+      },
+      "outputs": [
+        {
+          "name": "music_ending_legacy",
+          "file": "assets/audio/v7/music_ending_legacy.ogg",
+          "duration": 60
+        }
+      ]
     }
   ]
 }

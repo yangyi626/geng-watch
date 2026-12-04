@@ -1,0 +1,579 @@
+{
+  "1": {
+    "duration": 70,
+    "sea": -14,
+    "wind": -80,
+    "directions": [
+      "sea"
+    ],
+    "cues": [
+      {
+        "at": 15,
+        "sound": "seabird_flock",
+        "gain": -10,
+        "direction": "sea",
+        "lesson": 1
+      },
+      {
+        "at": 35,
+        "sound": "oar_single",
+        "gain": -8,
+        "direction": "sea",
+        "lesson": 2
+      },
+      {
+        "at": 55,
+        "sound": "dog_calm",
+        "gain": -8,
+        "direction": "sea",
+        "lesson": 3
+      },
+      {
+        "at": 65,
+        "sound": "oar_distant",
+        "gain": -14,
+        "direction": "sea",
+        "lesson": 4,
+        "ephemeral": true
+      }
+    ]
+  },
+  "2": {
+    "duration": 90,
+    "sea": -14,
+    "wind": -18,
+    "directions": [
+      "sea",
+      "west"
+    ],
+    "cues": [
+      {
+        "at": 4,
+        "sound": "tower_flame",
+        "gain": -22,
+        "direction": ""
+      },
+      {
+        "at": 10,
+        "sound": "oar_single",
+        "gain": -12,
+        "direction": "west",
+        "channel": "arrival",
+        "gap": 3
+      },
+      {
+        "at": 20,
+        "sound": "baby_cry",
+        "gain": -14,
+        "direction": "town"
+      },
+      {
+        "at": 30,
+        "sound": "oar_single",
+        "gain": -8,
+        "direction": "west",
+        "channel": "arrival",
+        "gap": 3
+      },
+      {
+        "at": 30.5,
+        "sound": "man_cough",
+        "gain": -14,
+        "direction": "west"
+      },
+      {
+        "at": 32,
+        "sound": "harbor_plank",
+        "gain": -18,
+        "direction": "west"
+      },
+      {
+        "at": 35,
+        "sound": "baby_cry",
+        "gain": -14,
+        "direction": "town"
+      },
+      {
+        "at": 35,
+        "sound": "hush_voice",
+        "gain": -16,
+        "direction": "town"
+      },
+      {
+        "at": 45,
+        "sound": "",
+        "gain": -14,
+        "direction": "",
+        "action": "stop",
+        "channel": "baby"
+      },
+      {
+        "at": 50,
+        "sound": "dog_calm",
+        "gain": -16,
+        "direction": "town"
+      },
+      {
+        "at": 55,
+        "sound": "tower_beam",
+        "gain": -20,
+        "direction": ""
+      },
+      {
+        "at": 65,
+        "sound": "harbor_rope",
+        "gain": -14,
+        "direction": "west"
+      },
+      {
+        "at": 65.5,
+        "sound": "harbor_water",
+        "gain": -12,
+        "direction": "west",
+        "channel": "hull",
+        "gap": 0
+      },
+      {
+        "at": 66,
+        "sound": "",
+        "gain": -14,
+        "direction": "",
+        "action": "stop",
+        "channel": "arrival"
+      },
+      {
+        "at": 67,
+        "sound": "footsteps_gravel",
+        "gain": -16,
+        "direction": "west",
+        "tail_gain": -24
+      },
+      {
+        "at": 80,
+        "sound": "door_open",
+        "gain": -20,
+        "direction": "town"
+      }
+    ]
+  },
+  "3": {
+    "duration": 70,
+    "sea": -16,
+    "wind": -20,
+    "directions": [
+      "sea",
+      "west",
+      "east",
+      "town"
+    ],
+    "cues": [
+      {
+        "at": 8,
+        "sound": "tower_flame",
+        "gain": -22,
+        "direction": ""
+      },
+      {
+        "at": 15,
+        "sound": "baby_cry",
+        "gain": -12,
+        "direction": "town",
+        "channel": "baby",
+        "gap": 2
+      },
+      {
+        "at": 25,
+        "sound": "hush_voice",
+        "gain": -16,
+        "direction": "town"
+      },
+      {
+        "at": 30,
+        "sound": "",
+        "gain": -14,
+        "direction": "",
+        "action": "fade",
+        "channel": "baby",
+        "to": -30,
+        "seconds": 6
+      },
+      {
+        "at": 35,
+        "sound": "night_heron",
+        "gain": -14,
+        "direction": "east"
+      },
+      {
+        "at": 36,
+        "sound": "",
+        "gain": -14,
+        "direction": "",
+        "action": "stop",
+        "channel": "baby"
+      },
+      {
+        "at": 50,
+        "sound": "harbor_rope",
+        "gain": -20,
+        "direction": "west"
+      }
+    ]
+  },
+  "4": {
+    "duration": 110,
+    "sea": -14,
+    "wind": -18,
+    "directions": [
+      "sea",
+      "west",
+      "east",
+      "town"
+    ],
+    "cues": [
+      {
+        "at": 4,
+        "sound": "tower_beam",
+        "gain": -20,
+        "direction": ""
+      },
+      {
+        "at": 10,
+        "sound": "oar_distant",
+        "gain": -12,
+        "direction": "sea",
+        "ephemeral": true
+      },
+      {
+        "at": 25,
+        "sound": "oar_group",
+        "gain": -8,
+        "direction": "sea",
+        "channel": "fleet",
+        "gap": 2,
+        "critical": true,
+        "duck": true
+      },
+      {
+        "at": 35,
+        "sound": "weapons_distant",
+        "gain": -8,
+        "direction": "sea",
+        "critical": true
+      },
+      {
+        "at": 45,
+        "sound": "dog_frantic",
+        "gain": -8,
+        "direction": "east",
+        "critical": true
+      },
+      {
+        "at": 60,
+        "sound": "whisper_group",
+        "gain": -10,
+        "direction": "sea",
+        "critical": true
+      },
+      {
+        "at": 85,
+        "sound": "footsteps_shore",
+        "gain": -8,
+        "direction": "east",
+        "critical": true
+      }
+    ]
+  },
+  "5": {
+    "duration": 60,
+    "sea": -15,
+    "wind": -20,
+    "directions": [
+      "sea",
+      "west",
+      "east",
+      "town"
+    ],
+    "cues": [
+      {
+        "at": 20,
+        "sound": "tower_flame",
+        "gain": -22,
+        "direction": ""
+      },
+      {
+        "at": 30,
+        "sound": "muffled_boom",
+        "gain": -18,
+        "direction": "sea",
+        "ephemeral": true
+      },
+      {
+        "at": 40,
+        "sound": "ocean_irregular",
+        "gain": -16,
+        "direction": "sea"
+      }
+    ]
+  },
+  "6": {
+    "duration": 100,
+    "sea": -14,
+    "wind": -18,
+    "directions": [
+      "sea",
+      "west",
+      "east",
+      "town"
+    ],
+    "cues": [
+      {
+        "at": 5,
+        "sound": "oar_single",
+        "gain": -10,
+        "direction": "sea",
+        "channel": "merchant",
+        "gap": 3
+      },
+      {
+        "at": 8,
+        "sound": "tower_flame",
+        "gain": -20,
+        "direction": ""
+      },
+      {
+        "at": 10,
+        "sound": "oar_tap",
+        "gain": -18,
+        "direction": "sea",
+        "variant": "B",
+        "channel": "second_oar",
+        "gap": 6
+      },
+      {
+        "at": 15,
+        "sound": "",
+        "gain": -14,
+        "direction": "sea",
+        "action": "light"
+      },
+      {
+        "at": 20,
+        "sound": "tower_flame",
+        "gain": -20,
+        "direction": ""
+      },
+      {
+        "at": 25,
+        "sound": "well_cry",
+        "gain": -14,
+        "direction": "town"
+      },
+      {
+        "at": 30,
+        "sound": "well_cry",
+        "gain": -10,
+        "direction": "town"
+      },
+      {
+        "at": 32,
+        "sound": "tower_flame",
+        "gain": -20,
+        "direction": ""
+      },
+      {
+        "at": 35,
+        "sound": "well_scream",
+        "gain": -8,
+        "direction": "town"
+      },
+      {
+        "at": 35.5,
+        "sound": "well_splash",
+        "gain": -10,
+        "direction": "town"
+      },
+      {
+        "at": 35.5,
+        "sound": "",
+        "gain": -14,
+        "direction": "",
+        "action": "well-choice"
+      },
+      {
+        "at": 40,
+        "sound": "well_cry",
+        "gain": -14,
+        "direction": "town",
+        "stayed": true
+      },
+      {
+        "at": 44,
+        "sound": "tower_flame",
+        "gain": -20,
+        "direction": ""
+      },
+      {
+        "at": 55,
+        "sound": "well_cry",
+        "gain": -20,
+        "direction": "town",
+        "stayed": true
+      },
+      {
+        "at": 70,
+        "sound": "",
+        "gain": -14,
+        "direction": "",
+        "action": "stop",
+        "channel": "well"
+      },
+      {
+        "at": 80,
+        "sound": "",
+        "gain": -14,
+        "direction": "",
+        "action": "stop",
+        "channel": "merchant",
+        "variant": "A"
+      },
+      {
+        "at": 85,
+        "sound": "footsteps_shore",
+        "gain": -8,
+        "direction": "sea",
+        "variant": "B"
+      }
+    ]
+  },
+  "7": {
+    "duration": 120,
+    "sea": -12,
+    "wind": -16,
+    "directions": [
+      "sea",
+      "west",
+      "east",
+      "town"
+    ],
+    "cues": [
+      {
+        "at": 5,
+        "sound": "oar_group",
+        "gain": -8,
+        "direction": "sea",
+        "channel": "fleet",
+        "gap": 0,
+        "critical": true,
+        "duck": true
+      },
+      {
+        "at": 15,
+        "sound": "oar_single",
+        "gain": -8,
+        "direction": "west",
+        "channel": "westboat",
+        "gap": 3,
+        "critical": true
+      },
+      {
+        "at": 15,
+        "sound": "whisper_group",
+        "gain": -10,
+        "direction": "west",
+        "critical": true
+      },
+      {
+        "at": 25,
+        "sound": "weapons_distant",
+        "gain": -8,
+        "direction": "east",
+        "critical": true
+      },
+      {
+        "at": 25.5,
+        "sound": "footsteps_shore",
+        "gain": -8,
+        "direction": "east",
+        "critical": true
+      },
+      {
+        "at": 35,
+        "sound": "woman_lure",
+        "gain": -10,
+        "direction": "town"
+      },
+      {
+        "at": 50,
+        "sound": "whisper_group",
+        "gain": -8,
+        "direction": "sea",
+        "critical": true
+      },
+      {
+        "at": 70,
+        "sound": "",
+        "gain": -14,
+        "direction": "",
+        "action": "heart"
+      },
+      {
+        "at": 85,
+        "sound": "weapons_close",
+        "gain": -6,
+        "direction": "east",
+        "critical": true
+      },
+      {
+        "at": 95,
+        "sound": "footsteps_running",
+        "gain": -8,
+        "direction": "east",
+        "critical": true
+      }
+    ]
+  },
+  "8": {
+    "duration": 50,
+    "sea": -18,
+    "wind": -24,
+    "directions": [
+      "sea",
+      "west",
+      "east",
+      "town"
+    ],
+    "cues": [
+      {
+        "at": 15,
+        "sound": "wind_soft",
+        "gain": -20,
+        "direction": "",
+        "seconds": 3
+      },
+      {
+        "at": 30,
+        "sound": "night_heron",
+        "gain": -14,
+        "direction": "sea"
+      },
+      {
+        "at": 40,
+        "sound": "water_drip",
+        "gain": -18,
+        "direction": "sea"
+      }
+    ]
+  },
+  "9": {
+    "duration": 100,
+    "sea": -12,
+    "wind": -18,
+    "directions": [
+      "sea",
+      "west",
+      "east",
+      "town"
+    ],
+    "cues": []
+  }
+}

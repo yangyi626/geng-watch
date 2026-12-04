@@ -424,7 +424,7 @@ func _show_menu():
 func _launch_opening(saved: Dictionary = {}):
 	_clear_prologue()
 	for layer in [menu,hud,cinema,black,ending_layer,toast]: layer.hide()
-	opening = WatchOpening.new()
+	opening = WatchDirector.new()
 	ui.add_child(opening)
 	opening.setup(self,true,saved)
 

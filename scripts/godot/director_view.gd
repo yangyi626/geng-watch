@@ -1,0 +1,149 @@
+class_name DirectorView
+extends OpeningView
+
+var directions = {}
+var moon_button: Button
+var thought: Label
+var tally: Label
+var wash: ColorRect
+var sleepy: ColorRect
+var glyphs = []
+var torches: GPUParticles2D
+var night_tint = Color.TRANSPARENT
+var moon_glow = 0.0
+var drowsiness = 0.0
+
+func setup(host: Node):
+	super.setup(host)
+	wash = rect(Color.TRANSPARENT)
+	move_child(wash,1)
+	sleepy = rect(Color.WHITE)
+	var blur = ShaderMaterial.new()
+	blur.shader = load("res://shaders/director_doze.gdshader")
+	sleepy.material = blur
+	move_child(sleepy,2)
+	for pair in [["west","◀ 西埠"],["sea","▲ 海面"],["east","▶ 东礁"],["town","▼ 城里"]]:
+		var direction = pair[0]
+		var b = button(pair[1],func(): director.focus_at(direction))
+		add_child(b)
+		b.hide()
+		b.mouse_entered.connect(func(): director.hover_direction = direction)
+		b.mouse_exited.connect(func():
+			if director.hover_direction == direction: director.hover_direction = "")
+		directions[direction] = b
+	moon_button = button("☾",director.borrow_moon)
+	moon_button.add_theme_font_size_override("font_size",27)
+	add_child(moon_button)
+	moon_button.hide()
+	thought = label(20)
+	tally = label(18)
+	tally.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for i in range(10):
+		var letter = label(32)
+		letter.hide()
+		glyphs.append(letter)
+	torches = GPUParticles2D.new()
+	torches.amount = 16
+	torches.lifetime = 5
+	torches.preprocess = 5
+	torches.emitting = false
+	var particle_material = ParticleProcessMaterial.new()
+	particle_material.particle_flag_disable_z = true
+	particle_material.gravity = Vector3(0,-1,0)
+	particle_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	particle_material.emission_box_extents = Vector3(85,16,0)
+	particle_material.initial_velocity_min = .2
+	particle_material.initial_velocity_max = 1.1
+	particle_material.scale_min = 2
+	particle_material.scale_max = 4
+	particle_material.color = Color("c89b5a")
+	torches.process_material = particle_material
+	var texture = GradientTexture2D.new()
+	texture.width = 16
+	texture.height = 16
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(.5,.5)
+	texture.fill_to = Vector2(.5,1)
+	texture.gradient = Gradient.new()
+	texture.gradient.colors = PackedColorArray([Color(1,.65,.24,.75),Color(1,.4,.12,0)])
+	torches.texture = texture
+	add_child(torches)
+
+func reset():
+	super.reset()
+	for b in directions.values(): b.hide(); b.disabled = false
+	if is_instance_valid(moon_button): moon_button.hide()
+	if is_instance_valid(thought): thought.text = ""
+	if is_instance_valid(tally): tally.text = ""
+	for letter in glyphs: letter.hide()
+	if is_instance_valid(torches): torches.emitting = false; torches.hide()
+	night_tint = Color.TRANSPARENT
+	moon_glow = 0
+	drowsiness = 0
+
+func layout():
+	super.layout()
+	if not is_instance_valid(wash): return
+	var s = get_viewport_rect().size
+	if is_instance_valid(torches): torches.position = s*Vector2(.26,.56)
+	wash.size = s
+	wash.color = night_tint.lerp(Color(.94,.96,.96,.15),moon_glow)
+	sleepy.size = s
+	sleepy.visible = director.step == "night"
+	sleepy.material.set_shader_parameter("drowsy",drowsiness)
+	sleepy.material.set_shader_parameter("vignette",director.vignette if director.get("vignette") != null else 0.0)
+	var positions = {"west":Vector2(.10,.45),"sea":Vector2(.43,.28),"east":Vector2(.75,.45),"town":Vector2(.43,.58)}
+	for id in directions:
+		var b = directions[id]
+		b.position = s*positions[id]
+		b.size = s*Vector2(.15,.07)
+		b.custom_minimum_size.x = 0
+		var lit = director.direction_light.get(id,0.0)
+		b.modulate = Color(GOLD,clampf(.45+lit*.5,0,1)) if director.focus_direction == id or lit > .1 else Color(PAPER,.45)
+		if director.step == "night" and director.run.night == 9:
+			if director.run.trust == 0: b.modulate.a = 0
+			elif director.run.trust < 40:
+				b.position.x += 2*sin(clock*9+positions[id].x*10)
+				if fmod(director.night_elapsed,10) >= 9: b.modulate.a = 0
+			elif director.run.trust < 70: b.modulate.a *= .7+.3*sin(clock*2.7+sin(clock*.8)*2)
+		if director.step == "night" and director.run.night == 7 and director.night_elapsed >= 70:
+			b.position.x += 2*sin(clock*TAU*2)
+	moon_button.position = s*Vector2(.87,.79)
+	moon_button.size = s*Vector2(.08,.07)
+	moon_button.custom_minimum_size.x = 0
+	moon_button.modulate.a = .45
+	thought.position = s*Vector2(.20,.14)
+	thought.size = s*Vector2(.60,.10)
+	tally.position = s*Vector2(.63,.04)
+	tally.size = s*Vector2(.24,.05)
+	if director.step in ["night","night_entry"]:
+		lower.position.y = s.y*.91
+		lower.modulate.a = .6
+		caption.position.y = s.y*.87
+		actions.position.y = s.y*.50
+		sea_button.hide()
+	if director.step == "ending":
+		main.position.y = s.y*.10
+		main.size.y = s.y*.12
+		main.add_theme_font_size_override("font_size",40)
+		choice_second.position.y = s.y*.23
+		choice_second.size.y = s.y*.13
+		choice_second.add_theme_font_size_override("font_size",20)
+		third.position.y = s.y*.40
+		third.size.y = s.y*.31
+		third.add_theme_font_size_override("font_size",27)
+		lower.position.y = s.y*.78
+		lower.size.y = s.y*.09
+		actions.position.y = s.y*.90
+	if director.step == "threshold":
+		main.position.y = s.y*.28
+		main.size.y = s.y*.28
+	for i in range(glyphs.size()):
+		glyphs[i].position = Vector2(s.x*.5-140+i*40,s.y*.40)
+		glyphs[i].size = Vector2(32,s.y*.15)
+	if director.step == "history" and director.age >= 24:
+		main.position.y = s.y*.24
+		main.size.y = s.y*.12
+		choice_second.position.y = s.y*.38
+		third.position.y = s.y*.49
+		lower.position.y = s.y*.64

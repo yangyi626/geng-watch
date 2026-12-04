@@ -16,6 +16,7 @@ var time = 0.0
 var last_tick = Time.get_ticks_msec()
 var last_pulse = 0.0
 var hit_time = -10.0
+var motion_scale = 1.0
 const SCENE_TRANSITION_SECONDS = 1.2
 var fade_duration = SCENE_TRANSITION_SECONDS
 var shot_tween: Tween
@@ -193,7 +194,7 @@ func _process(delta):
 	var impact = maxf(0,1.0-(time-hit_time)*2.7)
 	for image in [front,back]:
 		image.material.set_shader_parameter("clock",time)
-		image.material.set_shader_parameter("motion",0.0 if reduced else 1.0)
+		image.material.set_shader_parameter("motion",0.0 if reduced else motion_scale)
 		image.material.set_shader_parameter("impact",impact)
 	queue_redraw()
 

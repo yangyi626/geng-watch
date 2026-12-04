@@ -89,6 +89,7 @@ func _bus(id: String, send: String):
 
 func player(sample: String, bus: String, loop = false) -> AudioStreamPlayer:
 	var p = AudioStreamPlayer.new()
+	p.set_meta("sample",sample)
 	p.bus = bus
 	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	if streams.has(sample):

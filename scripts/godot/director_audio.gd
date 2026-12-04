@@ -1,0 +1,162 @@
+class_name DirectorAudio
+extends OpeningAudio
+## Directional Foley, engine-clock loop gaps and scene-continuous fades.
+
+var tracks = {}
+var strike_delay = -1.0
+var director_events: Array = []
+var drowsy_filter: AudioEffectLowPassFilter
+var focus_direction = ""
+
+func _start_voice(id: String):
+	super._start_voice(id)
+	director_events.append({"at":clock,"kind":"voice","id":id,"gain":speech.volume_db,"length":duration(id)})
+
+func setup(resources: Dictionary, transcripts: Dictionary):
+	super.setup(resources,transcripts)
+	for item in [["Left",-.65],["Center",0.0],["Right",.65],["Town",.15]]:
+		_bus("Director"+item[0],"Clues")
+		var pan = AudioEffectPanner.new()
+		pan.pan = item[1]
+		AudioServer.add_bus_effect(AudioServer.get_bus_index("Director"+item[0]),pan)
+	_bus("DirectorDoze","Ambience")
+	drowsy_filter = AudioEffectLowPassFilter.new()
+	drowsy_filter.cutoff_hz = 20000
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("DirectorDoze"),drowsy_filter)
+	AudioServer.set_bus_send(AudioServer.get_bus_index("OpeningSea"),"DirectorDoze")
+	beds.wind.bus = "DirectorDoze"
+
+func effect(id: String, gain: float, environment = false, pan = 0.0) -> AudioStreamPlayer:
+	var p = super.effect(id,gain,environment,pan)
+	if is_instance_valid(p) and p.bus == "OpeningClue":
+		p.bus = "DirectorLeft" if pan < -.2 else ("DirectorRight" if pan > .2 else "DirectorCenter")
+	if is_instance_valid(p): p.set_meta("sample",id)
+	return p
+
+func replay_cue(cue: Dictionary, direction: String, gain: float):
+	var channel = cue.get("channel","")
+	if tracks.has(channel):
+		var t = tracks[channel]
+		t.clock = 0
+		t.p.stop()
+		t.p.volume_db = gain
+		t.p.play()
+		return
+	for item in incidental:
+		if is_instance_valid(item.p) and item.p.get_meta("sample","") == cue.sound: item.p.stop()
+	effect(cue.sound,gain,false,-.65 if direction == "west" else (.65 if direction == "east" else 0.0))
+
+func start_preface():
+	stop_speech()
+	stop_tracks(.1)
+	set_scene("silent",.05)
+	for p in beds.values(): p.volume_db = -80
+	music.stream = streams.main_theme.duplicate()
+	music.stream.loop = true
+	music.volume_db = -60
+	music.play()
+	fade(music,-14,1.5)
+
+func preface_environment():
+	set_scene("preface",1)
+	tower_levels(-14,-80,1)
+	effect("wind_door",-16,true)
+
+func light_wait():
+	stop_speech()
+	set_scene("preface",.1)
+	tower_levels(-30,-80,.1)
+	fade(music,-80,.1)
+	for item in incidental:
+		if is_instance_valid(item.p): fade(item.p,-80,.1)
+
+func music_track(id: String, gain: float, seconds = 1.2, loop = false):
+	music.stop()
+	envelopes.erase(music)
+	music.stream = streams[id].duplicate()
+	music.stream.loop = loop
+	music.volume_db = -80
+	music.play()
+	fade(music,gain,seconds,true)
+
+func track(id: String, sample: String, gain: float, gap: float, direction = ""):
+	stop_track(id,.25)
+	var p = player(sample,"DirectorLeft" if direction == "west" else ("DirectorRight" if direction == "east" else "DirectorCenter"))
+	p.stream = p.stream.duplicate()
+	p.stream.loop = false
+	p.volume_db = gain
+	p.play()
+	tracks[id] = {"p":p,"sample":sample,"gain":gain,"gap":gap,"clock":0.0,"period":duration(sample)+gap,"direction":direction,"active":true}
+	director_events.append({"at":clock,"kind":"track","id":sample,"gain":gain,"channel":id,"direction":direction})
+
+func stop_track(id: String, seconds = .5):
+	if not tracks.has(id): return
+	var t = tracks[id]
+	t.active = false
+	fade(t.p,-80,seconds,true)
+	# Keep the outgoing player alive until its fade finishes. A new track with
+	# the same identity may enter while this one leaves.
+	incidental.append({"p":t.p,"age":0.0,"length":seconds,"env":true})
+	tracks.erase(id)
+
+func stop_tracks(seconds = .5):
+	for id in tracks.keys(): stop_track(id,seconds)
+
+func focus_clues(direction: String):
+	focus_direction = direction
+	for id in tracks:
+		var t = tracks[id]
+		fade(t.p,t.gain+(0 if t.direction == direction else -3),.35)
+	for pair in [["DirectorLeft","west"],["DirectorCenter","sea"],["DirectorRight","east"],["DirectorTown","town"]]:
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]),0 if direction.is_empty() or pair[1] == direction else -3)
+
+func night_scene(number: int, data: Dictionary):
+	stop_speech()
+	stop_tracks(1.2)
+	set_scene("tower",1.2)
+	tower_levels(data.sea,data.wind,1.2)
+	fade(music,-80,1.2)
+	# Exact authored incicentals replace the broader inherited random pool.
+	for timer in timers.values(): timer.stop()
+	if number not in [1,6,8]:
+		timers.tower_beam.start(randf_range(40,80))
+		timers.tower_flame.start(randf_range(25,50))
+	if number == 1: timers.tower_flame.start(randf_range(25,50))
+	focus_clues("")
+
+func all_players() -> Array:
+	var list = super.all_players()
+	for t in tracks.values(): list.append(t.p)
+	return list
+
+func formal_strike():
+	stop_speech()
+	for p in all_players(): fade(p,-80,.01)
+	for timer in timers.values(): timer.stop()
+	stop_tracks(.01)
+	oar_auto = false
+	strike_age = -1
+	strike_delay = .05
+
+func tick(delta: float):
+	super.tick(delta)
+	if strike_delay >= 0:
+		strike_delay -= delta
+		if strike_delay < 0: effect("drum_hit",0)
+	for id in tracks.keys():
+		var t = tracks[id]
+		t.clock += delta
+		if t.active and t.clock >= t.period:
+			t.clock -= t.period
+			t.p.play()
+
+func shutdown():
+	stop_tracks(.01)
+	super.shutdown()
+	for bus in ["OpeningSea","OpeningClue","OpeningSteps","OpeningDrumFar","OpeningDrumMid","DirectorLeft","DirectorCenter","DirectorRight","DirectorTown","DirectorDoze"]:
+		var index = AudioServer.get_bus_index(bus)
+		if index >= 0: AudioServer.remove_bus(index)
+	sea_filter = null
+	clue_pan = null
+	foot_pan = null
+	drowsy_filter = null

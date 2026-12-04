@@ -30,6 +30,7 @@ var movie: VideoStreamPlayer # Inert compatibility handle for the host pause mod
 var primary: Button
 var show_clock = false
 var remaining = 90.0
+var clock_total = 90.0
 var drum_visible = false
 var drum_enabled = false
 var drum_offset = 0.0
@@ -53,6 +54,16 @@ var breath_period = 2.0
 var title_breath: Tween
 var ripple_at = -10.0
 var sway_count = 0
+
+func shutdown():
+	for tween in [breath,halo_breath,title_breath]:
+		if tween: tween.kill()
+	breath = null
+	halo_breath = null
+	title_breath = null
+
+func _exit_tree():
+	shutdown()
 
 func setup(host: Node):
 	director = host
@@ -347,7 +358,7 @@ func _draw():
 		var center = s*Vector2(.94,.085)
 		var r = s.y*.032
 		var color = GOLD if remaining <= 20 else PAPER
-		draw_arc(center,r,-PI/2,-PI/2+TAU*maxf(.001,remaining/90),64,color,2,true)
+		draw_arc(center,r,-PI/2,-PI/2+TAU*maxf(.001,remaining/maxf(1,clock_total)),64,color,2,true)
 		if drum_visible and drum_enabled and remaining <= 20:
 			for i in range(24):
 				var from = TAU*i/24+clock*.2

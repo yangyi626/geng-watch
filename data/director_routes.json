@@ -1,0 +1,9 @@
+{
+  "legacy": {"name":"传灯","variant6":"A","alarms":[false,false,false,true,false,false,true,false,true],"rescue":true,"teach":true},
+  "hearth": {"name":"万家灯火","variant6":"A","alarms":[false,false,false,true,false,false,true,false,true],"rescue":true,"teach":false},
+  "unfinished": {"name":"长夜未尽","variant6":"A","alarms":[true,true,true,true,true,true,true,true,true],"rescue":false,"teach":false},
+  "mute": {"name":"哑鼓","variant6":"B","alarms":[true,true,true,false,true,false,false,true,true],"rescue":false,"teach":false},
+  "empty": {"name":"空巷","variant6":"B","alarms":[false,false,false,false,false,false,false,false,false],"rescue":true,"teach":false},
+  "abandoned": {"name":"你放下了鼓","variant6":"A","alarms":[false,false,false,true,false,false,true,false],"rescue":true,"teach":true},
+  "refused": {"name":"那人不是我","variant6":"A","alarms":[],"rescue":false,"teach":false}
+}

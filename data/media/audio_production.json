@@ -1985,6 +1985,942 @@
           "loop": false
         }
       ]
+    },
+    {
+      "name": "director-v7-breathing-light",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：breathing_light",
+      "payload": {
+        "text": "Soft warm shimmer, gentle breathing rhythm, like a lantern flame pulsing slowly, 6 seconds loop, very quiet. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.7,
+        "loop": true
+      },
+      "outputs": [
+        {
+          "name": "breathing_light",
+          "file": "assets/audio/v7/breathing_light.ogg",
+          "duration": 6,
+          "channels": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "name": "director-v7-wind-door",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：wind_door",
+      "payload": {
+        "text": "Old wooden door frame creaking in wind, single long creak then settle, 2 seconds, hollow, cold night. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "wind_door",
+          "file": "assets/audio/v7/wind_door.ogg",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-weapons-distant",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：weapons_distant",
+      "payload": {
+        "text": "Distant metal weapons clashing, muffled, 2 impacts, 4 seconds, cold and unsettling. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "weapons_distant",
+          "file": "assets/audio/v7/weapons_distant.ogg",
+          "duration": 4,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-oar-group",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：oar_group",
+      "payload": {
+        "text": "Multiple wooden paddles rowing, slightly out of sync, 5 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.7,
+        "loop": true
+      },
+      "outputs": [
+        {
+          "name": "oar_group",
+          "file": "assets/audio/v7/oar_group.ogg",
+          "duration": 5,
+          "channels": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "name": "director-v7-oar-tap",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：oar_tap",
+      "payload": {
+        "text": "Second oar occasionally tapping water, irregular, 3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "oar_tap",
+          "file": "assets/audio/v7/oar_tap.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-dog-calm",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：dog_calm",
+      "payload": {
+        "text": "Dog barking 3 times then stopping, calm, distant, 2 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "dog_calm",
+          "file": "assets/audio/v7/dog_calm.ogg",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-dog-frantic",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：dog_frantic",
+      "payload": {
+        "text": "Dog barking rapidly, urgent, not stopping, 6 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "dog_frantic",
+          "file": "assets/audio/v7/dog_frantic.ogg",
+          "duration": 6,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-baby-cry",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：baby_cry",
+      "payload": {
+        "text": "Newborn crying at night, intermittent, distant, 4 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "baby_cry",
+          "file": "assets/audio/v7/baby_cry.ogg",
+          "duration": 4,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-baby-cry-harder",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：baby_cry_harder",
+      "payload": {
+        "text": "Baby crying loudly startled, 3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "baby_cry_harder",
+          "file": "assets/audio/v7/baby_cry_harder.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-hush-voice",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：hush_voice",
+      "payload": {
+        "text": "Adult softly hushing baby, gentle shh, 1 second. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "hush_voice",
+          "file": "assets/audio/v7/hush_voice.ogg",
+          "duration": 1,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-night-heron",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：night_heron",
+      "payload": {
+        "text": "Single night heron call, distant, 1 second. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "night_heron",
+          "file": "assets/audio/v7/night_heron.ogg",
+          "duration": 1,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-muffled-boom",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：muffled_boom",
+      "payload": {
+        "text": "Distant dull underwater boom, single, 2 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "muffled_boom",
+          "file": "assets/audio/v7/muffled_boom.ogg",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-man-cough",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：man_cough",
+      "payload": {
+        "text": "Middle-aged man coughing once, tired, 1 second. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "man_cough",
+          "file": "assets/audio/v7/man_cough.ogg",
+          "duration": 1,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-well-splash",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：well_splash",
+      "payload": {
+        "text": "Person falling into water, splash, 1 second. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "well_splash",
+          "file": "assets/audio/v7/well_splash.ogg",
+          "duration": 1,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-rope-pull",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：rope_pull",
+      "payload": {
+        "text": "Rope being pulled under tension, creaking, 2 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "rope_pull",
+          "file": "assets/audio/v7/rope_pull.ogg",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-stairs-run",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：stairs_run",
+      "payload": {
+        "text": "Footsteps running down wooden stairs, fast, 2 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "stairs_run",
+          "file": "assets/audio/v7/stairs_run.ogg",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-breath-relief",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：breath_relief",
+      "payload": {
+        "text": "Exhausted person catching breath after effort, 2 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "breath_relief",
+          "file": "assets/audio/v7/breath_relief.ogg",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-door-open",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：door_open",
+      "payload": {
+        "text": "Wooden door opening at night, creak, 0.5 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "door_open",
+          "file": "assets/audio/v7/door_open.ogg",
+          "duration": 0.5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-footsteps-gravel",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：footsteps_gravel",
+      "payload": {
+        "text": "Multiple footsteps on gravel, confused, 3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "footsteps_gravel",
+          "file": "assets/audio/v7/footsteps_gravel.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-crowd-night",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：crowd_night",
+      "payload": {
+        "text": "Small village crowd, night murmurs, confused voices, 4 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "crowd_night",
+          "file": "assets/audio/v7/crowd_night.ogg",
+          "duration": 4,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-whisper-group",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：whisper_group",
+      "payload": {
+        "text": "Muffled group whispering, low voices, secretive, 3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "whisper_group",
+          "file": "assets/audio/v7/whisper_group.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-footsteps-shore",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：footsteps_shore",
+      "payload": {
+        "text": "Footsteps on beach gravel, 4-5 steps then stop, cautious, 2 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "footsteps_shore",
+          "file": "assets/audio/v7/footsteps_shore.ogg",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-sharp-inhale",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：sharp_inhale",
+      "payload": {
+        "text": "Sudden sharp inhale, startled, 0.3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "sharp_inhale",
+          "file": "assets/audio/v7/sharp_inhale.ogg",
+          "duration": 0.3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-shout-defense",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：shout_defense",
+      "payload": {
+        "text": "Villagers shouting in defense, multiple male voices, urgent, 3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "shout_defense",
+          "file": "assets/audio/v7/shout_defense.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-weapons-close",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：weapons_close",
+      "payload": {
+        "text": "Metal weapons clashing close up, intense, 2 impacts, 2 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "weapons_close",
+          "file": "assets/audio/v7/weapons_close.ogg",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-footsteps-running",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：footsteps_running",
+      "payload": {
+        "text": "Multiple people running on stone, urgent, 3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "footsteps_running",
+          "file": "assets/audio/v7/footsteps_running.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-ocean-irregular",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：ocean_irregular",
+      "payload": {
+        "text": "Ocean waves hitting rocks unevenly, irregular splashing, 3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "ocean_irregular",
+          "file": "assets/audio/v7/ocean_irregular.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-elder-cough",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：elder_cough",
+      "payload": {
+        "text": "Elderly woman coughing weakly after exertion, 1 second. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "elder_cough",
+          "file": "assets/audio/v7/elder_cough.ogg",
+          "duration": 1,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-woman-lure",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：woman_lure",
+      "payload": {
+        "text": "Woman crying distantly, similar tone to elderly woman in distress, 3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "woman_lure",
+          "file": "assets/audio/v7/woman_lure.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-water-drip",
+      "provider": "elevenlabs",
+      "purpose": "v7精确场景声音：water_drip",
+      "payload": {
+        "text": "Single water drop in a stone cistern, clear resonant drip, 0.3 seconds. Isolated realistic diegetic recording, no music, no unrelated ambience, no intelligible extra words.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "water_drip",
+          "file": "assets/audio/v7/water_drip.ogg",
+          "duration": 0.3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "director-v7-well-cry",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：well_cry",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "救人……有人吗……",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Mature_Woman",
+          "speed": 0.9,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "sad"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "救人……有人吗……",
+      "outputs": [
+        {
+          "name": "well_cry",
+          "file": "assets/audio/v7/well_cry.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-well-scream",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：well_scream",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "——救！",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Mature_Woman",
+          "speed": 1.0,
+          "vol": 1,
+          "pitch": 0,
+          "emotion": "sad"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "——救！",
+      "outputs": [
+        {
+          "name": "well_scream",
+          "file": "assets/audio/v7/well_scream.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-fisherman-who",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：fisherman_who",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "谁……谁啊？",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Male_Announcer",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -1,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "谁……谁啊？",
+      "outputs": [
+        {
+          "name": "fisherman_who",
+          "file": "assets/audio/v7/fisherman_who.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-chen-morning5-good",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：chen_morning5_good",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "昨夜那一更，敲得准。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "昨夜那一更，敲得准。",
+      "outputs": [
+        {
+          "name": "chen_morning5_good",
+          "file": "assets/audio/v7/chen_morning5_good.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-chen-morning5-warn",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：chen_morning5_warn",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "更夫，今晚……忍一忍。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "更夫，今晚……忍一忍。",
+      "outputs": [
+        {
+          "name": "chen_morning5_warn",
+          "file": "assets/audio/v7/chen_morning5_warn.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-chen-morning8-oil",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：chen_morning8_oil",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "灯要亮着，我再给你添一勺。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "灯要亮着，我再给你添一勺。",
+      "outputs": [
+        {
+          "name": "chen_morning8_oil",
+          "file": "assets/audio/v7/chen_morning8_oil.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-chen-ending-legacy",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：chen_ending_legacy",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "这孩子，比你当年稳。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "这孩子，比你当年稳。",
+      "outputs": [
+        {
+          "name": "chen_ending_legacy",
+          "file": "assets/audio/v7/chen_ending_legacy.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-chen-morning4",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：chen_morning4",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "昨夜的事，镇上人后怕。可没人知道，如果那声鼓没响——",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "昨夜的事，镇上人后怕。可没人知道，如果那声鼓没响——",
+      "outputs": [
+        {
+          "name": "chen_morning4",
+          "file": "assets/audio/v7/chen_morning4.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "director-v7-chen-morning7",
+      "provider": "minimax-tts",
+      "purpose": "v7新增精确对白：chen_morning7",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "昨夜的事，就不细说了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "昨夜的事，就不细说了。",
+      "outputs": [
+        {
+          "name": "chen_morning7",
+          "file": "assets/audio/v7/chen_morning7.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
     }
   ]
 }
