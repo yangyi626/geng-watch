@@ -2465,7 +2465,8 @@
           "file": "assets/audio/v7/sharp_inhale.ogg",
           "duration": 0.3,
           "channels": 1,
-          "loop": false
+          "loop": false,
+          "start": 0.5
         }
       ]
     },
@@ -2921,6 +2922,76 @@
           "lufs": -20
         }
       ]
+    },
+    {
+      "name": "director-v7-well-cry-elder-corrected",
+      "provider": "minimax-tts",
+      "purpose": "v7声源检视修复：68岁井边婆婆，官方老年女性音色",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "救人……有人吗……",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Kind-hearted_Elder",
+          "speed": 0.86,
+          "vol": 1,
+          "pitch": -1,
+          "emotion": "sad"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "救人……有人吗……",
+      "outputs": [
+        {
+          "name": "well_cry",
+          "file": "assets/audio/v7/well_cry.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ],
+      "supersedes": "director-v7-well-cry; catalog confirms Mature_Woman is a young adult; choose actual elder female voice for age68."
+    },
+    {
+      "name": "director-v7-well-scream-elder-corrected",
+      "provider": "minimax-tts",
+      "purpose": "v7声源检视修复：68岁井边婆婆，官方老年女性音色",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "——救！",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Kind-hearted_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -1,
+          "emotion": "sad"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "——救！",
+      "outputs": [
+        {
+          "name": "well_scream",
+          "file": "assets/audio/v7/well_scream.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ],
+      "supersedes": "director-v7-well-scream; catalog confirms Mature_Woman is a young adult; choose actual elder female voice for age68."
     }
   ]
 }

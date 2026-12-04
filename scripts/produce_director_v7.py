@@ -45,9 +45,12 @@ def adopt(pairs):
     module_spec = importlib.util.spec_from_file_location('adopt_v3', ROOT / 'scripts/adopt_opening_v3.py')
     module = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(module)
-    manifest = json.loads((ROOT / 'data/opening_v5_media.json').read_text())
+    existing=ROOT/'data/director_v7_media.json'
+    manifest = json.loads((existing if existing.exists() else ROOT/'data/opening_v5_media.json').read_text())
     entries = {x['name']: x.copy() for x in manifest['assets']}
     voices = json.loads((ROOT / 'data/opening_v5.json').read_text())['voices']
+    current_spec=ROOT/'data/director_v7.json'
+    if current_spec.exists(): voices.update(json.loads(current_spec.read_text())['voices'])
     for script, definition in pairs:
         folder = 'jobs' if script == 'produce_media.py' else 'audio-jobs'
         job = json.loads((PRIVATE / folder / (definition['name'] + '.json')).read_text())
@@ -60,9 +63,10 @@ def adopt(pairs):
             target = ROOT / output['file']
             target.parent.mkdir(parents=True, exist_ok=True)
             length = output.get('duration', module.duration(source))
-            filters = f'atrim=duration={length},asetpts=PTS-STARTPTS,apad=whole_dur={length},atrim=duration={length},loudnorm=I={-22 if script == "produce_media.py" else -18}:TP=-3:LRA=9,afade=t=in:d=0.005,afade=t=out:st={max(0,length-.06)}:d=0.06'
+            start=output.get('start',0)
+            filters = f'atrim=start={start}:duration={length},asetpts=PTS-STARTPTS,apad=whole_dur={length},atrim=duration={length},loudnorm=I={-22 if script == "produce_media.py" else -18}:TP=-3:LRA=9,afade=t=in:d=0.005,afade=t=out:st={max(0,length-.06)}:d=0.06'
             module.encode(source, target, filters, output.get('channels', 2))
-            entry = dict(name=output['name'], file=output['file'], provider=job['provider'], source_reference=job['reference'], source_task_id=job.get('task_id'), source_sha256=source_item['sha256'], sha256=module.sha(target), duration=module.duration(target), loop=output.get('loop', False), edits='specified duration; natural source; short boundary fades; normalized and post-encode peak checked')
+            entry = dict(name=output['name'], file=output['file'], provider=job['provider'], source_reference=job['reference'], source_task_id=job.get('task_id'), source_sha256=source_item['sha256'], sha256=module.sha(target), duration=module.duration(target), loop=output.get('loop', False), edits=f'specified duration excerpt from {start}s; natural source; short boundary fades; normalized and post-encode peak checked')
             entries[entry['name']] = entry
             if definition.get('transcript'):
                 voices[entry['name']] = definition['transcript']

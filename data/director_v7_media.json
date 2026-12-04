@@ -793,10 +793,10 @@
       "source_reference": "geng-audio-83c153f139c54995bf339c2b61a990f5",
       "source_task_id": "task_cxjtbGQF6nd86S5wJQeEspjaJ8Ywj8uk",
       "source_sha256": "d8eaa4b3a6c82e7c73736249ee62fc547da139396e4ebb851f2b405d2ee23d1b",
-      "sha256": "7668eb007da41e7e361cb1640fa01ce5015c3e849dc90bbcc603972ce910bd72",
+      "sha256": "d0720eeb894db6920f6177519b2fe7102efb582124c007b873328589f93aea6f",
       "duration": 0.3,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "edits": "specified duration excerpt from 0.5s; natural source; short boundary fades; normalized and post-encode peak checked"
     },
     {
       "name": "shout_defense",
@@ -886,10 +886,10 @@
       "name": "well_cry",
       "file": "assets/audio/v7/well_cry.ogg",
       "provider": "minimax-tts",
-      "source_reference": "geng-audio-c4a82afed66446849a7b65fb1826bc7d",
+      "source_reference": "geng-audio-28f23046a1c54877810fb856f010c472",
       "source_task_id": null,
-      "source_sha256": "e52ad0f3cbccd0dc26a4f8d475904884409cc903d1abe009bcc61adb776273d6",
-      "sha256": "af5b5bb3ba0d66ba67e3b08054ccdb6998dcb56a6a1f8fef7d774661cea767ca",
+      "source_sha256": "16692e5c14df42067e1e26eb96fed0257ffb4ece37dfa3189de3ac3947ba8555",
+      "sha256": "887c5c32930ad09473b79f38ab9ef6a568596466940d693c5c4acecc68d4097e",
       "duration": 4.000975,
       "loop": false,
       "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
@@ -898,11 +898,11 @@
       "name": "well_scream",
       "file": "assets/audio/v7/well_scream.ogg",
       "provider": "minimax-tts",
-      "source_reference": "geng-audio-d1208d80a3b34b02a7610be1cde5c5e3",
+      "source_reference": "geng-audio-ad7dc7dc52764ee695465b9d4e56eea3",
       "source_task_id": null,
-      "source_sha256": "4e19941a63186a6aa75d4d37ef06ed0bc9c652555f77ef695360e9216ba308e4",
-      "sha256": "047371acdd43ccf27f2aa9e6c1325687d4a324eb55cc69871ef2a8a1555ea7c3",
-      "duration": 1.149388,
+      "source_sha256": "50b682525708c17c16a7058122c8984cc1463388d4e27cc12b9d8674910872d5",
+      "sha256": "f2ee298848fd02697e118eac5dbef6042b501cfe0a3be109731f35042fa931e5",
+      "duration": 1.306122,
       "loop": false,
       "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
     },
