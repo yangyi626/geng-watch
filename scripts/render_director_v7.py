@@ -68,9 +68,9 @@ def main():
         if args.pilot:
             record('legacy')
         else:
-            # Four software-rasterizer threads per process, two captures at a
-            # time on the designated8-core/16GB host. Every output frame saved.
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            # Three independent captures fit the user's8-core/16GB host. Every
+            # output frame is saved even when wall-clock capture slows down.
+            with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
                 futures = {pool.submit(record, route):route for route in args.routes}
                 for future in concurrent.futures.as_completed(futures):
                     route = futures[future]

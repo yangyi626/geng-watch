@@ -789,7 +789,12 @@ func _end(id: String):
 		"unfinished":["九夜过去了。","有人还在，有人没有等到天亮。","灯没有灭。\n长夜也还没有完。"],
 		"hearth":["九夜过去了。","窗后的灯，一盏接着一盏亮起来。","有人替你留了早饭。\n镇子还在过日子。"],
 		"legacy":["九夜过去了。\n镇子的人，记得那一面鼓。","十年后，石头接过了鼓槌。","陈伯：这孩子，比你当年稳。","鼓点之间的空白，也是在守。"]}
-	ending_pages = stories[id]+["九，是极数。","你以为你守了九夜。","其实是有人守了一辈子，\n我们把它浓缩成九夜，给你看。","守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里。\n领头的鼓点，和那一夜一样。","他们守的人叫汤和。\n他们自己，就是守望。"]
+	var canonical_id = "lights" if id == "hearth" else id
+	var canonical = WatchRules.story().ENDINGS.get(canonical_id,{})
+	var narrative = canonical.paragraphs.duplicate() if canonical.has("paragraphs") else stories[id]
+	if id == "legacy": narrative.append("陈伯：这孩子，比你当年稳。")
+	if id == "abandoned": narrative = ["你放下了鼓。"]
+	ending_pages = narrative+["九，是极数。","你以为你守了九夜。","其实是有人守了一辈子，\n我们把它浓缩成九夜，给你看。","守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里。\n领头的鼓点，和那一夜一样。","他们守的人叫汤和。\n他们自己，就是守望。"]
 	note("ending",id)
 	if id != "refused" and FileAccess.file_exists(SAVE_FILE): DirAccess.remove_absolute(SAVE_FILE)
 
@@ -802,7 +807,7 @@ func _ending_tick():
 		view.third.text = ending_pages[page]
 		var t = fmod(age-5,8)
 		view.third.modulate.a = minf(clampf(t/1.5,0,1),clampf((8-t)/1,0,1))
-		if ending_id == "legacy" and page == 2 and once("chen-legacy",0): sound.say("chen_ending_legacy")
+		if ending_id == "legacy" and ending_pages[page].begins_with("陈伯：") and once("chen-legacy",0): sound.say("chen_ending_legacy")
 	if page >= ending_pages.size() and not ending_done:
 		ending_done = true
 		view.third.text = ""
