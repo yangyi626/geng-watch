@@ -76,7 +76,7 @@ func _ready():
 		player.volume_db = -12 if name == "wind_bed" else -7
 		add_child(player)
 		beds.append(player)
-		player.play()
+		# Start beds only when their scene requests a mode; the new loader owns startup sound.
 	music = AudioStreamPlayer.new()
 	music.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	music.stream = streams.dawn_music

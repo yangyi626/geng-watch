@@ -31,6 +31,8 @@ func run():
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	await frames()
+	# Retained 2.4 behavior is exercised explicitly;2.5 has a separate entry suite.
+	game._clear_opening()
 	game.set_process(false)
 	game.world.set_process(false)
 	game.cached_save = {}
@@ -111,7 +113,7 @@ func run():
 	var opening = game.prologue
 	game._show_menu()
 	await frames()
-	require(game.phase == "menu" and not is_instance_valid(game.prologue), "return to title cancels the opening instead of starting a run later")
+	require(game.phase == "opening" and not is_instance_valid(game.prologue), "return to title cancels the opening instead of starting a run later")
 	print(JSON.stringify({"suite":"story opening", "checks":checks, "passed":not failed}))
 	if failed: game.audio.shutdown(); quit(1)
 	else: await game._quit()

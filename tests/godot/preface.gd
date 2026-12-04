@@ -57,6 +57,8 @@ func run():
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	await frames()
+	# Retained 2.4 behavior is exercised explicitly;2.5 has a separate entry suite.
+	game._clear_opening()
 	game.set_process(false)
 	game.cached_save = {}
 	game._menu_start()
@@ -151,9 +153,9 @@ func run():
 	game.preface._advance(0.3)
 	game._show_menu()
 	await frames()
-	require(game.phase == "menu" and not is_instance_valid(game.preface) and not is_instance_valid(game.prologue), "cancelled transition cannot start a watch later")
+	require(game.phase == "opening" and not is_instance_valid(game.preface) and not is_instance_valid(game.prologue), "cancelled transition cannot start a watch later")
 	require(FileAccess.get_file_as_string(WatchStore.SAVE) == saved, "cancelling a new opening leaves the prior save intact")
-	require(game.audio.beds[0].playing and game.audio.beds[1].playing, "returning to title restores menu ambience")
+	require(is_instance_valid(game.opening), "returning to title hands audio ownership to the new opening")
 	print(JSON.stringify({"suite":"black-screen preface", "checks":checks, "passed":not failed}))
 	if failed: game.audio.shutdown(); quit(1)
 	else: await game._quit()
