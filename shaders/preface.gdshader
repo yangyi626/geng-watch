@@ -6,6 +6,7 @@ uniform float clock = 0.0;
 uniform float gate_age = -1.0;
 uniform float touch_age = -1.0;
 uniform bool reduced_motion = false;
+uniform vec2 reveal_origin = vec2(0.12, 0.86);
 
 void fragment() {
 	vec3 amber = vec3(0.90, 0.60, 0.27);
@@ -34,7 +35,7 @@ void fragment() {
 	}
 	if (touch_age >= 0.5) {
 		float reveal = clamp((touch_age - 0.5) / 1.5, 0.0, 1.0);
-		float d = length((UV - vec2(0.12, 0.86)) * vec2(aspect, 1.0));
+		float d = length((UV - reveal_origin) * vec2(aspect, 1.0));
 		float radius = mix(0.025, length(vec2(aspect, 1.0)) + 0.3, reveal * reveal);
 		float opening = (1.0 - smoothstep(radius * 0.25, radius, d)) * reveal;
 		opacity = (1.0 - opening) * (1.0 - smoothstep(0.80, 1.0, reveal));

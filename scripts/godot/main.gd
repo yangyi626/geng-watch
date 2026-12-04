@@ -857,7 +857,6 @@ func _modal(id: String, title: String):
 	is_paused = true
 	get_tree().paused = true
 	cinema_video.paused = true
-	if is_instance_valid(opening): opening.view.movie.paused = true
 	audio.stop_audition()
 	if phase != "menu": _persist()
 	overlay = Control.new()
@@ -897,7 +896,6 @@ func _close_modal():
 	is_paused = false
 	get_tree().paused = false
 	cinema_video.paused = false
-	if is_instance_valid(opening): opening.view.movie.paused = false
 	audio.stop_audition()
 	if phase == "menu": audio.set_mode("menu")
 

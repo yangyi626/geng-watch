@@ -15,7 +15,6 @@ var actions: VBoxContainer
 var sea_button: Button
 var drum_button: Button
 var wait_button: Button
-var movie: VideoStreamPlayer
 var halo = false
 var halo_at = 0.5
 var halo_touch = -1.0
@@ -44,13 +43,6 @@ func setup(host: Node):
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(veil)
-	movie = VideoStreamPlayer.new()
-	movie.expand = true
-	movie.show_behind_parent = true
-	movie.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	movie.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(movie)
-	movie.hide()
 	main = label(32)
 	columns = HBoxContainer.new()
 	columns.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -70,6 +62,10 @@ func setup(host: Node):
 	add_child(actions)
 	sea_button = button("▲ 海面",func(): director.focus_sea())
 	drum_button = button("",func(): director.strike())
+	drum_button.accessibility_name = "敲鼓"
+	drum_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal","pressed","hover","disabled"]:
+		drum_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	wait_button = button("等天亮",func(): director.wait_until_dawn())
 	reset()
 
@@ -81,6 +77,8 @@ func label(font_size: int) -> Label:
 	node.add_theme_font_size_override("font_size",font_size)
 	node.add_theme_color_override("font_color",PAPER)
 	node.add_theme_constant_override("line_spacing",16)
+	node.add_theme_color_override("font_shadow_color",Color(0.025,0.035,0.04,.88))
+	node.add_theme_constant_override("shadow_outline_size",3)
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(node)
 	return node
@@ -147,9 +145,6 @@ func reset():
 	blackness = 1
 	veil.show()
 	veil.material = null
-	movie.stop()
-	movie.hide()
-	movie.stream = null
 
 func text(value: String, small = ""):
 	main.text = value
@@ -196,14 +191,23 @@ func layout():
 	corner.size = Vector2(w*.35,28)
 	skip.position = Vector2(w-180,h-54)
 	skip.size = Vector2(160,34)
-	sea_button.position = Vector2(w*.5-110,h*.40)
+	sea_button.custom_minimum_size = Vector2(160,52)
 	sea_button.size = Vector2(220,52)
-	sea_button.modulate.a = 1 if focus_on else .5+cue_light*.5
-	sea_button.add_theme_color_override("font_color",GOLD)
-	drum_button.position = Vector2(w*.5-72,h*.68-48)
-	drum_button.size = Vector2(144,106)
-	drum_button.custom_minimum_size = Vector2(144,106)
-	wait_button.position = Vector2(w*.5+100,h*.68-10)
+	sea_button.position = Vector2(w*.5-110,h*.46)
+	sea_button.modulate.a = 1 if focus_on else .8+cue_light*.2
+	sea_button.add_theme_color_override("font_color",PAPER if not focus_on else GOLD)
+	sea_button.add_theme_color_override("font_outline_color",Color("293139"))
+	sea_button.add_theme_constant_override("outline_size",3)
+	var center = Vector2(w*.65,h*.65)
+	if drum_button.visible and not director.game.settings.pure_audio:
+		center = director.game.presentation.target_position("drum")
+	drum_button.custom_minimum_size = Vector2(116,106)
+	drum_button.size = drum_button.custom_minimum_size
+	drum_button.position = center-drum_button.size*.5
+	if show_mallet:
+		lower.size = Vector2(minf(w,370),48)
+		lower.position = Vector2(clampf(center.x-lower.size.x*.5,0,w-lower.size.x),center.y+64)
+	wait_button.position = Vector2(w*.47-70,h*.68)
 	wait_button.size = Vector2(140,45)
 	wait_button.custom_minimum_size = Vector2(140,45)
 	actions.position = Vector2(24,h*.70)
@@ -272,21 +276,31 @@ func _draw():
 		var center = Vector2(viewport.x-68,76)
 		draw_arc(center,25,-PI/2,TAU-PI/2,80,Color(PAPER,.16),2,true)
 		draw_arc(center,25,-PI/2,-PI/2+TAU*clampf(remaining/90,0,1),80,Color(PAPER,.8),2,true)
-	if drum_button.visible:
+	if drum_button.visible or director.step == "long" and director.world.impact_age < .4:
 		var center = drum_button.get_rect().get_center()
+		if director.step == "long" and not director.game.settings.pure_audio:
+			center = director.game.presentation.target_position("drum")
 		var speed = 2.0 if remaining <= 15 and show_clock else 1.0
 		var glow = .5 if director.game.settings.reduced_motion else .5-.5*cos(clock*PI*speed)
-		draw_circle(center,48,Color(.13,.085,.045,.45),true,-1,true)
-		draw_arc(center,48,0,TAU,80,Color(GOLD,.45+glow*.3),2,true)
-		draw_arc(center,43,0,TAU,80,Color(GOLD,.25),1,true)
-		if remaining <= 15 and show_clock:
-			for i in range(18): draw_arc(center,54,i*TAU/18+clock*.15,i*TAU/18+clock*.15+.12,8,Color(GOLD,.5),1,true)
-		if show_mallet:
-			var swing = sin(clock*4)*.1 if director.age >= 8 and not director.practice_done else 0.0
-			var start = center+Vector2(35,36)
-			var end = center+Vector2(-30+sin(swing)*40,-30)
-			draw_line(start,end,Color("c9a574"),6,true)
-			draw_circle(end,8,Color("c9a574"),true,-1,true)
+		var audio_only = director.game.settings.pure_audio
+		if audio_only:
+			draw_circle(center,45,Color(.13,.085,.045,.65),true,-1,true)
+			draw_string(director.game.theme.default_font,center+Vector2(-45,8),"敲鼓",HORIZONTAL_ALIGNMENT_CENTER,90,22,PAPER)
+		draw_set_transform(center,0,Vector2(1,1) if audio_only else Vector2(.68,1))
+		draw_arc(Vector2.ZERO,44,0,TAU,80,Color(GOLD,.25+glow*.28),1.6,true)
+		var impact = 1.0-clampf(director.world.impact_age/.35,0,1)
+		if impact > 0 and not director.game.settings.reduced_motion:
+			draw_arc(Vector2.ZERO,18+(1-impact)*38,0,TAU,64,Color(PAPER,impact*.8),2,true)
+		draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+		if (show_mallet or impact > 0) and not audio_only:
+			var dip = sin((1-impact)*PI) if impact > 0 else 0.0
+			var idle = 0.0 if director.game.settings.reduced_motion else sin(clock*3)*2
+			var head = center+Vector2(14-14*dip,-33+33*dip+idle)
+			var handle = center+Vector2(60,49)
+			draw_line(handle,head,Color("402e26"),9,true)
+			draw_line(handle-Vector2(1,0),head-Vector2(1,0),Color("ae8354"),4,true)
+			draw_circle(head,9,Color("69503e"),true,-1,true)
+			draw_arc(head,8,PI,TAU,16,Color("bc9a71"),2,true)
 	if flash > 0: draw_rect(Rect2(Vector2.ZERO,viewport),Color(1,1,1,flash))
 
 func draw_ellipse_glow(center: Vector2, radius: Vector2, opacity: float):

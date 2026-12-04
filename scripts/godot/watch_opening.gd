@@ -27,6 +27,7 @@ var pending_resume = {}
 var resume_after_load = false
 var first_title = false
 var previous_disable_3d = false
+var scene_requested = false
 var closing = false
 var last_tick = Time.get_ticks_msec()
 var save_clock = 0.0
@@ -49,6 +50,7 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	media = JSON.parse_string(FileAccess.get_file_as_string("res://data/opening_media.json"))
 	world = OpeningWorld.new()
 	add_child(world)
+	world.setup(game.presentation)
 	world.hide()
 	sound = OpeningAudio.new()
 	add_child(sound)
@@ -56,6 +58,7 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	add_child(view)
 	view.setup(self)
 	for entry in media.assets:
+		if entry.name == "morning_peace": continue # The five-second dawn uses the village illustration.
 		loading.append(entry)
 		ResourceLoader.load_threaded_request("res://"+entry.file)
 	pending_resume = saved
@@ -100,9 +103,9 @@ func advance(delta: float):
 		age += slice
 		view.clock += slice
 		if load_done: sound.tick(slice)
+		world.tick(slice)
 		_tick(slice)
 	if load_done:
-		world.reduced = game.settings.reduced_motion
 		view.caption.text = _subtitle()
 		view.caption.visible = not view.caption.text.is_empty() and game.settings.subtitles and not game.settings.pure_audio
 	view.layout()
@@ -125,8 +128,9 @@ func _tick(delta: float):
 				_scene(true)
 				var mat = view.veil.material
 				mat.set_shader_parameter("aspect",get_viewport_rect().size.x/get_viewport_rect().size.y)
+				mat.set_shader_parameter("reveal_origin",game.presentation.art_position(Vector2(.182,.269))/get_viewport_rect().size)
 				mat.set_shader_parameter("touch_age",.5+(age-.5)*3)
-			if age >= 1: _handover()
+			if age >= 1: _handover(true)
 		"handover": _handover_tick(delta)
 		"choice":
 			view.main.modulate.a = clampf(age/.5,0,1)
@@ -148,6 +152,7 @@ func _tick(delta: float):
 			if age >= 10: _morning()
 		"dawnrise":
 			world.morning = clampf(age/10,0,1)
+			game.presentation.dawn_light = world.morning
 			sound.sea_level = lerpf(-12,-8,world.morning)
 			if age >= 10: _morning()
 		"morning":
@@ -156,6 +161,7 @@ func _tick(delta: float):
 		"report":
 			if age >= maxf(7,sound.duration("chen_morning1_a" if alarm else "chen_morning1_b")+2): _stone()
 		"departure":
+			world.leaving = age
 			sound.music_level = lerpf(-12,-80,clampf(age/8,0,1))
 			if age >= 8: _gate2()
 		"gate2":
@@ -178,9 +184,7 @@ func _boot():
 		elif not progress.is_empty(): ready += progress[0]
 	view.boot_progress = ready/maxi(1,loading.size())
 	if resources.size() == loading.size() and not load_done:
-		var recordings = resources.duplicate()
-		recordings.erase("morning_peace")
-		sound.setup(recordings,spec.voices)
+		sound.setup(resources,spec.voices)
 		sound.voice_finished.connect(_voice_done)
 		load_done = true
 	if load_done: sound.sea_level = lerpf(-60,-16,clampf(age/3,0,1))
@@ -198,9 +202,10 @@ func _enter(id: String):
 	view.flash = 0
 
 func _scene(show_scene: bool):
-	get_viewport().disable_3d = not show_scene
-	world.visible = show_scene and not game.settings.pure_audio
-	if show_scene: world.camera.current = true
+	scene_requested = show_scene
+	world.visible = scene_requested and not game.settings.pure_audio
+	game.presentation.visible = world.visible
+	game.grade.visible = world.visible
 
 func title():
 	game.phase = "opening"
@@ -232,9 +237,8 @@ func new_opening():
 	compressed = false
 	world.at_window = false
 	world.leaving = -1
-	world.chen.show()
-	world.chen.position = Vector3(-2.6,0,-1.1)
 	world.morning = 0
+	game.presentation.dawn_light = 0
 	_enter("history")
 	view.skip.show()
 	_scene(false)
@@ -286,13 +290,14 @@ func touch_light():
 	world.set_shot("lamp")
 	sound.drum(-8)
 
-func _handover():
+func _handover(from_light = false):
 	_enter("handover")
 	_scene(true)
 	view.blackness = 0
 	view.skip.show()
 	stage = 0
 	_enter_beat()
+	flags.lamp_revealed = from_light
 	sound.effect("footsteps",-12,0,5)
 
 func _enter_beat():
@@ -305,6 +310,7 @@ func _enter_beat():
 	view.blackness = 0
 	view.drum_button.visible = beat.id == "stick"
 	view.show_mallet = beat.id == "stick"
+	view.drum_button.disabled = false
 	view.lower.text = "轻触鼓沿，试试手感"
 	view.lower.visible = beat.id == "stick"
 	if beat.id == "duty": world.at_window = true
@@ -316,7 +322,8 @@ func _handover_tick(delta: float):
 	if stage_age >= beat.voice_at and not flags.has("voice"):
 		flags.voice = true
 		sound.say(beat.voice,true)
-	if beat.id == "lamp" and stage_age < 8: view.blackness = 1-clampf(stage_age/8,0,1)
+	if beat.id == "lamp" and stage_age < 8 and not flags.lamp_revealed:
+		view.blackness = 1-clampf(stage_age/8,0,1)
 	if beat.id == "oar" and stage_age >= 2 and not flags.has("oar"):
 		flags.oar = true
 		sound.effect("oar_single",-6)
@@ -325,8 +332,8 @@ func _handover_tick(delta: float):
 	elif beat.id == "lamp": sound.sea_level = -18
 	elif beat.id == "duty": sound.sea_level = -12
 	if beat.id == "stick":
-		view.lower.modulate.a = maxf(0,1-stage_age/2)
-		if not practice_done: return
+		view.lower.visible = not practice_done
+		if not practice_done or world.impact_age < .35: return
 		if compressed: _choice(); return
 		if not sound.busy(): stage += 1; _enter_beat(); return
 	if stage_age >= float(beat.duration) and not sound.busy():
@@ -376,6 +383,9 @@ func _intro():
 	_enter("intro")
 	_scene(true)
 	world.at_window = true
+	world.morning = 0
+	world.leaving = -1
+	game.presentation.dawn_light = 0
 	world.set_shot("watch")
 	view.text("一更  第一夜 · 初更")
 	view.show_clock = true
@@ -486,10 +496,9 @@ func _morning():
 		game.state = result.state
 		game.report = result.report
 	_enter("morning")
-	_scene(false)
-	view.movie.stream = resources.morning_peace
-	view.movie.show()
-	view.movie.play()
+	world.set_shot("dawn")
+	_scene(true)
+	view.blackness = 0
 	sound.stop_speech()
 	sound.sea_level = -16
 	sound.wind_level = -80
@@ -510,7 +519,12 @@ func _report():
 
 func _stone():
 	_enter("stone")
-	_scene(false)
+	world.at_window = true
+	world.morning = 1
+	game.presentation.dawn_light = 1
+	world.set_shot("stone")
+	_scene(true)
+	view.blackness = .68
 	view.text("一个少年躲在鼓楼柱后，手指在衣角上敲着什么。\n你回头，他急忙把手藏到背后。")
 	view.choices([["让他敲一下鼓沿",func(): stone_choice("teach")],["让他先回家睡觉",func(): stone_choice("send-home")]])
 	checkpoint()
@@ -527,6 +541,7 @@ func _departure():
 	_scene(true)
 	world.set_shot("morning")
 	world.morning = 1
+	game.presentation.dawn_light = 1
 	world.at_window = true
 	world.leaving = 0
 	view.blackness = 0
@@ -540,8 +555,8 @@ func _gate2():
 	_enter("gate2")
 	_scene(true)
 	world.morning = 1
-	world.set_shot("morning")
-	world.chen.hide()
+	game.presentation.dawn_light = 1
+	world.set_shot("gate2")
 	view.blackness = .65 if not game.settings.pure_audio else 1
 	view.text("第二夜 · 海面有声","今夜起，只有你。")
 	view.choices([["入  夜",finish_to_night]])
@@ -652,7 +667,7 @@ func apply_accessibility():
 		view.sea_button.show()
 		view.blackness = 1 if game.settings.pure_audio else 0
 		view.main.visible = not game.settings.pure_audio
-	world.visible = not get_viewport().disable_3d and not game.settings.pure_audio
+	_scene(scene_requested)
 
 func confirm_exit():
 	game._modal("quit","退出守望？")
@@ -699,8 +714,7 @@ func close():
 			if status in [ResourceLoader.THREAD_LOAD_IN_PROGRESS,ResourceLoader.THREAD_LOAD_LOADED]:
 				ResourceLoader.load_threaded_get("res://"+entry.file)
 	if load_done: sound.close()
-	view.movie.stop()
-	view.movie.stream = null
+	game.presentation.dawn_light = 0
 	get_viewport().disable_3d = previous_disable_3d
 	world.hide()
 

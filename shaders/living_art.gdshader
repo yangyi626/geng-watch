@@ -3,6 +3,7 @@ uniform float clock = 0.0;
 uniform float motion = 1.0;
 uniform int scene_kind = 0;
 uniform float impact = 0.0;
+uniform float dawn_light = 0.0;
 varying vec4 item_tint;
 
 void vertex() { item_tint = COLOR; }
@@ -25,12 +26,16 @@ void fragment() {
 		uv.y += boat*sin(clock*1.4)*.0023*motion;
 		uv.x += boat*sin(clock*.65)*.001*motion;
 	}
-	float drum = band(uv.x,.82,.999,.018)*band(uv.y,.59,.88,.025);
+	float drum = band(uv.x,.76,.89,.012)*band(uv.y,.55,.74,.015);
 	uv.x += scene_kind == 0 ? drum*sin(uv.y*55.0)*impact*.0015 : 0.0;
 	vec4 art = texture(TEXTURE,uv);
-	float lamp = scene_kind == 0 ? exp(-length((UV-vec2(.083,.239))*vec2(3.8,2.0))*9.0) : 0.0;
+	float lamp = scene_kind == 0 ? exp(-length((UV-vec2(.182,.269))*vec2(3.8,2.0))*9.0) : 0.0;
 	art.rgb += vec3(.11,.065,.018)*lamp*(.75+.15*sin(clock*5.2)*motion);
 	art.rgb += water*vec3(.035,.041,.047)*sin(uv.y*225.0-clock*1.8)*.23*motion;
+	if (scene_kind == 0) {
+		float horizon = (1.0-smoothstep(0.0,.52,abs(UV.y-.46))) * (1.0-.65*UV.x);
+		art.rgb += dawn_light * (vec3(.05,.045,.03) + horizon*vec3(.21,.16,.10));
+	}
 	if (scene_kind == 2) {
 		float mist = sin(UV.x*8.0-clock*.055)*.5+.5;
 		art.rgb = mix(art.rgb,vec3(.51,.55,.55),mist*.055*motion);

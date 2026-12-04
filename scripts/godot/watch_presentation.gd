@@ -16,6 +16,7 @@ var time = 0.0
 var last_tick = Time.get_ticks_msec()
 var last_pulse = 0.0
 var hit_time = -10.0
+var dawn_light = 0.0
 
 func shutdown():
 	set_process(false)
@@ -67,6 +68,7 @@ func _change(name: String):
 	fade = 0
 
 func _shot():
+	if game.phase == "opening": return # The opening director frames each authored beat.
 	var name = "tower_night"
 	target_anchor = Vector2(.5,.5)
 	target_scale = 1.06
@@ -93,13 +95,26 @@ func _shot():
 			target_anchor = Vector2(.51,.49)
 	_change(name)
 
+func frame_art(name: String, zoom: float, anchor: Vector2, cut = false):
+	var new_image = current != name
+	target_scale = zoom
+	target_anchor = anchor
+	_change(name)
+	if cut or new_image or not visible:
+		shot_anchor = anchor
+		shot_scale = zoom
+		_layout_front()
+
+func art_position(uv: Vector2) -> Vector2:
+	return front.position + uv*front.size
+
 func target_position(action: String) -> Vector2:
 	var point: Vector2
-	if action == "drum": point = Vector2(.925,.745)
+	if action == "drum": point = Vector2(.852,.648)
 	elif action == "west" and current == "harbor_dusk": point = Vector2(.3,.75)
 	elif action == "west": return get_viewport_rect().size*Vector2(.1,.46)
 	else: point = Vector2(.54,.54)
-	return front.position + point*front.size
+	return art_position(point)
 
 func _notification(what):
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED]: last_tick = Time.get_ticks_msec()
@@ -117,22 +132,26 @@ func _process(_delta):
 	var factor = 1.0 if reduced else 1.0-exp(-delta*1.6)
 	shot_scale = lerpf(shot_scale,target_scale,factor)
 	shot_anchor = shot_anchor.lerp(target_anchor,factor)
-	var size = get_viewport_rect().size
-	front.size = size*shot_scale
-	var pos = size*.5-shot_anchor*front.size
-	pos.x = clampf(pos.x,size.x-front.size.x,0)
-	pos.y = clampf(pos.y,size.y-front.size.y,0)
-	if not reduced: pos += Vector2(sin(time*.12)*2.0,cos(time*.15)*1.0)
-	front.position = pos
-	if back.size.x < 1: back.size = size*1.06; back.position = -size*.03
+	_layout_front()
 	if game.world.pulse > last_pulse+.2: hit_time = time
 	last_pulse = game.world.pulse
-	var impact = maxf(0,1.0-(time-hit_time)*2.7)
+	var impact = 0.0 if reduced else maxf(0,1.0-(time-hit_time)*2.7)
 	for image in [front,back]:
 		image.material.set_shader_parameter("clock",time)
 		image.material.set_shader_parameter("motion",0.0 if reduced else 1.0)
 		image.material.set_shader_parameter("impact",impact)
+		image.material.set_shader_parameter("dawn_light",dawn_light)
 	queue_redraw()
+
+func _layout_front():
+	var size = get_viewport_rect().size
+	var native_size = front.texture.get_size()
+	front.size = native_size*maxf(size.x/native_size.x,size.y/native_size.y)*shot_scale
+	var pos = size*.5-shot_anchor*front.size
+	pos = pos.clamp(size-front.size,Vector2.ZERO)
+	if not game.settings.reduced_motion:
+		pos += Vector2(sin(time*.12)*2.0,cos(time*.15))
+	front.position = pos
 
 func _draw():
 	if not is_instance_valid(game): return
