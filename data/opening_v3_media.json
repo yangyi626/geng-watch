@@ -124,7 +124,7 @@
       "job": "opening-v3-chen-02-sea",
       "source_reference": "geng-audio-2e78dbe77b5b427bbc323f882955b988",
       "source_sha256": "11b849efd26e497a1e48cc79387ccd0dddb958a9f1bfc424f7ae030a8d622f26",
-      "sha256": "39818ddc0bb0ce74f4c33b56024e0f57deda0900ac60001ea88c584f96774f63",
+      "sha256": "af3044c9c75f8882b7e68fb223c9ed6aea8dd377c0ed8643e93eaa87ef384589",
       "duration": 6.900975,
       "loop": false,
       "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
@@ -137,7 +137,7 @@
       "job": "opening-v3-chen-02-sea-end",
       "source_reference": "geng-audio-ea5c620373614ff5acd697a6f76a6ae7",
       "source_sha256": "149290198e2781cf9db3531a35de93dc636edde7fd6e2158fe5491be9b0d1767",
-      "sha256": "e724b79a623966457845eb197a3d0cee3c41386f465499bbb2bdecd673f8eff6",
+      "sha256": "bb867208f969fd82631ebc728441172ba93cefacf1f669306a99f8cec27086ac",
       "duration": 1.311927,
       "loop": false,
       "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
@@ -150,7 +150,7 @@
       "job": "opening-v3-chen-03-oar",
       "source_reference": "geng-audio-40c8ef9adc1a4bf1a82b2b10d2941b67",
       "source_sha256": "6b82f60e12cd6a353cf154696c1c31be5dc422103c5165ec769604cfa59a4c81",
-      "sha256": "5decab5e6debfdf0652a9790f9b3730e5e32a88eb2f2760539297f20c4d7628d",
+      "sha256": "92b9f47f9d82478a5ceb60b4b09fb7d3c63743a3e69eb37985b9e7f31f504ca3",
       "duration": 6.400975,
       "loop": false,
       "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
@@ -163,7 +163,7 @@
       "job": "opening-v3-chen-night1-03",
       "source_reference": "geng-audio-eabeaf395c95435cb471e887756635ec",
       "source_sha256": "cb755bb029fede7c66af026195916c2db3051328f7374ffaa8f7d7c3fd677cbe",
-      "sha256": "15115eee48b7f5dd0e0c19eee70765d9fe091236dd6cc68c56a0e76bb80941ed",
+      "sha256": "e907837c448e63bfca7fa62a73f0c0701909df5b473852464cfa25d591435892",
       "duration": 5.000975,
       "loop": false,
       "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
@@ -176,7 +176,7 @@
       "job": "opening-v3-chen-night1-04",
       "source_reference": "geng-audio-c0145a1796374647b697967c59fc709f",
       "source_sha256": "ad8c59c974c833971d3aba82646c0d46366b03e8d05d9654173654d903729ce8",
-      "sha256": "49c8fd834db7fd69381c5a6de0d6e96ea3ad7086ac1bacb96560e5ba44de5702",
+      "sha256": "30261886bc13790c30f9f986536b885bf56cc133e5f2aee63e7b3aa4fdc63f03",
       "duration": 15.200975,
       "loop": false,
       "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
@@ -189,7 +189,7 @@
       "job": "opening-v3-chen-night1-05",
       "source_reference": "geng-audio-a220c832d2654355b64057b1e1fa2146",
       "source_sha256": "e5b2125c2e9579a84c64365c9cf5864f900f1acc3024f95b9ffee1ad9107f9ff",
-      "sha256": "be7d8492598faf6ab3c1cb84425c73b338ca282cbacefa34302f755c1010e279",
+      "sha256": "a853c6c9e21c0e9d678213e014d06675116f2fe42a4e13b0e403da53e8785a60",
       "duration": 5.800975,
       "loop": false,
       "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
@@ -202,7 +202,7 @@
       "job": "opening-v3-tower-beam",
       "source_reference": "geng-audio-88bcaed3da0546049f032bc208dc7082",
       "source_sha256": "4f9e2c00058016f183e2d12a3381c381c686c6d75b4767c6b168030a5b9e34f4",
-      "sha256": "4cef7acf55cc6bc2cdde93427f068aef3971114ac6cf0484827ad40f67c130e5",
+      "sha256": "d5d42dbf26ff22b6aa5e6266170997ff93aaf43e0977f6ce42688a1cc17b238a",
       "duration": 0.4,
       "loop": false,
       "edits": "trim 0.4s from 0.1164s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -214,7 +214,7 @@
       "job": "opening-v3-tower-flame",
       "source_reference": "geng-audio-2a608ba0103240979b9a37f04214266c",
       "source_sha256": "80b0a95bd7ade2e2e8173e53024a4ad2b8306db1dd1785bd7b3e2af8d0ac73ac",
-      "sha256": "04274b218ad9eb80e2dc2cae28cfbc1c5aabbcf96e58de268945e67609419e09",
+      "sha256": "abe432a397e42f082db65bebe9d8ee53bde95bc6fbb88c2b89d1652dd69fda11",
       "duration": 0.3,
       "loop": false,
       "edits": "trim 0.3s from 0.2667s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -226,7 +226,7 @@
       "job": "opening-v3-harbor-water",
       "source_reference": "geng-audio-a8cad32653e44f6dac0314a0cfbe365e",
       "source_sha256": "ef52d605a938cb19c00947c990e40abb56bc45c2d0998f49d9f7edac759c94c6",
-      "sha256": "3a8f4600c87f68f6285d8addcdfe00b4d5580cda0430e9c1eceb8b5c2d6df3c9",
+      "sha256": "ba0ff548b9a425d823ce4a7386ddfd560ec8d55d61d993600e86d2882cb28f6d",
       "duration": 6.0,
       "loop": true,
       "edits": "trim 6s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -238,7 +238,7 @@
       "job": "opening-v3-harbor-rope",
       "source_reference": "geng-audio-7d86ecb22b7746a6a173e732b3788d21",
       "source_sha256": "4ed6f184bf7e6659f1438a2bcc70c3800d6c909edba939bb3c01df0b8599d127",
-      "sha256": "81cd8aca5e74bda6f2b8878006fda6c299de11082e5080fbe51a4efc7f3d08b3",
+      "sha256": "0188b4f95c1e8e8261b436ef6a28838dbdfa4a2806d0e78561f67644bbae5cd5",
       "duration": 0.5,
       "loop": false,
       "edits": "trim 0.5s from 0.3592s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -250,7 +250,7 @@
       "job": "opening-v3-harbor-plank",
       "source_reference": "geng-audio-708e343013b2431dae3eda3e586ef12b",
       "source_sha256": "a2eb33fb871b5531d97dc49250b8447a90bed69d56ec09302a268180e56fc39f",
-      "sha256": "d21d5b0e1ca19311e5dc832eb929c29c9d425e3fc6ee6ed7b6866e29ece10e95",
+      "sha256": "dd9f6ccc9c7826c657ea1ffbbd6282a6781b8acf8743e1354b7ef1724a0c706d",
       "duration": 0.4,
       "loop": false,
       "edits": "trim 0.4s from 0.1656s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -262,7 +262,7 @@
       "job": "opening-v3-dawn-broom",
       "source_reference": "geng-audio-cb26b8f1743d41f394cc8ab2f59e57f6",
       "source_sha256": "6cc7ad95026008c751d07d0a181c658e5316975583acdc4646d1659c4165fcce",
-      "sha256": "721c1bbbba70c30216a9bca4a59d451b98dee00d77d520bfd79c4ee538baad5c",
+      "sha256": "d3de052054d0c12c9347fc0dec414cb43f00ac0e69a9dbb3d0e6600abfd4708b",
       "duration": 2.0,
       "loop": false,
       "edits": "trim 2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -274,7 +274,7 @@
       "job": "opening-v3-dawn-bucket",
       "source_reference": "geng-audio-7bc3625a195841959230441f098584ea",
       "source_sha256": "d6660d2bb1e2910a8bfa9bf48118bf69cfb80ab8c7dc1f482c2a712cbb730aa9",
-      "sha256": "a7f3f24662672b9362254fe44a14cb423ca719873c347f19ff61df628cc821cf",
+      "sha256": "853f6a16f258e2a221fb8da64c6bba5be95eaca0d78a47a3b9d7d44f2a831327",
       "duration": 0.3,
       "loop": false,
       "edits": "trim 0.3s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -286,7 +286,7 @@
       "job": "opening-v3-dawn-rooster",
       "source_reference": "geng-audio-b494268983aa4ec5a2d71535e1a584f3",
       "source_sha256": "80f0383becea29752da3aaca5af7f3842b2de42055e6d707919ecae8d98c7641",
-      "sha256": "a22a225dc1c2ca522b88ba04bc6fcda0dcad0bccb4f4c0cada7758d9933eadad",
+      "sha256": "ddc9f7b6fe01487514d29487f95b90a4a852ae68d330da6064b5d4bb038978a3",
       "duration": 2.0,
       "loop": false,
       "edits": "trim 2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -298,7 +298,7 @@
       "job": "opening-v3-seabird-flock",
       "source_reference": "geng-audio-902b9ea2ccd141958dab746662a6f70e",
       "source_sha256": "63b4f2c4abdb95ca75116568ed30ae8f1cfc24d85f1487c583d059b0cc6b3a56",
-      "sha256": "e7ad949fe2fd8c415b27bc38f386529dbff02c7241edb4771429c4f681769745",
+      "sha256": "aedea8e1f4f47a05e3884bec7f213772cd0138606f10af7a68fd57706a1b1157",
       "duration": 3.0,
       "loop": false,
       "edits": "trim 3s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -310,7 +310,7 @@
       "job": "opening-v3-oar-single",
       "source_reference": "geng-audio-8404866dc57e4f7c97f13212d7eea07f",
       "source_sha256": "ae1490a7c403f27b0164818a21bd1e3a70d19758cdd45863cf7c31bff6b2254a",
-      "sha256": "0204ece069e93669ba33a9dfd7a82ebccc234c32548426daacd39da26fae7742",
+      "sha256": "7926947afb969a216d63c644f152cec57bbccddf280678e1be74234ef4e51ae3",
       "duration": 4.0,
       "loop": false,
       "edits": "trim 4s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -322,10 +322,10 @@
       "job": "opening-v3-dog-bark",
       "source_reference": "geng-audio-009a6ee93174499ba54ef4534ea49c71",
       "source_sha256": "ff5d25c80f5490722c2002541c8c594b3a221bd86bf3fb69120549deb349ac87",
-      "sha256": "0fcccd0904a9e2802681342f7a76f7610217a18a70a601c92b62ee06fe17e9fc",
-      "duration": 2.0,
+      "sha256": "261277186af71471a0db20956111efdc789d7b7bcac1a66143beb3dd74ac76ae",
+      "duration": 3.0,
       "loop": false,
-      "edits": "trim 2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "edits": "same generated natural attacks arranged at0.04,0.50,0.96,1.94,2.40s: three barks, longer pause, two barks;3s flow overrides2s table; trim 3.0s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
     },
     {
       "name": "oar_distant",
@@ -334,7 +334,7 @@
       "job": "opening-v3-oar-distant",
       "source_reference": "geng-audio-5e673afedc4a4d438530943c4dc36e57",
       "source_sha256": "e9b8905f4d5bd4965b432acc767de3863a0837fca0c796b630c6a8e4f6694cd6",
-      "sha256": "7dba9c940c940e8497c5c191585fa02085dafab7276c1a5a75ddc88b0d414176",
+      "sha256": "4bcca6f154910e610685d98e37ebff2d82a0640fd02870324da81482d3773754",
       "duration": 3.0,
       "loop": false,
       "edits": "trim 3s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -346,7 +346,7 @@
       "job": "opening-v3-ui-alert",
       "source_reference": "geng-audio-f8e11c1be3e64f7eb957892e0b606166",
       "source_sha256": "b5bc9eb7b788441fa0569b0b13cfaba60e35a1069ef5d62c2ead2f17ab89d7e3",
-      "sha256": "d0624cedc9ff97a6101b208416e74aa06d85d5e17ec38178ff54c7bda14d2130",
+      "sha256": "934788bb7f41ddb26270bb52415c3d67d8a92270b4c73438d5473a7acaa0d330",
       "duration": 0.2,
       "loop": false,
       "edits": "trim 0.2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -358,7 +358,7 @@
       "job": "opening-v3-drum-trial",
       "source_reference": "geng-audio-d7ea907e13854898b81e15802efcca97",
       "source_sha256": "2cbabb04e50c3d9bd493da4b9a5adb8d315ce2a82d079fb5ee55b62ed9a5ca19",
-      "sha256": "718758e238e2b1e011ecd2a19ddba868c03b98dafb679617d489e9e33be6e19e",
+      "sha256": "ecdb368f20ed6eee922be32f8781c3a3bf742cb675c7e8684069dbe8ff5e66b9",
       "duration": 0.5,
       "loop": false,
       "edits": "trim 0.5s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -370,7 +370,7 @@
       "job": "opening-v3-drum-hit",
       "source_reference": "geng-audio-bae225f374e14e9cb33e4dd2be821143",
       "source_sha256": "97a2b9470fb74e19f011380369a8d97f3c18fc2d075e0cee97c5afcb50d0a01b",
-      "sha256": "6e16bfe0fd9377cc8b66583ca586bee56d3cbf76d180025e271c2ec858f583c3",
+      "sha256": "487e5a5f9d294d71f0205989ad57fe1c22b2aa9a814163582060fe52ea179569",
       "duration": 1.0,
       "loop": false,
       "edits": "trim 1s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -382,7 +382,7 @@
       "job": "opening-v3-drum-reverb",
       "source_reference": "geng-audio-5e1f9cd7ecdf4510a9e75ed2414b1aae",
       "source_sha256": "4477a12f39bf4eeb51e2bcb357116a11ba1b9f15710ca9fafbf8a1393fc00b2c",
-      "sha256": "10a0a97624b9790139d7762c29194c695bc63b9ceb4169ec252cf5753ae58c2c",
+      "sha256": "78f29c0abf4ee71392c984591db8e5c9872faa4b33d0e37da2ee7b5e1bc95ad2",
       "duration": 2.0,
       "loop": false,
       "edits": "trim 2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -394,7 +394,7 @@
       "job": "opening-v3-heartbeat",
       "source_reference": "geng-audio-32038ca0f6234312bcc207e1dcd77120",
       "source_sha256": "a1019f4c0b251459d5fafbdbb5b431e903a498a18f426d4f35e7d6b0fa1013fa",
-      "sha256": "f81d776eed46fdd09635974e60b3b25f7c32cc1943e76cd10fce2bf16cf9ad38",
+      "sha256": "b57d4653c27c8b44ae906d702c70944c29ac419a6d6141b1d119e0f1ec601b9d",
       "duration": 10.0,
       "loop": false,
       "edits": "trim 10s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
@@ -408,7 +408,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_sha256": "3e2d7198034781b04c65b4a2673576ce34bf1bfa507661c84893ee0c046ee652",
-      "sha256": "c8ccb1335ec184ea03287b1b9effe80c453b1af845f6bfae614d45dd6632af95",
+      "sha256": "93f6bc64d9f7b498f6d4c695d6fa79a9d53dab6cf7cfbbee965bfd53da63703b",
       "duration": 22.0,
       "loop": true,
       "edits": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized"
@@ -422,7 +422,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_sha256": "cf0ee0f0ac5a8b9e90e389de33446b7c70f0e18f162b86ae1ecc361199a87b8a",
-      "sha256": "4fb26b3883d95d2b8aa6a7a773544e11819e92bdece63870df99ac881485777f",
+      "sha256": "126885328a74a0dc46dd564a24b971decfc7db38fdfbc49b0c97ab5b574d97ab",
       "duration": 22.0,
       "loop": true,
       "edits": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized"

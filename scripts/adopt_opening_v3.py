@@ -57,9 +57,32 @@ def main():
             target = ROOT / out['file']
             filters = []
             edits = []
-            if out.get('duration'):
+            encode_source = source
+            requested_length = out.get('duration')
+            if out['name'] == 'dog_bark':
+                # The provider returned two natural barks, not the requested
+                # 3 / pause / 2 rhythm. Arrange those same recorded attacks;
+                # the flow's five-bark rhythm takes priority over table's2s.
+                raw = subprocess.check_output(['ffmpeg','-v','error','-i',str(source),'-ac','1','-ar','44100','-f','f32le','-'])
+                x = np.frombuffer(raw,dtype='<f4')
+                snippets = [x[int(.07*44100):int(.45*44100)].copy(),x[int(.67*44100):int(1.05*44100)].copy()]
+                rhythm = np.zeros(3*44100)
+                for i, at in enumerate([.04,.50,.96,1.94,2.40]):
+                    bark = snippets[i%2].copy()
+                    bark[:220] *= np.linspace(0,1,220)
+                    bark[-441:] *= np.linspace(1,0,441)
+                    first = int(at*44100)
+                    rhythm[first:first+len(bark)] += bark
+                encode_source = PRIVATE / 'audio-sources/opening-v3-dog-bark/five-barks.wav'
+                with wave.open(str(encode_source),'wb') as output:
+                    output.setnchannels(1); output.setsampwidth(2); output.setframerate(44100)
+                    peak = max(1,float(np.abs(rhythm).max()))
+                    output.writeframes((rhythm/peak*.9*32767).astype('<i2').tobytes())
+                requested_length = 3.0
+                edits.append('same generated natural attacks arranged at0.04,0.50,0.96,1.94,2.40s: three barks, longer pause, two barks;3s flow overrides2s table')
+            if requested_length:
                 # Keep the loudest short event, including a little leading air.
-                length = out['duration']
+                length = requested_length
                 start = 0.0
                 if length < 1:
                     raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(source), '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'])
@@ -70,10 +93,10 @@ def main():
                 filters += [f'atrim=start={start}:duration={length}', 'asetpts=PTS-STARTPTS']
                 edits.append(f'trim {length}s from {start:.4f}s; short events selected by maximum window energy')
             filters += ['loudnorm=I=-20:TP=-2:LRA=8'] if job['provider'] == 'minimax-tts' else ['loudnorm=I=-18:TP=-2:LRA=9']
-            if out.get('duration'):
-                length = out['duration']
+            if requested_length:
+                length = requested_length
                 filters += [f'afade=t=in:d=0.003', f'afade=t=out:st={max(0,length-.015)}:d=0.015']
-            encode(source, target, ','.join(filters), out.get('channels', 1))
+            encode(encode_source, target, ','.join(filters), out.get('channels', 1))
             edits.append('loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding')
             entries[out['name']] = dict(name=out['name'], file=out['file'], provider=job['provider'], job=job['name'], source_reference=job['reference'], source_sha256=sha(source), sha256=sha(target), duration=duration(target), loop=out.get('loop', False), edits='; '.join(edits))
             if 'transcript' in job:
