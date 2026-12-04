@@ -35,6 +35,21 @@ func _initialize():
 				var granny = result.state.residents.filter(func(p): return p.id == "granny")[0]
 				check(granny.alive == rescue,"well decision determines elder "+variant+str(rescue)+str(alarm))
 				check(result.report.lost.size() == (0 if rescue and variant == "A" else (3 if rescue else (4 if variant == "B" and not alarm else 1))),"well casualties "+variant+str(rescue)+str(alarm))
+	var counterfactual_found = false
+	for i in range(200):
+		var run = DirectorRules.create("director-v7-stone-counterfactual-%d"%i)
+		if run.variant6 != "A": continue
+		for n in range(1,9):
+			run = DirectorRules.resolve(run,n in [4,7],n == 6).state
+			if n in [1,5,8]: run.stone_progress += 1; run.stone_complete = run.stone_progress == 3
+		run = DirectorRules.resolve(run,false).state
+		if run.residents.any(func(p): return p.id == "stone" and not p.alive):
+			counterfactual_found = true
+			check(run.trust >= 70,"late casualty can coexist with high trust")
+			check(not run.stone_complete and run.stone_closed,"late loss ends the transmission")
+			check(DirectorRules.ending(run) != "legacy","dead Stone never appears ten years later")
+			break
+	check(counterfactual_found,"late transmission counterfactual reached by ordinary decisions")
 	print(JSON.stringify({"suite":"director-v7-rules","passed":failures.is_empty(),"checks":checks,"failures":failures,"routes":outcomes}))
 	quit(0 if failures.is_empty() else 1)
 func seed_for(variant: String) -> Dictionary:

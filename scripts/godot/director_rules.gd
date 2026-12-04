@@ -64,6 +64,9 @@ static func resolve(input: Dictionary, alarm: bool, rescue = false, missed = "")
 		person.alive = false
 		person.lostOn = n
 		lost.append(person.duplicate())
+	if lost.any(func(p): return p.id == "stone"):
+		run.stone_closed = true
+		run.stone_complete = false
 	var body = "你敲了鼓。今夜平安。" if alarm else "你没有敲鼓。今夜平安。"
 	if n == 1 and alarm: body += "\n镇上有人被惊醒，少睡了半夜。"
 	if danger > 0: body = "那夜的事，没人说得清。\n只知道天亮时，墙上的人都还活着。" if alarm else "天亮了。有些门，再没有打开。"
@@ -82,7 +85,7 @@ static func resolve(input: Dictionary, alarm: bool, rescue = false, missed = "")
 static func ending(run: Dictionary) -> String:
 	if run.trust == 0: return "mute"
 	if alive(run).size() < 10: return "empty"
-	if run.trust >= 70 and run.stone_complete: return "legacy"
+	if run.trust >= 70 and run.stone_complete and alive(run).any(func(p): return p.id == "stone"): return "legacy"
 	if run.trust >= 50 and alive(run).size() >= 16: return "hearth"
 	return "unfinished"
 
