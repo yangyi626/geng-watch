@@ -48,3 +48,7 @@
 - **Looping Gentle Wind Ambience on an Open Desert Plain.wav**，dhallcomposer，Freesound697217：[原页](https://freesound.org/people/dhallcomposer/sounds/697217/)，[CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/)。同样采用公开HQ预听MP3，处理为22秒轻风循环`assets/audio/environment/wind_soft.ogg`。
 
 来源页当次已核实CC0链接。哈希、来源作者、裁切／归一化和时长随运行清单保存；短瞬态由生成源的最大能量窗口截取，避免剪掉主声。生成素材仍受各供应商条款约束。旧版历史素材的署名条目继续适用。
+
+## v5序幕（2026-12-05）
+
+`data/opening_v5_media.json`为新序幕运行清单。`guqin_open`、`guqin_tension`分别来自本轮独立Suno生成，裁为3秒单音／6秒双音片段；远中近全鼓分别来自4个ElevenLabs任务，3秒含余韵。原始候选哈希、任务ID、采用编号、裁切／归一化记录随清单提供。没有重复生成已有陈伯语音、鼓图和匹配场景音；没有新增视频生成。供应商生成音频不标作CC0，遵循各自输出条款。

@@ -18,6 +18,8 @@ var last_pulse = 0.0
 var hit_time = -10.0
 var fade_duration = 1.05
 var shot_tween: Tween
+var reveal_tween: Tween
+var revealing = false
 const OPENING_SHOTS = {
 	"title": ["tower_night",1.06,Vector2(.50,.50)],
 	"lamp": ["tower_night",1.22,Vector2(.27,.65)],
@@ -48,8 +50,28 @@ func trigger_impact():
 	# Existing shader uses a decaying amplitude, not a timestamp.
 	hit_time = time
 
+func prepare_black():
+	if reveal_tween: reveal_tween.kill()
+	revealing = false
+	hide()
+	front.modulate.a = 0
+	back.modulate.a = 0
+
+func reveal_from_black(seconds = 2.0):
+	show()
+	if reveal_tween: reveal_tween.kill()
+	revealing = true
+	fade = 1
+	front.modulate.a = 0
+	back.modulate.a = 0
+	reveal_tween = create_tween()
+	reveal_tween.tween_property(front,"modulate:a",1.0,seconds)
+	reveal_tween.finished.connect(func(): revealing = false)
+
 func shutdown():
 	set_process(false)
+	if reveal_tween: reveal_tween.kill(); reveal_tween = null
+	if shot_tween: shot_tween.kill(); shot_tween = null
 	for image in [front,back]:
 		if is_instance_valid(image):
 			image.texture = null
@@ -149,8 +171,9 @@ func _process(_delta):
 	var reduced = bool(game.settings.reduced_motion)
 	if not reduced: time += delta
 	fade = minf(1, fade+delta/maxf(.01,fade_duration))
-	front.modulate.a = fade
-	back.modulate.a = 1.0-fade
+	if not revealing:
+		front.modulate.a = fade
+		back.modulate.a = 1.0-fade
 	var factor = 1.0 if reduced else 1.0-exp(-delta*1.6)
 	if game.phase != "opening":
 		shot_scale = lerpf(shot_scale,target_scale,factor)

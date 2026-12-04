@@ -4,6 +4,7 @@ extends Control
 
 const PAPER = Color("efe6d4")
 const GOLD = Color("d5b376")
+const AMBER = Color("c89b5a")
 var director: Node
 var veil: ColorRect
 var card: ColorRect
@@ -37,6 +38,7 @@ var boot_progress = -1.0
 var halo = false
 var halo_touch = -1.0
 var halo_at = .65
+var halo_scale = 1.0
 var blackness = 1.0
 var clock = 0.0
 var pulse_at = -10.0
@@ -66,6 +68,7 @@ func setup(host: Node):
 	card = rect(Color(.91,.85,.73,.87))
 	card.hide()
 	halo_light = glow()
+	halo_light.material.set_shader_parameter("tint",AMBER)
 	title_light = glow()
 	drum = TextureRect.new()
 	drum.texture = load("res://assets/art/drum_ui.png")
@@ -172,6 +175,7 @@ func menu(items: Array):
 	menu_actions.show()
 
 func reset():
+	if halo_breath: halo_breath.kill()
 	for node in [main,choice_second,third,lower,caption,top_label,west_label,corner]:
 		node.text = ""
 		node.modulate.a = 1
@@ -190,6 +194,7 @@ func reset():
 	card.hide()
 	ledger = false
 	halo = false
+	halo_scale = 1
 	halo_touch = -1
 	boot_progress = -1
 	show_clock = false
@@ -213,9 +218,15 @@ func breathe(period = 2.0):
 func halo_start():
 	halo = true
 	if halo_breath: halo_breath.kill()
+	halo_scale = 1
 	halo_breath = create_tween().set_loops()
-	halo_breath.tween_property(halo_light,"modulate:a",1.0,1).from(.5).set_trans(Tween.TRANS_SINE)
-	halo_breath.tween_property(halo_light,"modulate:a",.5,1).set_trans(Tween.TRANS_SINE)
+	halo_breath.tween_property(self,"halo_scale",1.06,1).from(1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	halo_breath.tween_property(self,"halo_scale",1.0,1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func halo_ripple():
+	halo = false
+	halo_touch = 0
+	if halo_breath: halo_breath.kill()
 
 func title_start():
 	title_light.show()
@@ -294,11 +305,10 @@ func layout():
 	skip_button.position = s*Vector2(.80,.92)
 	skip_button.size = s*Vector2(.18,.06)
 	halo_light.visible = halo
-	var breath_scale = 1+.08*sin(clock*PI)
-	var diameter = s.y*.22*breath_scale
+	var diameter = s.y*.22*halo_scale
 	halo_light.size = Vector2.ONE*diameter
 	halo_light.position = Vector2(s.x*.5,s.y*halo_at)-halo_light.size*.5
-	if halo: lower.modulate.a = .45+.15*sin(clock*PI)
+	if halo: lower.modulate.a = lerpf(.3,.6,clampf((halo_scale-1)/.06,0,1))
 	title_light.position = s*Vector2(.33,.45)
 	title_light.size = s*Vector2(.34,.14)
 	if is_instance_valid(primary) and menu_actions.visible:
@@ -307,8 +317,13 @@ func layout():
 		main.position.y = s.y*.10
 		main.size.y = s.y*.35
 		main.add_theme_font_size_override("font_size",140)
-	if director.step == "history" and director.stage == 3:
-		lower.position.y = s.y*.85
+	if director.step in ["history","history_skip"]:
+		main.position.y = s.y*.40
+		main.size.y = s.y*.20
+	if director.step in ["invitation","history_touch"]:
+		lower.position.y = s.y*(halo_at+.14)
+	if director.step in ["handover","trial_result"] and director.stage == 3:
+		lower.position.y = s.y*.91
 	if ledger:
 		main.position = s*Vector2(.20,.24)
 		main.size = s*Vector2(.60,.43)
@@ -339,8 +354,8 @@ func _draw():
 				draw_arc(drum_rect.get_center(),drum_shape.radius+10,from,from+.12,4,Color(GOLD,.55),1,true)
 	if halo:
 		var center = Vector2(s.x*.5,s.y*halo_at)
-		draw_circle(center,s.x*.012,Color(GOLD,.6))
-		for i in range(1,4): draw_arc(center,s.y*(.035+i*.022)*(1+.05*sin(clock*PI)),0,TAU,64,Color(GOLD,.22/float(i)),1,true)
+		draw_circle(center,s.x*.02*halo_scale,Color(AMBER,.75))
+		for i in range(1,4): draw_arc(center,s.y*(.035+i*.022)*halo_scale,0,TAU,64,Color(AMBER,.22/float(i)),1,true)
 	if halo_touch >= 0 and halo_touch < .3:
-		draw_arc(Vector2(s.x*.5,s.y*halo_at),s.y*(.04+.28*halo_touch/.3),0,TAU,64,Color(GOLD,.5*(1-halo_touch/.3)),1,true)
+		draw_arc(Vector2(s.x*.5,s.y*halo_at),s.y*(.04+.28*halo_touch/.3),0,TAU,64,Color(AMBER,.5*(1-halo_touch/.3)),1,true)
 	if flash > 0: draw_rect(Rect2(Vector2.ZERO,s),Color(1,1,1,flash))

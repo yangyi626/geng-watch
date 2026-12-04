@@ -365,7 +365,7 @@
     },
     {
       "name": "drum_hit",
-      "file": "assets/audio/ui/drum_hit.ogg",
+      "file": "assets/audio/ui/drum_hit_v3.ogg",
       "provider": "elevenlabs",
       "job": "opening-v3-drum-hit",
       "source_reference": "geng-audio-bae225f374e14e9cb33e4dd2be821143",

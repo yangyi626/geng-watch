@@ -36,8 +36,7 @@ var explanation_at = -1.0
 var explanation_voice = ""
 var listen_elapsed = 0.0
 var drum_enabled = false
-var history_beats: Array = []
-var next_chime = 12.0
+var next_chime = 8.0
 var buttons_shown = false
 var save_count = 0
 var acknowledgment_count = 0
@@ -53,8 +52,8 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	game.presentation.show()
 	game.grade.hide()
 	game.world.hide()
-	spec = JSON.parse_string(FileAccess.get_file_as_string("res://data/opening_v3.json"))
-	media = JSON.parse_string(FileAccess.get_file_as_string("res://data/opening_v3_media.json"))
+	spec = JSON.parse_string(FileAccess.get_file_as_string("res://data/opening_v5.json"))
+	media = JSON.parse_string(FileAccess.get_file_as_string("res://data/opening_v5_media.json"))
 	sound = OpeningAudio.new()
 	add_child(sound)
 	view = OpeningView.new()
@@ -126,13 +125,21 @@ func _tick(delta: float):
 			view.blackness = 1-clampf(age/.8,0,1)
 			view.corner.modulate.a = .4*clampf(6-age,0,1)
 		"history": _history()
+		"invitation":
+			if age >= next_chime:
+				sound.effect("ui_alert",-20)
+				next_chime += 10
 		"history_touch":
-			view.halo = false
 			view.halo_touch = age
-			view.main.modulate.a = 1-clampf(age/.3,0,1)
-			view.choice_second.modulate.a = view.main.modulate.a
-			view.third.modulate.a = view.main.modulate.a
-			if age >= .3: _handover(0)
+			view.lower.modulate.a = .6*(1-clampf(age/.2,0,1))
+			view.blackness = 1-clampf(age/2,0,1)
+			if age >= 2: _handover(0)
+		"history_skip":
+			view.main.modulate.a = maxf(0,1-age/.3)
+			view.blackness = 1
+			if age >= .3:
+				sound.cancel_preface()
+				_invitation()
 		"skip_transition":
 			if age >= .3:
 				sound.stop_speech()
@@ -196,6 +203,7 @@ func title():
 	if not load_done: return
 	_enter("title")
 	game.phase = "opening"
+	game.presentation.show()
 	shot("title",1)
 	view.blackness = 1
 	view.text("更")
@@ -224,87 +232,86 @@ func new_opening():
 	practice_done = false
 	stage = 0
 	stage_age = 0
-	next_chime = 12
+	next_chime = 8
 	replay_count = 0
 	shot("title",0)
+	game.presentation.prepare_black()
+	view.blackness = 1
 	view.skip_button.show()
-	sound.set_scene("tower",1)
+	sound.start_preface()
+	_history()
 
 func _history():
 	view.skip_button.show()
-	match stage:
-		0:
-			view.main.text = "明 · 洪武二十年"
-			view.main.modulate.a = _text_alpha(stage_age,12)
-			if stage_age >= 12: stage = 1; stage_age = 0
-		1:
-			view.main.text = "东南沿海，倭患方烈。\n一座卫所，兵力不足。"
-			view.main.modulate.a = _text_alpha(stage_age,12)
-			if once("wind",12): sound.tower_levels(-14,-16,2)
-			if stage_age >= 12:
-				stage = 2
-				stage_age = 0
-				history_beats = [3.0,7.0,11.0,15.0,18.0].map(func(t): return t+randf_range(-.3,.3))
-		2:
-			view.main.text = "守夜的，只剩一个人。"
-			view.main.modulate.a = minf(clampf(stage_age/2,0,1),clampf((20-stage_age)/2,0,1))
-			view.choice_second.text = "他唯一的凭据，是耳朵。"
-			view.choice_second.modulate.a = minf(clampf((stage_age-4)/2,0,1),clampf((20-stage_age)/2,0,1))
-			for i in range(5):
-				var key = "drum-%d"%i
-				if stage_age >= history_beats[i] and not flags.has(key):
-					flags[key] = true
-					sound.effect("drum_hit",[-18,-14,-10,-6,0][i])
-					if i == 4: game.presentation.trigger_impact()
-			if stage_age >= 20:
-				stage = 3
-				stage_age = 0
-				view.main.modulate.a = 1
-				view.choice_second.modulate.a = 1
-		3:
-			view.main.text = "九夜。"
-			view.choice_second.text = "一面鼓。" if stage_age >= 1.5 else ""
-			view.third.text = "一座镇子。" if stage_age >= 3 else ""
-			view.main.modulate.a = clampf(stage_age/1,0,1)
-			view.choice_second.modulate.a = clampf((stage_age-1.5),0,1)
-			view.third.modulate.a = clampf((stage_age-3),0,1)
-			if stage_age >= 4 and not view.halo:
-				view.halo_at = .75
-				view.halo_start()
-				view.lower.text = "轻触，开始"
-			if stage_age >= next_chime:
-				sound.effect("ui_alert",-20)
-				next_chime += 10
+	view.blackness = 1
+	if once("guqin-tension",5):
+		sound.effect("guqin_tension",-12)
+		sound.tower_levels(-12,-14,8)
+	if once("drum-far",14): sound.effect("drum_far",-18)
+	if once("drum-mid",19.5): sound.effect("drum_mid",-12)
+	if once("drum-near",22): sound.effect("drum_near",-6)
+	view.main.text = ""
+	view.main.modulate.a = 0
+	if age < 4.5:
+		stage = 0
+		_history_caption("明 · 洪武二十年",age,1,2.5,1)
+	elif age >= 5 and age < 13:
+		stage = 1
+		_history_caption("东南沿海，倭患方烈。\n一座卫所，兵力不足。",age-5,1,6,1)
+	elif age >= 13.5 and age < 19:
+		stage = 2
+		_history_caption("守夜的人，守了九夜。",age-13.5,1,3.5,1)
+	elif age >= 19.5 and age < 23.5:
+		stage = 3
+		_history_caption("这叫守望。",age-19.5,1,2.5,.5)
+	view.main.add_theme_font_size_override("font_size",35 if stage == 3 else 32)
+	if age >= 24: _invitation()
 
-func _text_alpha(t: float, length: float) -> float:
-	return minf(clampf(t/2,0,1),clampf((length-1-t)/2,0,1))
+func _history_caption(value: String, t: float, fade_in: float, hold: float, fade_out: float):
+	view.main.text = value
+	view.main.modulate.a = minf(clampf(t/fade_in,0,1),clampf((fade_in+hold+fade_out-t)/fade_out,0,1))
+
+func _invitation():
+	_enter("invitation")
+	stage = 4
+	view.blackness = 1
+	game.presentation.prepare_black()
+	view.halo_at = .50
+	view.halo_start()
+	view.lower.text = "轻触，开始"
+	next_chime = 8
+	sound.effect("drum_hit",0)
 
 func touch_light():
-	if step != "history" or stage != 3 or stage_age < 4: return
+	if step != "invitation" or game.is_paused: return
 	step = "history_touch"
 	age = 0
-	view.lower.text = ""
+	view.halo_ripple()
 	sound.effect("drum_trial",-10)
-	view.ripple()
+	shot("lamp",8)
+	game.presentation.reveal_from_black(2)
+	var tween = create_tween()
+	tween.tween_property(view,"blackness",0.0,2).from(1.0)
 
 func _handover(beat = 0):
 	_enter("handover")
 	stage = beat
 	stage_age = 0
+	game.presentation.show()
 	if beat < 3: view.skip_button.show()
 	match beat:
 		0:
-			shot("lamp",8)
+			# The lamp move already began during the2s reveal and continues here.
+			if shot_id != "lamp": shot("lamp",8)
 			sound.set_scene("tower",1)
 			sound.say("chen_01_lamp")
 		1:
 			shot("sea",1)
 			sound.focus_sea(2)
-			sound.effect("seabird_flock",-14)
 			sound.say("chen_02_sea")
 		2:
 			shot("oar",.5)
-			sound.set_scene("harbor",1)
+			sound.set_scene("harbor",.5)
 			view.west_label.text = "◀ 西埠"
 			sound.say("chen_03_oar")
 		3:
@@ -323,14 +330,14 @@ func _handover(beat = 0):
 func _handover_tick():
 	match stage:
 		0:
-			if stage_age >= 18 and sound.speaking.is_empty(): _handover(1)
+			if stage_age >= maxf(8,sound.duration("chen_01_lamp")+2) and sound.speaking.is_empty(): _handover(1)
 		1,2:
 			if sound.speaking.is_empty() and not buttons_shown:
 				buttons_shown = true
 				view.choices([["再听一遍",replay],["我听清了",acknowledge]])
 			if flags.has("sea-ack") and sound.speaking.is_empty() and age >= flags["sea-ack"]: _handover(2)
 		3:
-			view.lower.modulate.a = clampf(4-stage_age,0,1)
+			view.lower.modulate.a = clampf((3.3-stage_age)/.3,0,1)
 			if once("sway",8): view.sway()
 		4:
 			if stage_age >= sound.duration("chen_05_duty")+1 and sound.speaking.is_empty(): _choice()
@@ -612,7 +619,11 @@ func _resume(saved: Dictionary):
 
 func skip():
 	if game.is_paused: return
-	if step == "history" or (step == "handover" and stage < 3):
+	if step == "history":
+		step = "history_skip"
+		age = 0
+		sound.fade_out(.3)
+	elif step == "handover" and stage < 3:
 		_enter("skip_transition")
 		sound.fade_out(.3)
 	elif step == "report":
@@ -664,7 +675,7 @@ func input_event(event: InputEvent) -> bool:
 				else: skip()
 				return true
 	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (event is InputEventScreenTouch and event.pressed):
-		if step == "history" and stage == 3 and stage_age >= 4: touch_light(); return true
+		if step == "invitation": touch_light(); return true
 		if step == "refuse" and refusal_done: title(); return true
 		if view.drum_contains(event.position): strike(); return true
 	return false

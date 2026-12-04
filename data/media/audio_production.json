@@ -1901,6 +1901,90 @@
           "loop": false
         }
       ]
+    },
+    {
+      "name": "opening-v5-drum-far",
+      "provider": "elevenlabs",
+      "purpose": "v5序幕由远到近的独立更鼓，3秒含自然余韵",
+      "payload": {
+        "text": "Large wooden drum strike, heavily muffled and distant, heard through walls, deep, reverb tail 2 seconds. Exactly one strike, then natural decay. No second hit, no music, no voices, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_far",
+          "file": "assets/audio/ui/drum_far.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v5-drum-mid",
+      "provider": "elevenlabs",
+      "purpose": "v5序幕由远到近的独立更鼓，3秒含自然余韵",
+      "payload": {
+        "text": "Large wooden drum strike, moderately distant, closer, deep resonant, reverb tail 2 seconds. Exactly one strike, then natural decay. No second hit, no music, no voices, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_mid",
+          "file": "assets/audio/ui/drum_mid.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v5-drum-near",
+      "provider": "elevenlabs",
+      "purpose": "v5序幕由远到近的独立更鼓，3秒含自然余韵",
+      "payload": {
+        "text": "Large wooden drum strike, close and clear, deep boom, full resonance, reverb tail 2 seconds. Exactly one strike, then natural decay. No second hit, no music, no voices, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_near",
+          "file": "assets/audio/ui/drum_near.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v5-drum-hit",
+      "provider": "elevenlabs",
+      "purpose": "v5序幕由远到近的独立更鼓，3秒含自然余韵",
+      "payload": {
+        "text": "Large wooden drum full strike, very deep and powerful boom, maximum resonance, reverb tail 2 seconds, ancient temple drum. Exactly one strike, then natural decay. No second hit, no music, no voices, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_hit",
+          "file": "assets/audio/ui/drum_hit.ogg",
+          "duration": 3,
+          "channels": 1,
+          "loop": false
+        }
+      ]
     }
   ]
 }

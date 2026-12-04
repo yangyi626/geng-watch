@@ -176,6 +176,42 @@
         "generate_audio": false,
         "response_format": "task"
       }
+    },
+    {
+      "name": "opening-v5-guqin-open",
+      "provider": "suno",
+      "purpose": "v5序幕古琴标点，严格器乐、单一古琴，不含声景和配音",
+      "payload": {
+        "model": "suno-v6",
+        "input_type": "10",
+        "mv": "chirp-v6",
+        "gpt_description_prompt": "Single guqin harmonic note, deep and distant, ancient Chinese zither, 3 seconds, one note only, natural decay, no other instruments. Instrumental only. No voices, singing or chanting. Exactly one guqin alone, silence after the requested notes, natural acoustic string harmonics, no melody beyond the specified note count, no percussion, no ambient effects. This is a short sparse sound cue, not a song."
+      },
+      "outputs": [
+        {
+          "name": "guqin_open",
+          "file": "assets/audio/music/guqin_open.ogg",
+          "duration": 3
+        }
+      ]
+    },
+    {
+      "name": "opening-v5-guqin-tension",
+      "provider": "suno",
+      "purpose": "v5序幕古琴标点，严格器乐、单一古琴，不含声景和配音",
+      "payload": {
+        "model": "suno-v6",
+        "input_type": "10",
+        "mv": "chirp-v6",
+        "gpt_description_prompt": "Two low guqin notes, second note slightly dissonant and unsettling, ancient Chinese zither, sparse, 6 seconds total. Instrumental only. No voices, singing or chanting. Exactly one guqin alone, silence after the requested notes, natural acoustic string harmonics, no melody beyond the specified note count, no percussion, no ambient effects. This is a short sparse sound cue, not a song."
+      },
+      "outputs": [
+        {
+          "name": "guqin_tension",
+          "file": "assets/audio/music/guqin_tension.ogg",
+          "duration": 6
+        }
+      ]
     }
   ]
 }

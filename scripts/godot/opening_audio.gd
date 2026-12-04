@@ -18,6 +18,7 @@ var text = ""
 var scene = ""
 var focused = false
 var sea_filter: AudioEffectLowPassFilter
+var filter_tween: Tween
 var clue_pan: AudioEffectPanner
 var foot_pan: AudioEffectPanner
 var sea_level = -14.0
@@ -30,6 +31,8 @@ var sea_excerpt = -1.0
 var strike_age = -1.0
 var effects_played = {}
 var queue: Array = []
+var event_log: Array = []
+var clock = 0.0
 signal voice_finished(id: String)
 
 func setup(resources: Dictionary, transcripts: Dictionary):
@@ -38,7 +41,7 @@ func setup(resources: Dictionary, transcripts: Dictionary):
 	voices = transcripts
 	_bus("OpeningSea","Ambience")
 	sea_filter = AudioEffectLowPassFilter.new()
-	sea_filter.cutoff_hz = 1250
+	sea_filter.cutoff_hz = 1200
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("OpeningSea"),sea_filter)
 	_bus("OpeningClue","Clues")
 	clue_pan = AudioEffectPanner.new()
@@ -46,6 +49,11 @@ func setup(resources: Dictionary, transcripts: Dictionary):
 	_bus("OpeningSteps","Ambience")
 	foot_pan = AudioEffectPanner.new()
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("OpeningSteps"),foot_pan)
+	for pair in [["OpeningDrumFar",800.0],["OpeningDrumMid",2000.0]]:
+		_bus(pair[0],"Interface")
+		var filter = AudioEffectLowPassFilter.new()
+		filter.cutoff_hz = pair[1]
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(pair[0]),filter)
 	beds.sea = player("ocean_waves_bed","OpeningSea",true)
 	beds.wind = player("wind_soft","Ambience",true)
 	beds.harbor = player("harbor_water","Ambience",true)
@@ -108,25 +116,55 @@ func fade(p: AudioStreamPlayer, gain: float, seconds: float):
 func set_scene(id: String, seconds = 1.0):
 	var changed = scene != id
 	scene = id
+	if filter_tween: filter_tween.kill()
 	focused = false
 	oar_auto = id == "harbor"
-	if not oar_auto: oar.stop(); oar_gap = -1
+	if not oar_auto: fade(oar,-80,seconds); oar_gap = -1
+	if changed:
+		for item in incidental:
+			if item.env and is_instance_valid(item.p): fade(item.p,-80,seconds)
 	for timer in timers.values():
 		timer.stop()
 		if timer.has_meta("scene") and timer.get_meta("scene") == id:
 			var bounds: Vector2 = timer.get_meta("range")
 			timer.start(randf_range(bounds.x,bounds.y))
 	if id == "dawn" and changed: timers.rooster.start(5)
-	sea_filter.cutoff_hz = 1250 if id == "tower" else 20000
+	sea_filter.cutoff_hz = 1200 if id == "tower" else 20000
+	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("OpeningSea"),0,id == "tower")
 	sea_level = -16 if id == "dawn" else -14
 	wind_level = -18
 	_mix(seconds)
 	if oar_auto: replay_oar()
 
+func start_preface():
+	stop_speech()
+	set_scene("preface",.01)
+	for item in incidental:
+		if is_instance_valid(item.p): item.p.stop()
+	sea_level = -12
+	wind_level = -20
+	beds.sea.volume_db = -80
+	beds.wind.volume_db = -20
+	beds.sea.play(0)
+	_mix(1.5)
+	effect("guqin_open",-10)
+
+func cancel_preface():
+	# Leave every existing fade audible for its specified300ms, then retire it.
+	stop_speech()
+	for item in incidental:
+		if is_instance_valid(item.p):
+			envelopes.erase(item.p)
+			item.p.stop()
+	scene = "preface"
+	sea_level = -12
+	wind_level = -14
+	_mix(.4)
+
 func _mix(seconds = 1.0):
 	var duck = -3.0 if not speaking.is_empty() else 0.0
-	var sea_gain = sea_level+duck if scene in ["tower","dawn"] else -80.0
-	var wind_gain = wind_level+duck if scene == "tower" else -80.0
+	var sea_gain = sea_level+duck if scene in ["tower","dawn","preface"] else -80.0
+	var wind_gain = wind_level+duck if scene in ["tower","preface"] else -80.0
 	if hush_left > 0: sea_gain = -22; wind_gain = -22
 	fade(beds.sea,sea_gain,seconds)
 	fade(beds.wind,wind_gain,seconds)
@@ -135,8 +173,11 @@ func _mix(seconds = 1.0):
 func focus_sea(seconds = 2.0):
 	focused = true
 	sea_level = -8
-	var tween = create_tween()
-	tween.tween_property(sea_filter,"cutoff_hz",20000.0,seconds)
+	if filter_tween: filter_tween.kill()
+	filter_tween = create_tween()
+	filter_tween.tween_property(sea_filter,"cutoff_hz",20000.0,seconds)
+	filter_tween.finished.connect(func():
+		if focused: AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("OpeningSea"),0,false))
 	_mix(seconds)
 
 func tower_levels(sea_db: float, wind_db = -18.0, seconds = 1.0):
@@ -184,7 +225,10 @@ func stop_speech():
 func effect(id: String, gain: float, environment = false, pan = 0.0) -> AudioStreamPlayer:
 	if not streams.has(id): return null
 	var bus = "Ambience" if environment else "OpeningClue"
-	if id in ["drum_hit","drum_trial","drum_reverb","ui_alert","bell"]: bus = "Interface"
+	if id in ["drum_hit","drum_hit_legacy","drum_far","drum_mid","drum_near","drum_trial","drum_reverb","ui_alert","bell"]: bus = "Interface"
+	if id == "drum_far": bus = "OpeningDrumFar"
+	elif id == "drum_mid": bus = "OpeningDrumMid"
+	elif id.begins_with("guqin_"): bus = "Music"
 	if id == "footsteps": bus = "OpeningSteps"
 	var p = player(id,bus)
 	if bus == "OpeningClue": clue_pan.pan = pan
@@ -192,6 +236,7 @@ func effect(id: String, gain: float, environment = false, pan = 0.0) -> AudioStr
 	p.play()
 	incidental.append({"p":p,"age":0.0,"length":duration(id),"env":environment})
 	effects_played[id] = effects_played.get(id,0)+1
+	event_log.append({"id":id,"at":clock,"gain":gain,"bus":bus})
 	return p
 
 func replay_oar():
@@ -246,17 +291,23 @@ func departure():
 	fade(steps,-20,5)
 
 func tick(delta: float):
+	clock += delta
 	for p in envelopes.keys():
 		if not is_instance_valid(p): envelopes.erase(p); continue
 		var e = envelopes[p]
 		e.age += delta
 		p.volume_db = lerpf(e.from,e.to,clampf(e.age/e.duration,0,1))
 		if e.age >= e.duration: envelopes.erase(p)
+	if not oar_auto and oar.playing and oar.volume_db <= -79: oar.stop()
 	for i in range(incidental.size()-1,-1,-1):
 		var item = incidental[i]
 		item.age += delta
 		if not is_instance_valid(item.p) or item.age >= item.length+.1:
-			if is_instance_valid(item.p): envelopes.erase(item.p); item.p.queue_free()
+			if is_instance_valid(item.p):
+				envelopes.erase(item.p)
+				item.p.stop()
+				item.p.stream = null
+				item.p.queue_free()
 			incidental.remove_at(i)
 	if not speaking.is_empty():
 		speech_age += delta
@@ -276,7 +327,7 @@ func tick(delta: float):
 		if before < .05 and strike_age >= .05:
 			stop_speech()
 			heartbeat.stop()
-			effect("drum_hit",0)
+			effect("drum_hit_legacy" if streams.has("drum_hit_legacy") else "drum_hit",0)
 		if before < .5 and strike_age >= .5:
 			sea_level = -14
 			wind_level = -18
@@ -285,8 +336,11 @@ func tick(delta: float):
 		if strike_age >= 3.2: strike_age = -1
 
 func shutdown():
+	if filter_tween: filter_tween.kill(); filter_tween = null
 	for timer in timers.values(): timer.stop()
-	for p in all_players():
-		if is_instance_valid(p): p.stop(); p.stream = null
+	# Include completed one-shots still waiting in the deferred-free queue.
+	for p in get_children():
+		if p is AudioStreamPlayer: p.stop(); p.stream = null
+	incidental.clear()
 	envelopes.clear()
 	streams.clear()

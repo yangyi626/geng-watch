@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="更 · The Night Watch"
-config/version="3.0.0-opening-v3"
+config/version="3.1.0-opening-v5"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0, 0, 0, 1)
 config/description="在九个夜晚里，听见海，也听见你要守住的人。"

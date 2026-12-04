@@ -45,15 +45,16 @@ try:
     status['binary_sha256']=hashlib.file_digest(exe.open('rb'),'sha256').hexdigest()
     env=os.environ.copy();env['GODOT_SILENCE_ROOT_WARNING']='1'
     env['XDG_DATA_HOME']=str(ROOT/'geng-godot-test-checks')
+    v5=(ROOT/'opening_v5.gd').exists()
     v3=(ROOT/'opening_v3.gd').exists()
-    test=ROOT/('opening_v3.gd' if v3 else 'opening_v1.gd')
+    test=ROOT/('opening_v5.gd' if v5 else ('opening_v3.gd' if v3 else 'opening_v1.gd'))
     run([str(exe),'--headless','--script',str(test)],'checks.log',env,timeout=120)
     status['checks']=result('checks.log');assert status['checks']['passed'];checkpoint()
-    if not v3 and (ROOT/'opening_2d.gd').exists():
+    if not v5 and not v3 and (ROOT/'opening_2d.gd').exists():
         run([str(exe),'--headless','--script',str(ROOT/'opening_2d.gd')],'scene-audit.log',env,timeout=120)
         status['scene_audit']=result('scene-audit.log');assert status['scene_audit']['passed'];checkpoint()
     PUBLIC.mkdir(parents=True,exist_ok=True)
-    variants=['quiet','alarm','refuse'] if v3 else ['quiet','alarm','refuse','return']
+    variants=['full','skip'] if v5 else (['quiet','alarm','refuse'] if v3 else ['quiet','alarm','refuse','return'])
     for variant in variants:
         info={'status':'rendering'};status['variants'][variant]=info;checkpoint()
         env['XDG_DATA_HOME']=str(ROOT/('geng-godot-test-record-'+variant))

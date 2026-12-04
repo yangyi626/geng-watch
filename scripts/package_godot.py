@@ -34,7 +34,7 @@ def main():
     tracked_docs = subprocess.check_output(["git","ls-files","-z","docs"],cwd=ROOT).decode().split("\0")
     common += [ROOT / name for name in tracked_docs if name.endswith(".md") and (ROOT / name).is_file()]
     common += sorted((ROOT / "LICENSES").glob("*.txt"))
-    common += [ROOT / "data/opening_v3.json", ROOT / "data/opening_v3_media.json", ROOT / "data/media/drum_ui.json"]
+    common += [ROOT / "data/opening_v3.json", ROOT / "data/opening_v3_media.json", ROOT / "data/opening_v5.json", ROOT / "data/opening_v5_media.json", ROOT / "data/media/drum_ui.json"]
     common += [ROOT / f"assets/audio/{name}.ogg" for name in ADAPTED]
     results = []
     for platform in ["linux", "windows", "web"]:
