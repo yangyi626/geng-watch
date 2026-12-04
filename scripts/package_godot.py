@@ -31,8 +31,10 @@ def main():
         "data/field_sources.json", "data/audio_manifest.json", "data/media_manifest.json", "data/night_curve.json",
         "vendor/THREE-LICENSE.txt",
     ]]
-    common += sorted((ROOT / "docs").glob("*.md"))
+    tracked_docs = subprocess.check_output(["git","ls-files","-z","docs"],cwd=ROOT).decode().split("\0")
+    common += [ROOT / name for name in tracked_docs if name.endswith(".md") and (ROOT / name).is_file()]
     common += sorted((ROOT / "LICENSES").glob("*.txt"))
+    common += [ROOT / "data/opening_v3.json", ROOT / "data/opening_v3_media.json", ROOT / "data/media/drum_ui.json"]
     common += [ROOT / f"assets/audio/{name}.ogg" for name in ADAPTED]
     results = []
     for platform in ["linux", "windows", "web"]:
@@ -46,7 +48,7 @@ def main():
     # Preserve both the native project and the original reference. Use Git's
     # ignore rules to omit engine caches, local tooling and generated builds.
     files = subprocess.check_output(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT
+        ["git", "ls-files", "--cached", "-z"], cwd=ROOT
     ).decode().split("\0")
     entries = [(ROOT / name, name) for name in files if name and (ROOT / name).is_file()]
     results.append(archive("source", entries))

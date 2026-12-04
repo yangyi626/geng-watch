@@ -1323,6 +1323,584 @@
           "lufs": -21
         }
       ]
+    },
+    {
+      "name": "opening-v3-chen-02-sea",
+      "provider": "minimax-tts",
+      "purpose": "v3精确分段配音：chen_02_sea",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "听。这是海浪。<#1#>潮起潮落，这是平安的声音。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "听。这是海浪。 潮起潮落，这是平安的声音。",
+      "outputs": [
+        {
+          "name": "chen_02_sea",
+          "file": "assets/audio/opening/chen_02_sea.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-chen-02-sea-end",
+      "provider": "minimax-tts",
+      "purpose": "v3精确分段配音：chen_02_sea_end",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "记住它。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "记住它。",
+      "outputs": [
+        {
+          "name": "chen_02_sea_end",
+          "file": "assets/audio/opening/chen_02_sea_end.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-chen-03-oar",
+      "provider": "minimax-tts",
+      "purpose": "v3精确分段配音：chen_03_oar",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "西埠有船靠岸。<#0.6#>慢而匀，是归家的人。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "西埠有船靠岸。 慢而匀，是归家的人。",
+      "outputs": [
+        {
+          "name": "chen_03_oar",
+          "file": "assets/audio/opening/chen_03_oar.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-chen-night1-03",
+      "provider": "minimax-tts",
+      "purpose": "v3精确分段配音：chen_night1_03",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "橹声。<#0.6#>慢而匀。你听过了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "橹声。 慢而匀。你听过了。",
+      "outputs": [
+        {
+          "name": "chen_night1_03",
+          "file": "assets/audio/opening/chen_night1_03.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-chen-night1-04",
+      "provider": "minimax-tts",
+      "purpose": "v3精确分段配音：chen_night1_04",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "是威胁吗？<#4#>镇上的狗。不是。<#0.5#>岸边的狗被脚步惊了，叫得急，停不下来。那才要注意。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "是威胁吗？ 镇上的狗。不是。 岸边的狗被脚步惊了，叫得急，停不下来。那才要注意。",
+      "outputs": [
+        {
+          "name": "chen_night1_04",
+          "file": "assets/audio/opening/chen_night1_04.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-chen-night1-05",
+      "provider": "minimax-tts",
+      "purpose": "v3精确分段配音：chen_night1_05",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "现在，只有你能决定。<#0.7#>敲，还是不敲。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "现在，只有你能决定。 敲，还是不敲。",
+      "outputs": [
+        {
+          "name": "chen_night1_05",
+          "file": "assets/audio/opening/chen_night1_05.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-tower-beam",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：tower_beam",
+      "payload": {
+        "text": "Old wooden beam settling at night, single soft creak, 0.4 seconds, very quiet. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "tower_beam",
+          "file": "assets/audio/environment/tower_beam.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 0.4,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-tower-flame",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：tower_flame",
+      "payload": {
+        "text": "Oil lamp flame, small flicker and tiny crackle, 0.3 seconds, intimate. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "tower_flame",
+          "file": "assets/audio/environment/tower_flame.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 0.3,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-harbor-water",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：harbor_water",
+      "payload": {
+        "text": "Water lapping against wooden boat hull, rhythmic, 6 seconds seamless loop. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.7,
+        "loop": true
+      },
+      "outputs": [
+        {
+          "name": "harbor_water",
+          "file": "assets/audio/environment/harbor_water.ogg",
+          "channels": 2,
+          "lufs": -21,
+          "duration": 6,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-harbor-rope",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：harbor_rope",
+      "payload": {
+        "text": "Mooring rope under tension, single low creak, 0.5 seconds. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "harbor_rope",
+          "file": "assets/audio/environment/harbor_rope.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 0.5,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-harbor-plank",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：harbor_plank",
+      "payload": {
+        "text": "Wet wooden plank groaning under weight, single sound, 0.4 seconds. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "harbor_plank",
+          "file": "assets/audio/environment/harbor_plank.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 0.4,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-dawn-broom",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：dawn_broom",
+      "payload": {
+        "text": "Bamboo broom sweeping stone ground, 3 strokes, 2 seconds, distant. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "dawn_broom",
+          "file": "assets/audio/environment/dawn_broom.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 2,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-dawn-bucket",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：dawn_bucket",
+      "payload": {
+        "text": "Wooden bucket set down on stone, single knock, 0.3 seconds. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "dawn_bucket",
+          "file": "assets/audio/environment/dawn_bucket.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 0.3,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-dawn-rooster",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：dawn_rooster",
+      "payload": {
+        "text": "Single rooster crow, distant, 2 seconds. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "dawn_rooster",
+          "file": "assets/audio/environment/dawn_rooster.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 2,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-seabird-flock",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：seabird_flock",
+      "payload": {
+        "text": "Seabirds calling over water, 2-3 birds, 3 seconds, distant. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "seabird_flock",
+          "file": "assets/audio/clues/seabird_flock.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 3,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-oar-single",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：oar_single",
+      "payload": {
+        "text": "Single wooden oar in calm water, slow steady rhythm, 4 seconds. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "oar_single",
+          "file": "assets/audio/clues/oar_single.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 4,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-dog-bark",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：dog_bark",
+      "payload": {
+        "text": "Dog barking, three short barks then a slight pause then two short barks, alert, distant, 2 seconds. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "dog_bark",
+          "file": "assets/audio/clues/dog_bark.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 2,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-oar-distant",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：oar_distant",
+      "payload": {
+        "text": "Single oar sound, very far away, almost inaudible, 3 seconds. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "oar_distant",
+          "file": "assets/audio/clues/oar_distant.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 3,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-ui-alert",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：ui_alert",
+      "payload": {
+        "text": "Single soft chime, 0.2 seconds, gentle, like distant wind chime. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "ui_alert",
+          "file": "assets/audio/ui/ui_alert.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 0.2,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-drum-trial",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：drum_trial",
+      "payload": {
+        "text": "Light wooden drum tap, quiet test strike, 0.5 seconds with short decay. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_trial",
+          "file": "assets/audio/ui/drum_trial.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 0.5,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-drum-hit",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：drum_hit",
+      "payload": {
+        "text": "Large wooden drum full strike, deep resonant boom, 1 second. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_hit",
+          "file": "assets/audio/ui/drum_hit.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-drum-reverb",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：drum_reverb",
+      "payload": {
+        "text": "Wooden drum reverb tail, 2 seconds decay, warm resonance, no new impact. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_reverb",
+          "file": "assets/audio/ui/drum_reverb.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 2,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v3-heartbeat",
+      "provider": "elevenlabs",
+      "purpose": "v3场景实声：heartbeat",
+      "payload": {
+        "text": "Accelerating heartbeat 60 to 100 BPM, low bass thump, 10 seconds. Isolated realistic sound, no voices, no music, no unrelated ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 10,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "heartbeat",
+          "file": "assets/audio/ui/heartbeat.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "duration": 10,
+          "loop": false
+        }
+      ]
     }
   ]
 }

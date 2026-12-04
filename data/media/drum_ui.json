@@ -1,0 +1,13 @@
+{
+  "file": "assets/art/drum_ui.png",
+  "provider": "MiniMax image-01",
+  "source_sha256": "2066c0f5f3d0c42da55a8dc2739e7e4c17cd2b6c9b19efcd371efe431a3ba275",
+  "sha256": "36cc0a0ce635389538c692273da73497e4561060ee0da33a5a5e09336404318f",
+  "size": [
+    512,
+    512
+  ],
+  "mode": "RGBA",
+  "edits": "local antialiased drum-face matte; remove stand, background and floor shadow; resize512",
+  "reference": "opening-v3-drum"
+}

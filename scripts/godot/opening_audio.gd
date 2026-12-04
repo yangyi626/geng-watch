@@ -1,166 +1,292 @@
 class_name OpeningAudio
 extends Node
-## Fresh opening-v1 recordings with explicit relative levels and timed speech queues.
+## Scene-specific recorded soundscapes. All nodes/timers/tweens pause together.
 
-var streams = {}
-var voices = {}
-var sea: AudioStreamPlayer
-var wind: AudioStreamPlayer
+var streams: Dictionary
+var voices: Dictionary
+var beds = {}
+var timers = {}
+var incidental = []
+var envelopes = {}
 var speech: AudioStreamPlayer
 var music: AudioStreamPlayer
-var queue: Array = []
-var text = ""
-var speaking = ""
-var speech_age = 0.0
-var sea_level = -18.0
-var wind_level = -80.0
-var music_level = -12.0
-var time = 0.0
-var silence_until = 0.0
-var active: Array = []
 var heartbeat: AudioStreamPlayer
-var fade_left = -1.0
-var fade_gain = 1.0
+var oar: AudioStreamPlayer
+var speech_age = 0.0
+var speaking = ""
+var text = ""
+var scene = ""
+var focused = false
+var sea_filter: AudioEffectLowPassFilter
+var clue_pan: AudioEffectPanner
+var foot_pan: AudioEffectPanner
+var sea_level = -14.0
+var wind_level = -18.0
+var harbor_level = -10.0
+var hush_left = 0.0
+var oar_gap = -1.0
+var oar_auto = false
+var sea_excerpt = -1.0
+var strike_age = -1.0
+var effects_played = {}
+var queue: Array = []
 signal voice_finished(id: String)
 
 func setup(resources: Dictionary, transcripts: Dictionary):
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	streams = resources
 	voices = transcripts
-	sea = player("ocean_waves_bed","Ambience",true)
-	wind = player("wind_ambient","Ambience",true)
+	_bus("OpeningSea","Ambience")
+	sea_filter = AudioEffectLowPassFilter.new()
+	sea_filter.cutoff_hz = 1250
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("OpeningSea"),sea_filter)
+	_bus("OpeningClue","Clues")
+	clue_pan = AudioEffectPanner.new()
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("OpeningClue"),clue_pan)
+	_bus("OpeningSteps","Ambience")
+	foot_pan = AudioEffectPanner.new()
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("OpeningSteps"),foot_pan)
+	beds.sea = player("ocean_waves_bed","OpeningSea",true)
+	beds.wind = player("wind_soft","Ambience",true)
+	beds.harbor = player("harbor_water","Ambience",true)
+	for p in beds.values(): p.volume_db = -80; p.play()
 	speech = player("","Narration")
-	music = player("music_morning_peace","Music",true)
-	heartbeat = player("heartbeat","Interface")
+	music = player("music_morning_peace","Music")
+	heartbeat = player("heartbeat","Interface",true)
+	oar = player("oar_single","OpeningClue")
+	oar.finished.connect(func():
+		if oar_auto: oar_gap = 3.0)
 	speech.finished.connect(_voice_done)
-	sea.volume_db = -80
-	wind.volume_db = -80
-	sea.play()
-	wind.play()
+	_random_timer("tower_beam",40,80,-20,"tower")
+	_random_timer("tower_flame",25,50,-22,"tower")
+	_random_timer("harbor_rope",15,30,-16,"harbor")
+	_random_timer("harbor_plank",20,40,-18,"harbor")
+	_random_timer("dawn_broom",20,40,-14,"dawn")
+	_random_timer("dawn_bucket",30,60,-16,"dawn")
+	var rooster = Timer.new()
+	rooster.one_shot = true
+	add_child(rooster)
+	timers.rooster = rooster
+	rooster.timeout.connect(func():
+		if scene == "dawn": effect("dawn_rooster",-12,true))
+
+func _bus(id: String, send: String):
+	var idx = AudioServer.get_bus_index(id)
+	if idx < 0:
+		AudioServer.add_bus()
+		idx = AudioServer.bus_count-1
+		AudioServer.set_bus_name(idx,id)
+	AudioServer.set_bus_send(idx,send)
+	while AudioServer.get_bus_effect_count(idx): AudioServer.remove_bus_effect(idx,0)
 
 func player(sample: String, bus: String, loop = false) -> AudioStreamPlayer:
 	var p = AudioStreamPlayer.new()
-	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	p.bus = bus
-	if not sample.is_empty():
+	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	if streams.has(sample):
 		p.stream = streams[sample].duplicate() if loop else streams[sample]
 		if loop: p.stream.loop = true
 	add_child(p)
 	return p
 
+func _random_timer(id: String, low: float, high: float, gain: float, place: String):
+	var timer = Timer.new()
+	timer.one_shot = true
+	timer.set_meta("range",Vector2(low,high))
+	timer.set_meta("scene",place)
+	add_child(timer)
+	timers[id] = timer
+	timer.timeout.connect(func():
+		if scene == place:
+			effect(id,gain,true)
+			timer.start(randf_range(low,high)))
+
+func fade(p: AudioStreamPlayer, gain: float, seconds: float):
+	if not is_instance_valid(p): return
+	envelopes[p] = {"from":p.volume_db,"to":gain,"age":0.0,"duration":maxf(.001,seconds)}
+
+func set_scene(id: String, seconds = 1.0):
+	var changed = scene != id
+	scene = id
+	focused = false
+	oar_auto = id == "harbor"
+	if not oar_auto: oar.stop(); oar_gap = -1
+	for timer in timers.values():
+		timer.stop()
+		if timer.has_meta("scene") and timer.get_meta("scene") == id:
+			var bounds: Vector2 = timer.get_meta("range")
+			timer.start(randf_range(bounds.x,bounds.y))
+	if id == "dawn" and changed: timers.rooster.start(5)
+	sea_filter.cutoff_hz = 1250 if id == "tower" else 20000
+	sea_level = -16 if id == "dawn" else -14
+	wind_level = -18
+	_mix(seconds)
+	if oar_auto: replay_oar()
+
+func _mix(seconds = 1.0):
+	var duck = -3.0 if not speaking.is_empty() else 0.0
+	var sea_gain = sea_level+duck if scene in ["tower","dawn"] else -80.0
+	var wind_gain = wind_level+duck if scene == "tower" else -80.0
+	if hush_left > 0: sea_gain = -22; wind_gain = -22
+	fade(beds.sea,sea_gain,seconds)
+	fade(beds.wind,wind_gain,seconds)
+	fade(beds.harbor,harbor_level+duck if scene == "harbor" else -80,seconds)
+
+func focus_sea(seconds = 2.0):
+	focused = true
+	sea_level = -8
+	var tween = create_tween()
+	tween.tween_property(sea_filter,"cutoff_hz",20000.0,seconds)
+	_mix(seconds)
+
+func tower_levels(sea_db: float, wind_db = -18.0, seconds = 1.0):
+	sea_level = sea_db
+	wind_level = wind_db
+	_mix(seconds)
+
+func hush(seconds = 4.0):
+	hush_left = seconds
+	_mix(.25)
+	for item in incidental:
+		if item.env and is_instance_valid(item.p): fade(item.p,-22,.25)
+
 func duration(id: String) -> float:
 	return streams[id].get_length() if streams.has(id) else 0.0
 
-func say(id: String, immediate = false):
-	if id.is_empty(): return
-	if immediate:
-		queue.clear()
-		speech.stop()
-		speaking = ""
-	queue.append(id)
-	_next_voice()
+func say(id: String):
+	if speaking.is_empty(): _start_voice(id)
+	else: queue.append(id)
 
-func _next_voice():
-	if speech.playing or queue.is_empty(): return
-	speaking = queue.pop_front()
+func _start_voice(id: String):
+	speaking = id
+	text = voices.get(id,"")
 	speech_age = 0
-	text = voices.get(speaking,"")
-	speech.stream = streams[speaking]
+	speech.stream = streams[id]
 	speech.volume_db = -3
 	speech.play()
+	_mix(.3)
 
 func _voice_done():
+	if speaking.is_empty(): return
 	var id = speaking
-	if id.is_empty(): return
 	speaking = ""
 	text = ""
 	voice_finished.emit(id)
-	_next_voice()
+	if not queue.is_empty(): _start_voice(queue.pop_front())
+	else: _mix(.5)
 
 func stop_speech():
 	queue.clear()
 	speech.stop()
-	text = ""
 	speaking = ""
+	text = ""
 
-func busy() -> bool: return speech.playing or not queue.is_empty()
-
-func effect(id: String, level: float, pan = 0.0, length = -1.0):
-	if not streams.has(id): return
-	var p = player(id,"Interface" if id in ["drum_hit","drum_reverb","ui_alert","bell"] else "Clues")
-	p.volume_db = level
-	if pan != 0:
-		# Per-source stereo movement never modifies the shared gameplay direction buses.
-		p.queue_free()
-		var moving = AudioStreamPlayer2D.new()
-		moving.stream = streams[id]
-		moving.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
-		moving.bus = "Ambience"
-		moving.volume_db = level
-		moving.max_distance = 10000
-		moving.attenuation = 0
-		moving.panning_strength = 1
-		add_child(moving)
-		var viewport = get_viewport().get_visible_rect().size
-		moving.position = Vector2(viewport.x*(.1 if id == "wind_window" else .5+pan*.45),viewport.y*.5)
-		moving.play()
-		active.append({"node":moving,"age":0.0,"length":.3 if id == "wind_window" else (duration(id) if length < 0 else length),"pan":id == "wind_window","level":level,"sample":id})
-		return
+func effect(id: String, gain: float, environment = false, pan = 0.0) -> AudioStreamPlayer:
+	if not streams.has(id): return null
+	var bus = "Ambience" if environment else "OpeningClue"
+	if id in ["drum_hit","drum_trial","drum_reverb","ui_alert","bell"]: bus = "Interface"
+	if id == "footsteps": bus = "OpeningSteps"
+	var p = player(id,bus)
+	if bus == "OpeningClue": clue_pan.pan = pan
+	p.volume_db = -22 if environment and hush_left > 0 else gain
 	p.play()
-	active.append({"node":p,"age":0.0,"length":duration(id) if length < 0 else length,"pan":false,"level":level,"sample":id})
+	incidental.append({"p":p,"age":0.0,"length":duration(id),"env":environment})
+	effects_played[id] = effects_played.get(id,0)+1
+	return p
 
-func stop_sample(id: String):
-	for i in range(active.size()-1,-1,-1):
-		if active[i].sample == id:
-			active[i].node.stop()
-			active[i].node.queue_free()
-			active.remove_at(i)
+func replay_oar():
+	oar.stop()
+	oar.volume_db = -6
+	clue_pan.pan = -.35
+	oar.play()
+	oar_gap = -1
 
-func drum(level: float):
-	stop_effects()
-	effect("drum_hit",level)
-	effect("drum_reverb",level-3)
+func replay_sea():
+	beds.sea.play(0)
+	sea_excerpt = 8
+	focus_sea()
 
-func stop_effects():
-	for e in active:
-		if is_instance_valid(e.node): e.node.stop(); e.node.queue_free()
-	active.clear()
+func start_morning():
+	set_scene("dawn",1)
+	music.volume_db = -80
+	music.play()
+	fade(music,-12,3)
+
+func start_heart():
+	heartbeat.volume_db = -20
+	heartbeat.play()
+
+func decision_progress(ratio: float):
+	heartbeat.volume_db = lerpf(-20,-10,clampf(ratio,0,1))
+
+func formal_strike():
+	queue.clear()
+	for p in all_players(): fade(p,-80,.05)
+	oar_auto = false
+	for timer in timers.values(): timer.stop()
+	strike_age = 0.0
+
+func all_players() -> Array:
+	var list: Array = beds.values()+[speech,music,heartbeat,oar]
+	for item in incidental:
+		if is_instance_valid(item.p): list.append(item.p)
+	return list
+
+func fade_out(seconds = .3):
+	for p in all_players(): fade(p,-80,seconds)
+
+func departure():
+	set_scene("tower",2)
+	tower_levels(-16,-20,2)
+	fade(music,-80,8)
+	foot_pan.pan = 0
+	var steps = effect("footsteps",-6,true)
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(foot_pan,"pan",-1,5)
+	fade(steps,-20,5)
 
 func tick(delta: float):
-	time += delta
-	speech_age += delta
-	if fade_left >= 0:
-		fade_left = maxf(0,fade_left-delta)
-		fade_gain = fade_left/.3
-	if not speaking.is_empty() and speech_age >= duration(speaking):
-		speech.stop()
-		_voice_done()
-	for i in range(active.size()-1,-1,-1):
-		var e = active[i]
+	for p in envelopes.keys():
+		if not is_instance_valid(p): envelopes.erase(p); continue
+		var e = envelopes[p]
 		e.age += delta
-		e.node.volume_db = e.level+linear_to_db(maxf(.00001,fade_gain))
-		if e.pan: e.node.position.x = get_viewport().get_visible_rect().size.x*lerpf(.1,.9,clampf(e.age/.3,0,1))
-		if e.age >= e.length:
-			e.node.stop()
-			e.node.queue_free()
-			active.remove_at(i)
-	var muted_bed = time < silence_until
-	var fade_db = linear_to_db(maxf(.00001,fade_gain))
-	sea.volume_db = -80 if muted_bed else sea_level+fade_db
-	wind.volume_db = -80 if muted_bed else wind_level+fade_db
-	music.volume_db = music_level+fade_db
-	speech.volume_db = -3+fade_db
+		p.volume_db = lerpf(e.from,e.to,clampf(e.age/e.duration,0,1))
+		if e.age >= e.duration: envelopes.erase(p)
+	for i in range(incidental.size()-1,-1,-1):
+		var item = incidental[i]
+		item.age += delta
+		if not is_instance_valid(item.p) or item.age >= item.length+.1:
+			if is_instance_valid(item.p): envelopes.erase(item.p); item.p.queue_free()
+			incidental.remove_at(i)
+	if not speaking.is_empty():
+		speech_age += delta
+		if speech_age >= duration(speaking)+.1: speech.stop(); _voice_done()
+	if hush_left > 0:
+		hush_left -= delta
+		if hush_left <= 0: _mix(1)
+	if sea_excerpt >= 0:
+		sea_excerpt -= delta
+		if sea_excerpt < 0: sea_excerpt = -1
+	if oar_gap >= 0 and oar_auto:
+		oar_gap -= delta
+		if oar_gap <= 0: replay_oar()
+	if strike_age >= 0:
+		var before = strike_age
+		strike_age += delta
+		if before < .05 and strike_age >= .05:
+			stop_speech()
+			heartbeat.stop()
+			effect("drum_hit",0)
+		if before < .5 and strike_age >= .5:
+			sea_level = -14
+			wind_level = -18
+			_mix(2)
+		if before < 1.05 and strike_age >= 1.05: effect("drum_reverb",0)
+		if strike_age >= 3.2: strike_age = -1
 
-func fade_out(): fade_left = .3
-func reset_fade(): fade_left = -1; fade_gain = 1
-
-func pulse_heart(remaining: float, quiet: bool):
-	if quiet or remaining > 20 or remaining <= 0: heartbeat.stop(); return
-	if not heartbeat.playing: heartbeat.play(clampf(20-remaining,0,19.8))
-	heartbeat.volume_db = lerpf(-34,-16,1-remaining/20)
-
-func close():
-	stop_speech()
-	stop_effects()
-	for p in [sea,wind,speech,music,heartbeat]:
+func shutdown():
+	for timer in timers.values(): timer.stop()
+	for p in all_players():
 		if is_instance_valid(p): p.stop(); p.stream = null
+	envelopes.clear()
+	streams.clear()

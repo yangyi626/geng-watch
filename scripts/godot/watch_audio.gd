@@ -95,7 +95,7 @@ func _ready():
 func configure(settings: Dictionary):
 	muted = settings.mute
 	AudioServer.set_bus_mute(0, muted)
-	for pair in [["Master", "volume"], ["Ambience", "ambience"], ["Clues", "effects"], ["Music", "music"], ["Narration", "dialogue"]]:
+	for pair in [["Master", "volume"], ["Ambience", "ambience"], ["Clues", "effects"], ["Interface", "effects"], ["Music", "music"], ["Narration", "dialogue"]]:
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]), linear_to_db(maxf(.0001, settings[pair[1]])))
 
 func set_mode(next_mode: String, from_time: float = 0):

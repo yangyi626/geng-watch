@@ -2,33 +2,22 @@
 
 望秦社的九夜守望游戏。你在明初海防卫所听海，用一面鼓决定是否叫醒街坊；清晨留下的，是他们的名字与日常。
 
-当前为原生 Godot 4.5.1 版 2.6，按最新二维分镜重做启动至第二夜：全项目使用2D节点，灯光是径向ColorRect，推进是画布缩放，陈伯是Sprite2D路径剪影，粒子用GPUParticles2D，鼓面波纹用canvas_item。保留接更／拒绝、强制试敲、陈伯陪守、清晨账本、石头选择、第二夜入口；补齐无限重听、最后20秒心跳与拒绝后再接更对白。
+当前为 Godot 4.5.1 原生版 **v3 开篇**，执行范围为启动至第二夜入口。按 [v3任务单](docs/OPENING_V3_TASK.md) 恢复 `feat/black-screen-preface` 的三张原插画和 `WatchPresentation + living_art.gdshader`；全程2D，陈伯只有声音，不绘制人物、不重画场景。v3取代2.5/2.6的几何场景和开篇视频。
 
 ## 开始
 
-Windows / Linux 运行包解压后启动 `Geng-Watch.exe` / `Geng-Watch.x86_64`。Web 包通过附带的 `start-web.bat` / `start-web.sh` 启动本地服务器，再打开提示地址。源码用 Godot 4.5.1 或更新版本打开 `project.godot`，按 F6/F5 运行。
+Windows / Linux 运行包解压后启动 `Geng-Watch.exe` / `Geng-Watch.x86_64`。Web 包通过 `start-web.bat` / `start-web.sh` 启动本地服务器。源码用 Godot 4.5.1 打开 `project.godot` 运行。
 
-开场的声音自然发生在场景里，陈伯的对白跟着声音展开。点击海面、循声望向西埠，或按 W/2、A/1 转向；点击更鼓或按 Space 轻试鼓沿。Enter 可直接上更，Esc 暂停。菜单的「上更之前」和暂停时的「回想陈伯的叮嘱」可重访这段故事，返回后保留原有守夜进度。
+标题「入夜」进入序幕。「继续」回到存档的夜晚入口。Space 可跳过背景字幕和交接的前3步，直接到必须点击的试鼓；第一夜不能跳过。听海、听橹和前三条线索均有「再听一遍／我听清了」，最后一条远橹只有「我听到了」，不能重听。远橹出现前鼓面不可敲；之后点击鼓面，或等待天亮。
 
-进夜后点选方向，或用 1/A 西埠、2/W 海面、3/D 东礁、4/S 城里；0 恢复环听，Space 敲鼓，F 加速候声间隙，Esc 暂停，J 更簿，L 街坊，M 静音。前三夜逐步开放方向，第四夜首次同时分听。
+接更与拒绝都是完整路径。第一夜平安，敲鼓信任70→67，守到天亮70→72，20人均存活。石头的两项选择同等呈现，分别开启或关闭本局传承线。进度仅在石头选择完成、第二夜入口写入；中途离开本夜从头再听。拒绝记录和首次提示记录独立保存在设置中。
 
-每夜只有一次敲鼓决断。长夜黑屏，清晨自动演出；石头的三次传承回应保留实际选择。九夜共有五种结局。
+第二夜起沿用已有九夜系统：方向点击或1/A、2/W、3/D、4/S；0环听、Space敲鼓、Esc暂停、J更簿、L街坊、M静音。没有教学提示。后续夜晚在入夜时存档，中途退出会重来该夜。
 
-## 声音与画面
+## 素材与验证
 
-开篇2.6以最新二维分镜为准：黑底宋体、琥珀光晕，灯下塔楼由程序几何与灯光绘制，陈伯第一夜陪守。开篇13段配音、11项音效环境声、清晨音乐和5秒影片全部重新制作，详见[二维分镜](docs/OPENING_2D_STORYBOARD.md)与[二维验证](docs/OPENING_2D_VERIFICATION.md)。
+三张原图不改字节，仍由原shader呈现水面、船和灯光。仅新增一张MiniMax鼓面图，完成真实透明背景与512×512裁切。开篇有36项运行音频：匹配旧台词保留，5项台词按v3精确缩短，另增「记住它」；17项ElevenLabs场景音效；两项核实CC0的海浪／轻风录音。清晨使用原`village_dawn.jpg`，没有新增视频生成。
 
-- 第一夜之后的章节继续保留原九夜系统、场景插画与已有声音，等待后续逐夜执行文档；旧存档保留旧版本行为。
-- 新开篇的接更／拒绝、教学与第一夜晨间分别呈现；五种九夜结局之外增加独立的拒绝接更结尾「那人不是我」。
-- MiniMax提供全新陈伯对白与5秒晨光，ElevenLabs提供新环境声和音效，Suno提供古琴竹笛清晨曲。运行时仅播放本地文件。
-- 提供字幕、纯粹听觉、较大文字、音量分项、轻量画面和减少动态设置。新制作来源与文件哈希见 `data/opening_media.json`。
+素材路径、原始来源、台词、处理步骤、哈希见 `data/opening_v3_media.json`、`data/media/drum_ui.json` 和 [声音署名](AUDIO_CREDITS.md)。游戏运行时不请求生成服务。
 
-## 设计与验证
-
-[当前游戏设计](docs/GAME_DESIGN.md)、[九夜曲线](docs/NIGHT_CURVE.md)、[Godot 迁移与验证](docs/GODOT_MIGRATION.md)、[媒体制作与复用](docs/MEDIA_PIPELINE.md)、[独立复核记录](docs/REVIEW_REPORT.md)。原始设计保存在 [ORIGINAL_DESIGN.md](docs/ORIGINAL_DESIGN.md)，Three.js 参考代码仍在 `src/`，原版离线入口为 `Play.html`。
-
-导出：`GENG_GODOT=/path/to/godot scripts/export_godot.sh`；打包：`python3 scripts/package_godot.py`。制作工具及模型调用在独立脚本中，运行游戏不需要 API 密钥。
-
-原创程序以 MIT 发布；实录、字体与生成素材分别保留其来源和适用条款。见 [音效来源](AUDIO_CREDITS.md)、[生成素材](MEDIA_CREDITS.md)、[AI 使用说明](docs/AI_USAGE.md) 和 `LICENSES/`。
-
-汤和信俗为真实文化背景；人物、九夜经历及鼓声传承均为艺术创作，非史实重演。
+实现说明、检查与重现命令见 [v3交付说明](docs/OPENING_V3_IMPLEMENTATION.md)。旧版`opening_v1/opening_2d`测试与文档描述旧规格；v3开篇以`tests/godot/opening_v3.gd`为准，九夜业务继续由`night_curve.gd`验证。原Three.js参考源码保留在`src/`，不作为当前开篇。

@@ -24,3 +24,9 @@
 ## 2.6 全二维修订
 
 塔楼、人物、灯光、推进、粒子、波纹均改成2D；本轮剪影由程序内原创SVG构造，场景逐层绘制，没有外部生成图片。替换为新生成的5秒暖水墨港口晨景（渔船靠岸、炊烟）；重制犬吠问答、增加拒绝后再次接更对白，保留其余已对齐台词。犬吠与心跳的新网关提交在连接阶段失败且身份保留，不重试；最终犬吠将来源明确的自然犬吠分成三声、停顿、两声，心跳是原创衰减双脉冲。实际来源和哈希见data/opening_media.json，处理代码见scripts/adopt_opening_2d.py。
+
+## v3开篇
+
+`tower_night.jpg`、`harbor_dusk.jpg`、`village_dawn.jpg`沿用`feat/black-screen-preface`原图，字节不改，来源／署名沿用上述条目。`living_art.gdshader`保持原文件。
+
+新增`assets/art/drum_ui.png`由MiniMax `image-01`生成。原始输出为RGB且带绘制背景；本地去除背景、支架和地影，制作抗锯齿透明蒙版后输出真实RGBA512×512。原始源／成品哈希及编辑说明见`data/media/drum_ui.json`。没有新增场景插画或视频生成；清晨不使用旧视频。

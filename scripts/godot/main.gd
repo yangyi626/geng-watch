@@ -505,7 +505,7 @@ func _begin_night():
 	audio.set_soundscape(int(ndata.number) == 8)
 	audio.set_focus("")
 	_update_hud()
-	if ndata.has("lesson"):
+	if ndata.has("lesson") and int(state.version) < 3:
 		_notify("陈伯的脚步声已经下了石阶。海声还在。" if int(ndata.number) == 1 else ndata.lesson)
 		toast_left = 8.0
 	_persist()
@@ -789,13 +789,16 @@ func _process(delta):
 
 func _session() -> Dictionary:
 	return {"phase": phase, "elapsed": elapsed, "phase_time": phase_time,
-		"focus": focus, "alarm": alarm, "heard": heard.duplicate(), "observations": observations.duplicate(), "focus_times": focus_times.duplicate()}
+		"focus": focus, "alarm": alarm, "heard": heard.duplicate(), "observations": observations.duplicate(), "focus_times": focus_times.duplicate(),"refused_first":settings.refused_first}
 
 func _persist():
 	if is_instance_valid(opening):
 		opening.checkpoint()
 		return
 	if state.is_empty() or phase not in ["night", "long", "dawn", "ending"]: return
+	# v3 keeps a start-of-night checkpoint. Mid-night exit replays that night;
+	# periodic/pause/quit callbacks must not save a decision or partial clock.
+	if int(state.version) == 3 and phase != "ending" and not (phase == "night" and elapsed == 0): return
 	var saved = WatchStore.envelope(state, _session())
 	save_ok = WatchStore.atomic_json(WatchStore.SAVE, saved)
 	if not save_ok: _notify(WatchStore.last_error)
@@ -813,6 +816,12 @@ func _restore(saved: Dictionary):
 	_clear_prologue()
 	state = saved.state.duplicate(true)
 	var session = saved.session.duplicate(true)
+	if session.get("refused_first",false):
+		settings.refused_first = true
+		WatchStore.atomic_json(WatchStore.SETTINGS,settings)
+	if int(state.version) == 3 and session.phase in ["night","long"]:
+		_begin_night()
+		return
 	observations = session.get("observations", {}).duplicate()
 	focus_times = session.get("focus_times", {}).duplicate()
 	if session.phase == "ending":

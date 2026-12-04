@@ -37,3 +37,14 @@
 ## 2.6 二维脚本声音修订
 
 全新陈伯回头对白与犬吠解释使用同一MiniMax年长系统音色，精确文本与停顿随制作计划保留。三声后停顿再两声的犬吠，由本项目已有生成录音的两个独立犬吠片段编排；心跳由原创音频代码合成，20秒从65加速到110BPM。原始请求的两项连接失败未被重复提交。重听始终重放本方向最近线索并先结束其上一播放，避免重复点击叠音；人声讲解只发生一次。
+
+## v3开篇（2026-12-04）
+
+运行清单为`data/opening_v3_media.json`（36项），替代开篇旧清单。17项新场景／线索／鼓音／界面音由ElevenLabs生成；6项精确台词由MiniMax生成（其中5项替换过长旧版，另增「记住它。」）。其他匹配陈伯语音、钟、晨乐、脚步沿用原来源与授权。生成音频不是CC0录音。
+
+任务单所列CC0海浪／轻风原先不存在于该路径；旧`sea_bed`是CC BY3.0，未冒充CC0。v3实际采用：
+
+- **Ocean-waves-binaural.WAV**，L.Finck，Freesound636552：[原页](https://freesound.org/people/L.Finck/sounds/636552/)，[CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/)。采用公开HQ预听MP3，取前24秒并作2秒首尾交叉淡化，生成22秒立体声循环`assets/audio/environment/ocean_waves_bed.ogg`。
+- **Looping Gentle Wind Ambience on an Open Desert Plain.wav**，dhallcomposer，Freesound697217：[原页](https://freesound.org/people/dhallcomposer/sounds/697217/)，[CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/)。同样采用公开HQ预听MP3，处理为22秒轻风循环`assets/audio/environment/wind_soft.ogg`。
+
+来源页当次已核实CC0链接。哈希、来源作者、裁切／归一化和时长随运行清单保存；短瞬态由生成源的最大能量窗口截取，避免剪掉主声。生成素材仍受各供应商条款约束。旧版历史素材的署名条目继续适用。

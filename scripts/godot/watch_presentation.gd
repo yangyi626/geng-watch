@@ -16,6 +16,37 @@ var time = 0.0
 var last_tick = Time.get_ticks_msec()
 var last_pulse = 0.0
 var hit_time = -10.0
+var fade_duration = 1.05
+var shot_tween: Tween
+const OPENING_SHOTS = {
+	"title": ["tower_night",1.06,Vector2(.50,.50)],
+	"lamp": ["tower_night",1.22,Vector2(.27,.65)],
+	"sea": ["tower_night",1.35,Vector2(.52,.38)],
+	"oar": ["harbor_dusk",1.45,Vector2(.28,.72)],
+	"stick": ["tower_night",1.18,Vector2(.88,.72)],
+	"watch": ["tower_night",1.09,Vector2(.50,.42)],
+	"morning": ["village_dawn",1.07,Vector2(.51,.49)]
+}
+
+func opening_shot(id: String, seconds = 1.0):
+	var shot = OPENING_SHOTS[id]
+	fade_duration = .5 if id == "oar" else 1.0
+	_change(shot[0])
+	target_scale = shot[1]
+	target_anchor = shot[2]
+	if shot_tween: shot_tween.kill()
+	if game.settings.reduced_motion or seconds <= 0:
+		shot_scale = target_scale
+		shot_anchor = target_anchor
+	else:
+		shot_tween = create_tween().set_parallel(true)
+		shot_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		shot_tween.tween_property(self,"shot_scale",target_scale,seconds)
+		shot_tween.tween_property(self,"shot_anchor",target_anchor,seconds)
+
+func trigger_impact():
+	# Existing shader uses a decaying amplitude, not a timestamp.
+	hit_time = time
 
 func shutdown():
 	set_process(false)
@@ -71,6 +102,12 @@ func _shot():
 	target_anchor = Vector2(.5,.5)
 	target_scale = 1.06
 	match game.phase:
+		"opening":
+			if is_instance_valid(game.opening):
+				var shot = OPENING_SHOTS[game.opening.shot_id]
+				name = shot[0]
+				target_scale = shot[1]
+				target_anchor = shot[2]
 		"preface":
 			target_scale = 1.22
 			target_anchor = Vector2(.5, .65)
@@ -111,18 +148,20 @@ func _process(_delta):
 	_shot()
 	var reduced = bool(game.settings.reduced_motion)
 	if not reduced: time += delta
-	fade = minf(1, fade+delta/1.05)
+	fade = minf(1, fade+delta/maxf(.01,fade_duration))
 	front.modulate.a = fade
 	back.modulate.a = 1.0-fade
 	var factor = 1.0 if reduced else 1.0-exp(-delta*1.6)
-	shot_scale = lerpf(shot_scale,target_scale,factor)
-	shot_anchor = shot_anchor.lerp(target_anchor,factor)
+	if game.phase != "opening":
+		shot_scale = lerpf(shot_scale,target_scale,factor)
+		shot_anchor = shot_anchor.lerp(target_anchor,factor)
 	var size = get_viewport_rect().size
 	front.size = size*shot_scale
 	var pos = size*.5-shot_anchor*front.size
 	pos.x = clampf(pos.x,size.x-front.size.x,0)
 	pos.y = clampf(pos.y,size.y-front.size.y,0)
-	if not reduced: pos += Vector2(sin(time*.12)*2.0,cos(time*.15)*1.0)
+	var stationary = game.phase == "opening" and is_instance_valid(game.opening) and game.opening.shot_id == "title"
+	if not reduced and not stationary: pos += Vector2(sin(time*.12)*2.0,cos(time*.15)*1.0)
 	front.position = pos
 	if back.size.x < 1: back.size = size*1.06; back.position = -size*.03
 	if game.world.pulse > last_pulse+.2: hit_time = time
@@ -146,7 +185,7 @@ func _draw():
 		for i in range(18): draw_rect(Rect2(size.x*i/36.0,0,size.x/36.0+1,size.y),Color(.008,.017,.024,(1-float(i)/18.0)*.038))
 	var drum_scene = game.phase == "prologue" and is_instance_valid(game.prologue) and game.prologue.stage == 3
 	var age = time-hit_time
-	if drum_scene or (age >= 0 and age < .8):
+	if game.phase != "opening" and (drum_scene or (age >= 0 and age < .8)):
 		var drum = target_position("drum")
 		var strike = sin(clampf(age/.5,0,1)*PI) if age >= 0 and age < .5 else 0.0
 		var hand = drum+Vector2(42,118)
