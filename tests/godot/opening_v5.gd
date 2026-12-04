@@ -136,6 +136,7 @@ func run():
 	o.advance(o.sound.duration("chen_02_sea_end")+1.2)
 	require(o.stage == 2 and o.sound.scene == "harbor" and o.shot_id == "oar","harbor follows endvoice+1s")
 	require(o.sound.timers.tower_flame.is_stopped() and not o.sound.timers.harbor_rope.is_stopped(),"only harbor timers active")
+	require(o.sound.timers.harbor_plank.is_stopped(),"v5 harbor has only the specified rope incidental")
 	require(o.sound.timers.harbor_rope.get_meta("range") == Vector2(15,30),"rope15–30s")
 	o.advance(o.sound.duration("chen_03_oar")+.2)
 	o.replay()

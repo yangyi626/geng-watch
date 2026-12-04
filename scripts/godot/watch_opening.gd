@@ -312,6 +312,9 @@ func _handover(beat = 0):
 		2:
 			shot("oar",.5)
 			sound.set_scene("harbor",.5)
+			# v5 lists rope as the harbor's only incidental, so retire the
+			# optional plank sound inherited from the broader v3 soundscape.
+			sound.timers.harbor_plank.stop()
 			view.west_label.text = "◀ 西埠"
 			sound.say("chen_03_oar")
 		3:
