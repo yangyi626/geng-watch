@@ -542,6 +542,679 @@
           "lufs": -20
         }
       ]
+    },
+    {
+      "name": "opening-v1-chen-01-lamp",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_01_lamp",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "这盏灯，留给你。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "这盏灯，留给你。",
+      "outputs": [
+        {
+          "name": "chen_01_lamp",
+          "file": "assets/audio/opening/chen_01_lamp.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-02-sea",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_02_sea",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "听。这是海浪。<#1#>潮起潮落，这是平安的声音。记住它。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "听。这是海浪。 潮起潮落，这是平安的声音。记住它。",
+      "outputs": [
+        {
+          "name": "chen_02_sea",
+          "file": "assets/audio/opening/chen_02_sea.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-03-oar",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_03_oar",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "西埠有船靠岸。<#0.6#>听那橹声，慢而匀，是归家的人。<#0.7#>若是多橹同拍，急而密，那就不一样了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "西埠有船靠岸。 听那橹声，慢而匀，是归家的人。 若是多橹同拍，急而密，那就不一样了。",
+      "outputs": [
+        {
+          "name": "chen_03_oar",
+          "file": "assets/audio/opening/chen_03_oar.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-04-stick",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_04_stick",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "鼓槌，接着。<#0.6#>轻敲鼓沿，试试手感。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "鼓槌，接着。 轻敲鼓沿，试试手感。",
+      "outputs": [
+        {
+          "name": "chen_04_stick",
+          "file": "assets/audio/opening/chen_04_stick.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-05-duty",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_05_duty",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "今夜起，这鼓楼交给你了。<#0.8#>我今夜陪你守一更。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "今夜起，这鼓楼交给你了。 我今夜陪你守一更。",
+      "outputs": [
+        {
+          "name": "chen_05_duty",
+          "file": "assets/audio/opening/chen_05_duty.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-night1-01",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_night1_01",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "开更了。先听着。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "开更了。先听着。",
+      "outputs": [
+        {
+          "name": "chen_night1_01",
+          "file": "assets/audio/opening/chen_night1_01.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-night1-02",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_night1_02",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "海鸟。浪高的时候它们才叫。<#0.5#>不是人，不用管。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "海鸟。浪高的时候它们才叫。 不是人，不用管。",
+      "outputs": [
+        {
+          "name": "chen_night1_02",
+          "file": "assets/audio/opening/chen_night1_02.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-night1-03",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_night1_03",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "橹声。听节奏。<#0.6#>慢而匀，是归家的人。<#0.7#>多橹同拍，急而密，那就要警惕了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "橹声。听节奏。 慢而匀，是归家的人。 多橹同拍，急而密，那就要警惕了。",
+      "outputs": [
+        {
+          "name": "chen_night1_03",
+          "file": "assets/audio/opening/chen_night1_03.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-night1-04",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_night1_04",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "是威胁吗？<#4#>镇上的狗。不是。<#0.6#>但你要记住，镇里的狗叫，和岸边的狗叫，不一样。<#0.5#>岸边的狗被脚步惊了，叫得急，不停。那时候就要注意了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "是威胁吗？ 镇上的狗。不是。 但你要记住，镇里的狗叫，和岸边的狗叫，不一样。 岸边的狗被脚步惊了，叫得急，不停。那时候就要注意了。",
+      "outputs": [
+        {
+          "name": "chen_night1_04",
+          "file": "assets/audio/opening/chen_night1_04.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-night1-05",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_night1_05",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "听到了吗？<#0.7#>现在，只有你能决定。<#0.8#>敲，还是不敲。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "听到了吗？ 现在，只有你能决定。 敲，还是不敲。",
+      "outputs": [
+        {
+          "name": "chen_night1_05",
+          "file": "assets/audio/opening/chen_night1_05.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-morning1-a",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_morning1_a",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "敲了。今夜是平安的。<#0.7#>第一夜，可以。记住这次的感觉。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "敲了。今夜是平安的。 第一夜，可以。记住这次的感觉。",
+      "outputs": [
+        {
+          "name": "chen_morning1_a",
+          "file": "assets/audio/opening/chen_morning1_a.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-morning1-b",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_morning1_b",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "没敲。今夜确实平安。<#0.7#>忍住了。好。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "没敲。今夜确实平安。 忍住了。好。",
+      "outputs": [
+        {
+          "name": "chen_morning1_b",
+          "file": "assets/audio/opening/chen_morning1_b.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-chen-morning1-leave",
+      "provider": "minimax-tts",
+      "purpose": "全新开篇v1陈伯对白：chen_morning1_leave",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "第二夜起，我不在了。<#0.8#>你自己听。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "第二夜起，我不在了。 你自己听。",
+      "outputs": [
+        {
+          "name": "chen_morning1_leave",
+          "file": "assets/audio/opening/chen_morning1_leave.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-ocean-waves-bed",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：ocean_waves_bed",
+      "payload": {
+        "text": "A quiet continuous loop of small gentle sea waves outside a coastal wooden watchtower at night. Distant wash and retreat, restrained natural low surf, no crashing breakers, no wind, no music, no voices, clean field recording. Smooth stable ambience with no sudden events.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 20,
+        "prompt_influence": 0.7,
+        "loop": true
+      },
+      "outputs": [
+        {
+          "name": "ocean_waves_bed",
+          "file": "assets/audio/opening/ocean_waves_bed.ogg",
+          "channels": 2,
+          "lufs": -21,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-wind-ambient",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：wind_ambient",
+      "payload": {
+        "text": "Quiet steady night breeze passing a coastal wooden tower. Soft diffuse air, very low intensity, no gusts, no whistles, no voices, no sea, no music. Seamless subtle environmental bed.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 16,
+        "prompt_influence": 0.7,
+        "loop": true
+      },
+      "outputs": [
+        {
+          "name": "wind_ambient",
+          "file": "assets/audio/opening/wind_ambient.ogg",
+          "channels": 2,
+          "lufs": -21,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-wind-window",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：wind_window",
+      "payload": {
+        "text": "One very soft short breath of air passing through a narrow wooden window crack, subtle night breeze, a small natural airy whoosh lasting under half a second, no music, no horror effects.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "wind_window",
+          "file": "assets/audio/opening/wind_window.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-footsteps",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：footsteps",
+      "payload": {
+        "text": "An older man in cloth shoes climbing dry stone steps into a wooden watchtower. Five slow measured footfalls, stone then timber, natural intimate footsteps with small cloth rustle, no metal, no voice, no background music.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "footsteps",
+          "file": "assets/audio/opening/footsteps.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-oar-single",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：oar_single",
+      "payload": {
+        "text": "A single wooden oar slowly dipping into calm harbour water twice. Slow even human rhythm, isolated wet blade entry, soft pull and separate dripping water, one rower. No other oars, no ambience, no voices, no music.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "oar_single",
+          "file": "assets/audio/opening/oar_single.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-seabird-flock",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：seabird_flock",
+      "payload": {
+        "text": "Three distant coastal seabirds calling over the sea at night, a brief natural flock sound with soft wing movement, clear recognisable seabird cries, no human voice, no music, no broad sea ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "seabird_flock",
+          "file": "assets/audio/opening/seabird_flock.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-dog-bark",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：dog_bark",
+      "payload": {
+        "text": "One distant village dog barking three times over two seconds. Familiar alert bark from inside a coastal village, then stops. Natural realistic field recording, not snarling, not aggressive, no voices or music.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "dog_bark",
+          "file": "assets/audio/opening/dog_bark.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-drum-hit",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：drum_hit",
+      "payload": {
+        "text": "One single strike of a large traditional Chinese wooden watch drum. Deep warm resonant skin and wooden body, one solid attack with a soft low tail, no other percussion, no rhythm, no music, no voices, dry close recording.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_hit",
+          "file": "assets/audio/opening/drum_hit.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-drum-reverb",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：drum_reverb",
+      "payload": {
+        "text": "Only a warm low wooden drum resonance decaying naturally in an old timber tower for two seconds. The strike has already happened: no new attack or impact, just a smooth deep fading resonant tail, no music, no voice.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drum_reverb",
+          "file": "assets/audio/opening/drum_reverb.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-bell",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：bell",
+      "payload": {
+        "text": "One low restrained bronze watch bell struck once, a rounded deep bronze tone and three second gentle decaying tail, no bright high pitch, no melody, no music, no voices.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "bell",
+          "file": "assets/audio/opening/bell.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "opening-v1-ui-alert",
+      "provider": "elevenlabs",
+      "purpose": "全新开篇v1音效：ui_alert",
+      "payload": {
+        "text": "One tiny very soft high wind chime ding, a gentle distant night wind chime. Single clean subtle high note, two tenths of a second, no multiple notes, no music, no ambience.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "ui_alert",
+          "file": "assets/audio/opening/ui_alert.ogg",
+          "channels": 1,
+          "lufs": -21,
+          "loop": false
+        }
+      ]
     }
   ]
 }

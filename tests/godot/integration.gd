@@ -89,24 +89,15 @@ func run():
 	await frames(5)
 	game.set_process(false)
 	game.world.set_process(false)
-	require(game.phase == "menu", "starts at title")
+	for i in range(500):
+		if game.opening.load_done: break
+		await process_frame
+	game.opening.set_process(false)
+	game.opening.advance(3.1)
+	require(game.opening.step == "title", "starts at the new opening title")
 	await capture("01-title")
-	button_with_text(game.menu, "登 上").pressed.emit()
-	require(game.phase == "preface" and not paused, "first play starts with the historical preface")
-	game.preface.set_process(false)
-	game.preface._advance(55)
-	game.preface.activate()
-	game.preface._advance(2)
-	game.prologue._tick(8)
-	require(game.phase == "prologue" and not paused and not is_instance_valid(game.overlay), "first play enters Chen Bo's story on the tower")
-	require(game.audio.narration.playing and game.world.mode == "prologue", "opening dialogue and world run together without preview menu")
-	await capture("02-prologue")
-	game.prologue.finish()
-	await frames()
-	require(game.phase == "night" and not paused, "opening leads directly into first watch")
-	require(not game.audio.narration.playing, "opening speech ends when the first watch starts")
-	# A known test seed makes assertions deterministic; test knowledge of threats
-	# is not evidence that a human can distinguish all the clues.
+	# Opening-v1 first-night branches are exercised by opening_v1.gd. Continue
+	# the established nine-night regression with a version-two run here.
 	game._start_run("native-integration")
 	game.audio._process(1.0)
 	var listening_bus = AudioServer.get_bus_index("Clue_sea")

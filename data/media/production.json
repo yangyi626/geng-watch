@@ -127,6 +127,36 @@
         "response_format": "task"
       },
       "supersedes": "dawn-breach-v1"
+    },
+    {
+      "name": "opening-v1-morning-peace",
+      "provider": "minimax",
+      "purpose": "新执行文档指定：第一夜平安早晨5秒，全新生成",
+      "payload": {
+        "model": "MiniMax-H3",
+        "content": [
+          {
+            "type": "text",
+            "text": "A single quiet five-second shot of an ordinary small early Ming coastal watch village in Ningcun, southeastern China. Painterly restrained blue and amber dawn, low timber houses, grey stone alley, wooden shutters, damp stone steps, thin cooking smoke slowly rising. A distant anonymous resident gently opens a wooden door as warm morning light reaches the lane. Eye-level fixed view, very slow natural movement, period commoner clothing, no face closeup. Intimate everyday peace after a night of watching. No grand palace, no combat, no modern objects, no writing, no text or subtitles, no watermark. Silent footage, no sound."
+          }
+        ],
+        "duration": 5,
+        "resolution": "768P",
+        "ratio": "16:9",
+        "generate_audio": false,
+        "response_format": "task"
+      }
+    },
+    {
+      "name": "opening-v1-morning-music",
+      "provider": "suno",
+      "purpose": "全新开篇第一夜平安清晨古琴竹笛音乐",
+      "payload": {
+        "model": "suno-v6",
+        "input_type": "10",
+        "mv": "chirp-v6",
+        "gpt_description_prompt": "Instrumental only, no vocals or chanting. Quiet intimate ancient Chinese guqin and soft bamboo flute duet, peaceful everyday dawn in a small coastal village after a night watch. Sparse plucked guqin with warm woody resonance, gentle breathy flute, a modest pentatonic melody at 60 BPM. Understated relief, ordinary human warmth, simple two instrument arrangement. Begin softly with a clean entry, build one tiny melodic phrase, fade to a natural quiet ending. A coherent twenty second cue with breathing room. No percussion, no epic orchestra, no electronic instruments, no modern pop, no sound effects, no sea or wind. Acoustic intimate recording, restrained dynamics."
+      }
     }
   ]
 }

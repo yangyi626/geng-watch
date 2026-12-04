@@ -1,0 +1,178 @@
+extends SceneTree
+## Full new-spec behavior: loading, optional refusal, mandatory practice and both first mornings.
+
+var game: Node
+var checks = 0
+var failed = false
+var shots = ""
+
+func _initialize():
+	call_deferred("run")
+	create_timer(100).timeout.connect(func(): printerr("OPENING FAIL: timeout"); quit(1))
+
+func require(value: bool, message: String):
+	checks += 1
+	if not value: failed = true; printerr("OPENING FAIL: "+message)
+
+func frames(n = 3):
+	for i in range(n): await process_frame
+
+func key(code: Key):
+	var e = InputEventKey.new()
+	e.physical_keycode = code
+	e.pressed = true
+	game._input(e)
+
+func picture(name: String):
+	if shots.is_empty(): return
+	await frames()
+	game.opening.view.layout()
+	await RenderingServer.frame_post_draw
+	require(root.get_texture().get_image().save_png(shots.path_join(name+".png")) == OK,"capture "+name)
+
+func finish_voice():
+	game.opening.sound.stop_speech()
+
+func until_step(id: String, max_seconds = 150.0):
+	var o = game.opening
+	var elapsed = 0.0
+	while o.step != id and elapsed < max_seconds:
+		o.advance(.1)
+		elapsed += .1
+	require(o.step == id,"reaches "+id)
+
+func decision():
+	var o = game.opening
+	o.new_opening()
+	o.skip()
+	o.advance(.35)
+	o.skip()
+	finish_voice()
+	o.strike()
+	o.advance(.1)
+	o.advance(2.6)
+	require(o.step == "choice","mandatory practice leads to the handover question")
+
+func report_path(alarm: bool):
+	var o = game.opening
+	o.title()
+	decision()
+	o.accept_watch()
+	o.advance(3.7)
+	require(o.step == "intro" and game.state.version == 3 and game.state.night == 1,"accept creates a new opening-v1 run")
+	await picture("05-first-night-entry")
+	o.advance(15.1)
+	require(o.step == "listen" and o.view.remaining <= 90 and o.world.at_window,"Chen Bo stays for the first watch")
+	require(o.view.skip.visible == false,"listening has no skip button")
+	o.skip()
+	require(o.step == "listen","Space cannot skip teaching")
+	o.advance(21)
+	require(o.oar_pending and not o.focused,"second sound waits for player focus")
+	o.focus_sea()
+	require(not o.oar_pending and o.focused,"player can focus the sea and replay the oar")
+	o.advance(20)
+	require(o.flags.has("dog"),"dog enters the lesson at the authored time")
+	await picture("06-companion-night")
+	if alarm:
+		o.strike()
+		require(o.step == "long" and o.alarm,"formal strike starts the long night")
+		until_step("morning",11)
+	else:
+		until_step("dawnrise",70)
+		require(o.step == "dawnrise","silence reaches the ten-second natural dawn")
+		until_step("morning",11)
+	require(o.step == "morning" and game.state.night == 2,"first night resolves once into morning")
+	require(game.state.trust == (67 if alarm else 72),"new-spec first-night trust")
+	require(WatchRules.alive(game.state).size() == 20,"teaching night preserves all twenty people")
+	require(WatchRules.validate_state(game.state),"new rules replay and validate")
+	await picture("07-new-morning-video")
+	until_step("report",6)
+	require(o.step == "report","five-second morning film leads to the ledger")
+	await picture("08-first-report-"+("alarm" if alarm else "quiet"))
+	o.advance(12)
+	require(o.step == "stone","stone appears after the ledger")
+	await picture("09-stone-choice")
+	o.stone_choice("send-home" if alarm else "teach")
+	require(game.state.stoneProgress == (0 if alarm else 1),"stone invitation advances only the offered chain")
+	require(game.state.stoneClosed == alarm,"sending Stone home closes this run's chain")
+	require(o.step == "departure" and o.world.leaving == 0,"Chen Bo leaves only after the morning event")
+	o.advance(8.1)
+	require(o.step == "gate2" and not o.view.actions.visible,"second-night entrance waits before offering entry")
+	await picture("10-next-night")
+	o.finish_to_night()
+	require(o.step == "gate2","early entry cannot skip the entrance title")
+	o.advance(10.1)
+	require(WatchStore.validate_session(WatchStore.load_run()),"new opening checkpoints can be loaded")
+	if not alarm:
+		o.finish_to_night()
+		await frames()
+		require(game.phase == "night" and game.state.night == 2,"explicit entry begins the second night")
+
+func run():
+	if not "geng-godot-test" in OS.get_user_data_dir(): quit(2); return
+	var args = OS.get_cmdline_user_args()
+	for i in range(args.size()):
+		if args[i] == "--capture-dir" and i+1 < args.size(): shots = args[i+1]
+	if not shots.is_empty(): DirAccess.make_dir_recursive_absolute(shots)
+	game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	for i in range(500):
+		if game.opening.load_done: break
+		await process_frame
+	game.set_process(false)
+	game.opening.set_process(false)
+	game.opening.advance(3.1)
+	var o = game.opening
+	require(o.load_done and o.step == "title","real resource loading ends on the new black title")
+	require(o.resources.size() == 26,"all twenty-six new media assets are loaded")
+	await picture("01-new-title")
+	key(KEY_SPACE)
+	require(o.step == "title","title itself is not skippable")
+	o.new_opening()
+	o.advance(6)
+	require(o.view.main.text.contains("洪"),"new vertical era card")
+	await picture("02-era")
+	o.advance(40)
+	require(o.view.halo,"halo begins during the final information card")
+	await picture("03-history-halo")
+	o.touch_light()
+	o.advance(1.1)
+	require(o.step == "handover","new one-second touch transition enters the coded tower")
+	o.advance(8.2)
+	require(o.sound.speaking == "chen_01_lamp","new exact lamp line begins at eight seconds")
+	await picture("04-code-tower")
+	key(KEY_SPACE)
+	require(o.stage == 3 and not o.practice_done,"skipping lands at the mallet without granting practice")
+	key(KEY_SPACE)
+	require(o.step == "handover" and not o.practice_done,"repeated skip cannot bypass the trial strike")
+	o.strike()
+	finish_voice()
+	o.advance(.1)
+	o.advance(2.6)
+	o.refuse_watch()
+	require(o.step == "refuse" and game.settings.refused_first,"refusal is persisted as its own ending")
+	o.advance(24.1)
+	require(o.refusal_done and o.view.main.text == "那人不会是你。","refusal reaches its last independent line")
+	key(KEY_SPACE)
+	require(o.step == "title","refusal returns only when the player asks")
+	o.new_opening()
+	game._pause_menu()
+	var before = o.age
+	o.advance(3)
+	require(o.age == before and paused,"pause freezes opening clock")
+	game._close_modal()
+	game.settings.pure_audio = true
+	o.apply_accessibility()
+	require(not o.world.visible,"pure listening removes scene imagery")
+	game.settings.pure_audio = false
+	await report_path(true)
+	await report_path(false)
+	var run = game.state.duplicate(true)
+	require(WatchRules.validate_state(run),"second-night save after the new first night validates")
+	for v in [1,2]:
+		var legacy = WatchRules.create_run("opening-compat",v)
+		legacy = WatchRules.resolve(legacy,false).state
+		require(WatchRules.validate_state(legacy),"old rules version%d remains loadable" % v)
+	print(JSON.stringify({"suite":"opening execution v1","checks":checks,"passed":not failed}))
+	if failed: game.audio.shutdown(); quit(1)
+	else: await game._quit()

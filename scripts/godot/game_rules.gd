@@ -31,15 +31,17 @@ static func story() -> Dictionary:
 	return _story
 
 static func create_run(seed_text: String = "", rules_version: int = 2) -> Dictionary:
-	if rules_version not in [1, 2]: return {}
+	if rules_version not in [1, 2, 3]: return {}
 	if seed_text.strip_edges().is_empty():
 		seed_text = "watch-%d-%d" % [Time.get_unix_time_from_system(), Time.get_ticks_msec()]
 	var people = story().RESIDENTS.duplicate(true)
 	for person in people:
 		person.alive = true
-	return {"version": rules_version, "seed": seed_text.strip_edges().left(200), "night": 1,
+	var run = {"version": rules_version, "seed": seed_text.strip_edges().left(200), "night": 1,
 		"trust": 70, "residents": people, "history": [], "stoneProgress": 0,
 		"falseStreak": 0, "finished": false, "endReason": null}
+	if rules_version == 3: run.stoneClosed = false
+	return run
 
 static func defense(trust_value) -> float:
 	if trust_value <= 0: return 0.0
@@ -55,7 +57,12 @@ static func person_alive(state: Dictionary, id: String) -> bool:
 
 static func night(state: Dictionary) -> Dictionary:
 	if state.finished: return {}
-	if state.version == 2: return _progression_night(state)
+	if state.version == 3 and state.night == 1:
+		var clues = []
+		for row in [[0,"bird","seabird_flock"],[20,"oar","oar_single"],[40,"dog","dog_bark"],[55,"oar","oar_single"]]:
+			clues.append({"id":"lesson-%d" % clues.size(),"at":row[0],"duration":3,"direction":"sea","kind":row[1],"sample":row[2],"vague":"海面传来一阵声音。","clear":"海鸟。" if row[1] == "bird" else ("木橹划水。" if row[1] == "oar" else "犬吠。"),"intensity":.6})
+		return {"number":1,"title":"初更","opening":"陈伯站在窗边，与你一同听着。","duration":90,"threat":0,"clues":clues,"directions":["sea"],"context":""}
+	if state.version >= 2: return _progression_night(state)
 	return _legacy_night(state)
 
 static func finale_threat(state: Dictionary) -> int:
@@ -144,12 +151,16 @@ static func _casualties(state, n: int, count: int, alarm: bool, rng: Seeded) -> 
 
 static func _morning(state, n: int, outcome: String, rng: Seeded) -> Dictionary:
 	var event = story().STONE_EVENTS.get(str(n), {})
-	if person_alive(state, "stone") and not event.is_empty() and state.stoneProgress == event.requires:
+	if person_alive(state, "stone") and not state.get("stoneClosed", false) and not event.is_empty() and state.stoneProgress == event.requires:
 		var result = event.duplicate(true)
 		result.erase("advanceChoice")
 		result.erase("requires")
 		result.selectedChoiceId = null
 		result.response = ""
+		if state.version == 3 and n == 1:
+			result.text = "一个少年躲在鼓楼柱后，手指在衣角上敲着什么。\n你回头，他急忙把手藏到背后。"
+			result.choices[0].label = "让他敲一下鼓沿"
+			result.choices[1].label = "让他先回家睡觉"
 		return result
 	var candidates = story().MORNING_POOLS[outcome].filter(func(e): return not e.has("actor") or person_alive(state, e.actor))
 	var picked = candidates[int(floor(rng.next() * candidates.size()))].duplicate(true)
@@ -185,6 +196,7 @@ static func resolve(input: Dictionary, alarm: bool, heard: Array = []) -> Dictio
 	var change = 0
 	if ndata.threat == 0 and alarm:
 		change = -(8 + int(floor(rng.next() * 5)) + int(state.falseStreak) * 4)
+		if state.version == 3 and ndata.number == 1: change = -3
 		state.falseStreak += 1
 	elif ndata.threat > 0 and alarm:
 		change = 0 if before == 0 else 5
@@ -206,9 +218,11 @@ static func resolve(input: Dictionary, alarm: bool, heard: Array = []) -> Dictio
 	var lost = state.residents.filter(func(p): return p.id in ids)
 	var saved = alive(state)
 	var outcome = ("false-alarm" if alarm else "quiet") if ndata.threat == 0 else ("breach" if not lost.is_empty() else "defended")
-	var account = _account(ndata, alarm, defend, lost, saved.size() if state.version == 2 else 20)
+	var account = _account(ndata, alarm, defend, lost, saved.size() if state.version >= 2 else 20)
 	if state.version == 2 and ndata.number == 1 and not alarm:
 		account = {"heading": "今晚平安，你守住了这一更。", "body": "那些响动是海鸟和浪声。你没有急着敲鼓，街坊安稳地睡到天亮。下一夜，留意水声之间的节拍。"}
+	if state.version == 3 and ndata.number == 1:
+		account = {"heading":"你敲了鼓。今夜平安。" if alarm else "你没有敲鼓。今夜平安。","body":"镇上有人被惊醒，少睡了半夜。" if alarm else ""}
 	var damage = []
 	for p in lost:
 		var line = "%s的屋门与沿街铺面受损。" % p.street
@@ -251,6 +265,7 @@ static func morning_choice(input: Dictionary, choice_id: String) -> Dictionary:
 	var event = story().STONE_EVENTS.get(str(int(report.night)), {})
 	if not event.is_empty() and event.id == morning.id and event.advanceChoice == choice_id and state.stoneProgress == event.requires and person_alive(state, "stone"):
 		state.stoneProgress = event.stage
+	if state.version == 3 and report.night == 1 and choice_id == "send-home": state.stoneClosed = true
 	return {"state": state, "report": report.duplicate(true)}
 
 static func ending(state: Dictionary) -> Dictionary:
@@ -299,7 +314,7 @@ static func validate_state(state) -> bool:
 	# JSON numbers are floats. Array membership distinguishes numeric types,
 	# while the supported-version comparison must accept 1.0 and 2.0 as well.
 	var rules_version = state.get("version")
-	if not (rules_version is int or rules_version is float) or (rules_version != 1 and rules_version != 2): return false
+	if not (rules_version is int or rules_version is float) or (rules_version != 1 and rules_version != 2 and rules_version != 3): return false
 	if not state.get("seed") is String or state.seed.is_empty() or state.seed.length() > 200: return false
 	if not state.get("history") is Array or state.history.size() > TOTAL_NIGHTS: return false
 	var replay = create_run(state.seed, int(state.version))

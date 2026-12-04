@@ -9,7 +9,8 @@ const LIMIT = 1048576
 const DEFAULTS = {"volume": .8, "ambience": .65, "effects": 1.0, "music": .4,
 	"dialogue": .85,
 	"mute": false, "waves": true, "large_text": false, "reduced_motion": false,
-	"low_quality": false, "tutorial_seen": false}
+	"low_quality": false, "tutorial_seen": false, "subtitles":true, "pure_audio":false,
+	"opening_hint_seen":false, "refused_first":false}
 static var last_error = ""
 
 static func read_json(path: String):
@@ -54,6 +55,7 @@ static func validate_session(data) -> bool:
 	if not data is Dictionary or data.get("format") != "geng-godot" or data.get("version") != 1: return false
 	if not WatchRules.validate_state(data.get("state")): return false
 	var s = data.get("session")
+	if s is Dictionary and s.get("phase") == "opening": return WatchOpening.valid_save(data)
 	if not s is Dictionary or s.get("phase", "") not in ["night", "long", "dawn", "ending"]: return false
 	if not s.has("focus") or s.focus not in ["", "west", "east", "sea", "town"]: return false
 	if not s.get("alarm") is bool or not s.get("heard") is Array: return false

@@ -71,6 +71,7 @@ var prologue: WatchPrologue
 var prologue_start_after = true
 var prologue_return: Dictionary = {}
 var preface: WatchPreface
+var opening: WatchOpening
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -85,7 +86,7 @@ func _ready():
 	_apply_settings()
 	get_viewport().size_changed.connect(_resize)
 	_resize()
-	_show_menu()
+	_launch_opening()
 	get_tree().auto_accept_quit = false
 	get_tree().root.close_requested.connect(_quit)
 
@@ -414,15 +415,26 @@ func _resize():
 		p.size = Vector2(minf(860, w - 48), h - 110)
 
 func _show_menu():
+	if is_instance_valid(opening):
+		opening.title()
+		return
+	_launch_opening()
+
+func _launch_opening(saved: Dictionary = {}):
 	_clear_prologue()
-	phase = "menu"
-	menu.show()
-	hud.hide()
-	cinema.hide()
-	black.hide()
-	ending_layer.hide()
-	world.set_mode("menu")
-	audio.set_mode("menu")
+	for layer in [menu,hud,cinema,black,ending_layer,toast]: layer.hide()
+	opening = WatchOpening.new()
+	ui.add_child(opening)
+	opening.setup(self,true,saved)
+
+func _clear_opening():
+	if is_instance_valid(opening):
+		opening.close()
+		opening.queue_free()
+	opening = null
+	world.camera.current = true
+	presentation.show()
+	grade.show()
 
 func _menu_start():
 	if not cached_save.is_empty():
@@ -457,6 +469,7 @@ func _clear_preface():
 	preface = null
 
 func _start_run(seed_text = ""):
+	_clear_opening()
 	_clear_prologue()
 	state = WatchRules.create_run(seed_text)
 	observations.clear()
@@ -676,6 +689,8 @@ func _show_ending():
 
 func _update_hud():
 	if state.is_empty() or ndata.is_empty(): return
+	caption.visible = settings.subtitles
+	caption_source.visible = settings.subtitles
 	top_label.text = "第%s夜  /  %s" % [NIGHT_WORDS[int(ndata.number) - 1], ndata.title]
 	trust_label.text = "信任 %d\n街坊 %d" % [state.trust, WatchRules.alive(state).size()]
 	progress.max_value = ndata.duration
@@ -773,6 +788,9 @@ func _session() -> Dictionary:
 		"focus": focus, "alarm": alarm, "heard": heard.duplicate(), "observations": observations.duplicate(), "focus_times": focus_times.duplicate()}
 
 func _persist():
+	if is_instance_valid(opening):
+		opening.checkpoint()
+		return
 	if state.is_empty() or phase not in ["night", "long", "dawn", "ending"]: return
 	var saved = WatchStore.envelope(state, _session())
 	save_ok = WatchStore.atomic_json(WatchStore.SAVE, saved)
@@ -780,9 +798,14 @@ func _persist():
 	else: cached_save = saved
 
 func _restore(saved: Dictionary):
+	if saved.get("session",{}).get("phase") == "opening":
+		_clear_opening()
+		_launch_opening(saved)
+		return
 	if not WatchStore.validate_session(saved):
 		_notify("存档无法读取。原存档未被替换。")
 		return
+	_clear_opening()
 	_clear_prologue()
 	state = saved.state.duplicate(true)
 	var session = saved.session.duplicate(true)
@@ -834,6 +857,7 @@ func _modal(id: String, title: String):
 	is_paused = true
 	get_tree().paused = true
 	cinema_video.paused = true
+	if is_instance_valid(opening): opening.view.movie.paused = true
 	audio.stop_audition()
 	if phase != "menu": _persist()
 	overlay = Control.new()
@@ -873,6 +897,7 @@ func _close_modal():
 	is_paused = false
 	get_tree().paused = false
 	cinema_video.paused = false
+	if is_instance_valid(opening): opening.view.movie.paused = false
 	audio.stop_audition()
 	if phase == "menu": audio.set_mode("menu")
 
@@ -882,12 +907,12 @@ func _pause_menu():
 	_text(overlay_body, "字幕、声音和光晕均已暂停。" if phase == "preface" else ("陈伯的声音和海风暂时停了。" if phase == "prologue" else "守夜、声音和晨间镜头均已暂停。"), 22, MUTED)
 	_button(overlay_body, "继续守望", _close_modal, true)
 	_button(overlay_body, "声音与画面", _show_settings)
-	if phase not in ["preface", "prologue"]:
-		_button(overlay_body, "回想陈伯的叮嘱", func(): _school(false))
+	if phase not in ["opening", "preface", "prologue"]:
+		if state.get("version",2) < 3: _button(overlay_body, "回想陈伯的叮嘱", func(): _school(false))
 		_button(overlay_body, "导出存档备份", _export_save)
 		_button(overlay_body, "导入存档备份", _import_panel)
 	_button(overlay_body, "返回题名", _return_menu)
-	_text(overlay_body, "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\n0 环听 · Space 敲鼓 · F 候声加速\nJ 手记 · L 街坊 · M 静音 · Esc 暂停", 19, MUTED)
+	_text(overlay_body, "Space 跳过对白与过场；试敲与第一夜聆听保留。\n轻触海面，靠近听；轻触鼓沿，试敲或落槌。\nM 静音 · Esc 暂停" if phase == "opening" else "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\n0 环听 · Space 敲鼓 · F 候声加速\nJ 手记 · L 街坊 · M 静音 · Esc 暂停", 19, MUTED)
 
 func _school(start_after: bool):
 	# This is an in-world memory, including when revisited from a paused watch.
@@ -942,7 +967,7 @@ func _show_settings():
 			settings[key] = value
 			_apply_settings())
 		overlay_body.add_child(slider)
-	for pair in [["mute", "静音（M）"], ["waves", "显示声音方向波纹"], ["large_text", "更大的文字"], ["reduced_motion", "减少镜头移动与闪烁"], ["low_quality", "轻量画面（推荐低配置设备）"]]:
+	for pair in [["subtitles", "字幕"], ["pure_audio", "纯粹听觉模式"], ["mute", "静音（M）"], ["waves", "显示声音方向波纹"], ["large_text", "更大的文字"], ["reduced_motion", "减少镜头移动与闪烁"], ["low_quality", "轻量画面（推荐低配置设备）"]]:
 		var key = str(pair[0])
 		var check = CheckButton.new()
 		check.text = pair[1]
@@ -959,6 +984,8 @@ func _show_settings():
 func _apply_settings():
 	audio.configure(settings)
 	world.set_quality(settings.low_quality, settings.reduced_motion)
+	if is_instance_valid(opening): opening.apply_accessibility()
+	elif is_instance_valid(presentation): presentation.visible = not settings.pure_audio
 	theme.default_font_size = 25 if settings.large_text else 21
 	_resize_text(ui)
 	WatchStore.atomic_json(WatchStore.SETTINGS, settings)
@@ -1000,6 +1027,9 @@ func _show_collection():
 	_modal("collection", "灯火集")
 	var found = WatchStore.read_json(WatchStore.COLLECTION)
 	if not found is Array: found = []
+	if "refused" in found:
+		_text(overlay_body,"那人不是我",29,GOLD)
+		_text(overlay_body,"海会照常涨落。只是鼓楼上的灯，是陈伯自己点的。",21)
 	for id in WatchRules.story().ENDINGS:
 		var ending = WatchRules.story().ENDINGS[id]
 		_text(overlay_body, ending.title if id in found else "尚未点亮", 29, GOLD if id in found else MUTED)
@@ -1019,6 +1049,10 @@ func _show_credits():
 func _return_menu():
 	_persist()
 	_close_modal()
+	if is_instance_valid(opening):
+		menu.hide()
+		opening.title()
+		return
 	cached_save = WatchStore.load_run()
 	menu.queue_free()
 	_build_menu()
@@ -1075,6 +1109,9 @@ func _notify(message: String):
 	ui.move_child(toast, ui.get_child_count() - 1)
 
 func _input(event):
+	if is_instance_valid(opening) and not is_instance_valid(overlay):
+		if opening.input_event(event): get_viewport().set_input_as_handled()
+		return
 	if phase == "preface" and is_instance_valid(preface) and not is_instance_valid(overlay):
 		var system_key = event is InputEventKey and event.physical_keycode in [KEY_ESCAPE, KEY_M]
 		if not system_key and preface.handle_input(event):
@@ -1118,6 +1155,9 @@ func _quit():
 	if closing: return
 	closing = true
 	set_process(false)
+	if is_instance_valid(opening):
+		opening.checkpoint()
+		_clear_opening()
 	_clear_preface()
 	if is_instance_valid(presentation): presentation.shutdown()
 	_persist()
@@ -1133,6 +1173,6 @@ func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if is_node_ready() and phase in ["night", "long", "dawn", "preface", "prologue"] and not is_paused: _pause_menu()
+		if is_node_ready() and phase in ["night", "long", "dawn", "opening", "preface", "prologue"] and not is_paused: _pause_menu()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		if is_node_ready(): _persist()
