@@ -75,6 +75,7 @@ var opening: WatchOpening
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_viewport().disable_3d = true
 	settings = WatchStore.settings()
 	cached_save = WatchStore.load_run()
 	world = WatchWorld.new()
@@ -432,7 +433,6 @@ func _clear_opening():
 		opening.close()
 		opening.queue_free()
 	opening = null
-	world.camera.current = true
 	presentation.show()
 	grade.show()
 
@@ -710,6 +710,10 @@ func _update_hud():
 	else:
 		status_label.text = "一夜一次。敲鼓即结束聆听；沉默则守到天明。" if not fast else "候声间隙 ×2；声音出现时自动恢复原速。"
 		_update_caption()
+	if state.get("version",2) >= 3 and state.night >= 2:
+		status_label.text = ""
+		caption_source.text = ""
+		caption.text = ""
 
 func _active_clues() -> Array:
 	if ndata.is_empty(): return []

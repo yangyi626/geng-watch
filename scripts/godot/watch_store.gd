@@ -10,7 +10,7 @@ const DEFAULTS = {"volume": .8, "ambience": .65, "effects": 1.0, "music": .4,
 	"dialogue": .85,
 	"mute": false, "waves": true, "large_text": false, "reduced_motion": false,
 	"low_quality": false, "tutorial_seen": false, "subtitles":true, "pure_audio":false,
-	"opening_hint_seen":false, "refused_first":false}
+	"opening_hint_seen":false, "refused_first":false, "refused_return_pending":false}
 static var last_error = ""
 
 static func read_json(path: String):

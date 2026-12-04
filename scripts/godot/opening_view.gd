@@ -31,6 +31,12 @@ var blackness = 1.0
 var primary: Button
 var ledger = false
 var columns: HBoxContainer
+var choice_second: Label
+var west_label: Label
+var halo_light: ColorRect
+var title_light: ColorRect
+var drum_wave: ColorRect
+var pulse_at = -10.0
 
 func setup(host: Node):
 	director = host
@@ -44,6 +50,8 @@ func setup(host: Node):
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(veil)
+	halo_light = glow()
+	title_light = glow()
 	movie = VideoStreamPlayer.new()
 	movie.expand = true
 	movie.show_behind_parent = true
@@ -52,6 +60,10 @@ func setup(host: Node):
 	add_child(movie)
 	movie.hide()
 	main = label(32)
+	choice_second = label(25)
+	west_label = label(19)
+	west_label.text = "◀ 西埠"
+	west_label.modulate.a = .5
 	columns = HBoxContainer.new()
 	columns.alignment = BoxContainer.ALIGNMENT_CENTER
 	columns.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -71,7 +83,23 @@ func setup(host: Node):
 	sea_button = button("▲ 海面",func(): director.focus_sea())
 	drum_button = button("",func(): director.strike())
 	wait_button = button("等天亮",func(): director.wait_until_dawn())
+	drum_wave = ColorRect.new()
+	drum_wave.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wave = ShaderMaterial.new()
+	wave.shader = load("res://shaders/opening_ripple.gdshader")
+	drum_wave.material = wave
+	add_child(drum_wave)
 	reset()
+
+func glow() -> ColorRect:
+	var node = ColorRect.new()
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material = ShaderMaterial.new()
+	material.shader = load("res://shaders/opening_radial.gdshader")
+	material.set_shader_parameter("tint",Color(.92,.56,.22))
+	node.material = material
+	add_child(node)
+	return node
 
 func label(font_size: int) -> Label:
 	var node = Label.new()
@@ -122,12 +150,13 @@ func choices(items: Array, vertical = false):
 		var b = button(item[0], item[1], row)
 		if item[0].contains("入") and vertical:
 			primary = b
+			b.add_theme_font_size_override("font_size",28)
 			b.mouse_entered.connect(func(): director.sound.effect("ui_alert",-20))
 			b.focus_entered.connect(func(): director.sound.effect("ui_alert",-20))
 
 func reset():
 	if is_instance_valid(columns): columns.hide()
-	for node in [main,lower,caption,corner,skip,actions,sea_button,drum_button,wait_button]:
+	for node in [main,choice_second,lower,caption,corner,skip,actions,sea_button,drum_button,wait_button]:
 		if is_instance_valid(node): node.hide(); node.modulate.a = 1
 	main.text = ""
 	lower.text = ""
@@ -179,6 +208,19 @@ func layout():
 	var w = size.x
 	var h = size.y
 	var large = 1.16 if director.game.settings.large_text else 1.0
+	west_label.position = Vector2(w*.08,h*.44)
+	west_label.size = Vector2(150,32)
+	west_label.visible = director.step == "handover" and director.world.shot == "oar"
+	var breath = .5 if director.game.settings.reduced_motion else .5-.5*cos(clock*PI)
+	halo_light.visible = halo and halo_touch < 0
+	halo_light.size = Vector2(w*.18,w*.18)*(1+breath*.08)
+	halo_light.position = Vector2(w*.5,h*halo_at)-halo_light.size*.5
+	halo_light.material.set_shader_parameter("strength",.26+breath*.08)
+	title_light.visible = director.step == "title" and is_instance_valid(primary)
+	if title_light.visible:
+		title_light.size = Vector2(250,95)
+		title_light.position = Vector2(w*.5,h*.49+24)-title_light.size*.5
+		title_light.material.set_shader_parameter("strength",.10+.05*(.5-.5*cos(clock*PI/2)))
 	columns.position = Vector2(w*.1,h*.18)
 	columns.size = Vector2(w*.8,h*.4)
 	columns.modulate.a = clampf(director.age/.5,0,1)
@@ -189,6 +231,12 @@ func layout():
 	lower.position = Vector2(w*.08,h*.60)
 	lower.size = Vector2(w*.84,h*.10)
 	lower.add_theme_font_size_override("font_size",roundi(20*large))
+	choice_second.position = Vector2(w*.12,h*.43)
+	choice_second.size = Vector2(w*.76,85)
+	choice_second.add_theme_font_size_override("font_size",roundi(25*large))
+	if director.step == "choice":
+		main.position.y = h*.24
+		main.size.y = h*.16
 	caption.position = Vector2(w*.09,h*.79)
 	caption.size = Vector2(w*.82,h*.15)
 	caption.add_theme_font_size_override("font_size",roundi(23*large))
@@ -203,6 +251,10 @@ func layout():
 	drum_button.position = Vector2(w*.5-72,h*.68-48)
 	drum_button.size = Vector2(144,106)
 	drum_button.custom_minimum_size = Vector2(144,106)
+	drum_wave.position = drum_button.position-Vector2(12,10)
+	drum_wave.size = drum_button.size+Vector2(24,20)
+	drum_wave.visible = clock-pulse_at >= 0 and clock-pulse_at < .3
+	drum_wave.material.set_shader_parameter("age",clock-pulse_at)
 	wait_button.position = Vector2(w*.5+100,h*.68-10)
 	wait_button.size = Vector2(140,45)
 	wait_button.custom_minimum_size = Vector2(140,45)
@@ -242,7 +294,7 @@ func _draw():
 	var breath = .5 if director.game.settings.reduced_motion else .5-.5*cos(clock*PI)
 	if boot_progress >= 0:
 		var center = viewport*.5
-		var r = viewport.x*.04
+		var r = viewport.x*.0625
 		draw_arc(center,r,0,TAU,80,Color(PAPER,.6),1.5,true)
 		draw_line(center+Vector2(-r,-r*.3),center+Vector2(r,-r*.3),Color(PAPER,.5),1,true)
 		draw_line(center+Vector2(-r*.7,r*.75),center+Vector2(-r*.9,r*1.2),Color(PAPER,.5),2,true)
@@ -262,27 +314,24 @@ func _draw():
 		if halo_touch >= 0:
 			if halo_touch < .3: draw_arc(center,radius*(1+halo_touch*18),0,TAU,96,Color(GOLD,(1-halo_touch/.3)*.5),2,true)
 		else:
-			for i in range(36,0,-1): draw_circle(center,radius*(1+i*.09),Color(.88,.55,.22,.003),true,-1,true)
 			draw_circle(center,radius,Color(.9,.61,.28,.85+.15*breath),true,-1,true)
 			for i in range(3): draw_arc(center,radius*(1.9+i*.9),0,TAU,96,Color(GOLD,.11-i*.035),1,true)
-	if director.step == "title" and is_instance_valid(primary):
-		var rect = primary.get_global_rect()
-		for i in range(16,0,-1): draw_ellipse_glow(rect.get_center(),Vector2(60+i*3,10+i*1.2),.005*(.5+breath))
 	if show_clock:
 		var center = Vector2(viewport.x-68,76)
 		draw_arc(center,25,-PI/2,TAU-PI/2,80,Color(PAPER,.16),2,true)
-		draw_arc(center,25,-PI/2,-PI/2+TAU*clampf(remaining/90,0,1),80,Color(PAPER,.8),2,true)
+		draw_arc(center,25,-PI/2,-PI/2+TAU*clampf(remaining/90,0,1),80,Color(GOLD if remaining <= 20 else PAPER,.8),2,true)
 	if drum_button.visible:
 		var center = drum_button.get_rect().get_center()
-		var speed = 2.0 if remaining <= 15 and show_clock else 1.0
+		var speed = 2.0 if remaining <= 20 and show_clock else 1.0
 		var glow = .5 if director.game.settings.reduced_motion else .5-.5*cos(clock*PI*speed)
 		draw_circle(center,48,Color(.13,.085,.045,.45),true,-1,true)
 		draw_arc(center,48,0,TAU,80,Color(GOLD,.45+glow*.3),2,true)
 		draw_arc(center,43,0,TAU,80,Color(GOLD,.25),1,true)
-		if remaining <= 15 and show_clock:
+		if remaining <= 20 and show_clock:
 			for i in range(18): draw_arc(center,54,i*TAU/18+clock*.15,i*TAU/18+clock*.15+.12,8,Color(GOLD,.5),1,true)
 		if show_mallet:
-			var swing = sin(clock*4)*.1 if director.age >= 8 and not director.practice_done else 0.0
+			var waiting = director.stage_age
+			var swing = sin((waiting-8)*TAU)*.10 if waiting >= 8 and waiting <= 9 and not director.practice_done else 0.0
 			var start = center+Vector2(35,36)
 			var end = center+Vector2(-30+sin(swing)*40,-30)
 			draw_line(start,end,Color("c9a574"),6,true)

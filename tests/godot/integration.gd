@@ -142,12 +142,12 @@ func run():
 	await capture("04-large-text-settings")
 	game._close_modal()
 	require(game.world.reduced_motion and game.world.low_quality, "accessibility settings reach world")
-	require(is_equal_approx(root.scaling_3d_scale, 0.7), "lightweight mode scales the 3D buffer")
+	require(root.disable_3d, "lightweight mode retains a2D-only viewport")
 	game.settings.large_text = false
 	game.settings.reduced_motion = false
 	game.settings.low_quality = false
 	game._apply_settings()
-	require(is_equal_approx(root.scaling_3d_scale, 1.0), "full quality restores native 3D resolution")
+	require(root.disable_3d, "full quality keeps the viewport2D")
 	await press(KEY_SPACE)
 	require(game.phase == "long" and game.black.visible and game.alarm, "space strikes once and blacks world")
 	require(game.audio.voices.is_empty(), "blackout stops clue voices")

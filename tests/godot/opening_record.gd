@@ -31,6 +31,9 @@ func run():
 	game.settings.effects = 1
 	game.settings.dialogue = .9
 	game.settings.music = .5
+	if variant == "return":
+		game.settings.refused_first = true
+		game.settings.refused_return_pending = true
 	game._apply_settings()
 	game.opening.set_process(false)
 	game.opening.age = 0
@@ -74,7 +77,9 @@ func _process(delta):
 				if o.age > 25: ending = true; finish()
 			"listen":
 				if o.oar_pending and o.age >= 23: o.focus_sea()
-				if variant == "alarm" and o.age >= 42 and not did_strike: did_strike = true; o.strike()
+				if o.age >= 28 and once("replay-oar"): o.focus_sea()
+				if variant == "alarm" and o.age >= 82 and not did_strike: did_strike = true; o.strike()
+				if variant == "return" and o.age >= 4: ending = true; finish()
 			"stone":
 				if o.age >= 5: o.stone_choice("send-home" if variant == "alarm" else "teach")
 			"gate2":
@@ -85,6 +90,6 @@ func _process(delta):
 func finish(success = true):
 	if not output.is_empty():
 		var file = FileAccess.open(output,FileAccess.WRITE)
-		file.store_string(JSON.stringify({"variant":variant,"seconds":age,"markers":markers,"passed":success,"fresh_assets":26,"first_night_trust":game.state.get("trust",70)}))
+		file.store_string(JSON.stringify({"variant":variant,"seconds":age,"markers":markers,"passed":success,"runtime_assets":28,"first_night_trust":game.state.get("trust",70),"scene":"2D"}))
 		file.close()
 	await game._quit()

@@ -134,7 +134,7 @@ func run():
 	require(game.preface.hint.modulate.a == 0, "start hint disappears within 0.2 seconds")
 	game.preface._advance(0.90)
 	require(game.phase == "preface" and game.world.mode == "prologue" and not game.audio.narration.playing, "lamp space emerges before Chen Bo speaks")
-	require(game.presentation.visible and game.grade.visible and not root.disable_3d, "warm reveal restores the original scene rendering")
+	require(game.presentation.visible and game.grade.visible and root.disable_3d, "warm reveal restores the original scene rendering")
 	await capture("06-warm-reveal")
 	game.preface._advance(0.9)
 	game.prologue.set_process(false)

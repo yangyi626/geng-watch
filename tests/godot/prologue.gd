@@ -74,7 +74,7 @@ func run():
 	await key(KEY_W)
 	game.prologue._tick(1)
 	require(game.prologue.stage == 2 and game.world.focus_direction == "sea", "looking at the sea continues the story")
-	require(game.audio.voices.any(func(v): return v.node.position == WatchAudio.POSITIONS.west), "oar sound comes from west before choosing it")
+	require(game.audio.voices.any(func(v): return v.node.position.x < root.get_visible_rect().size.x*.5), "oar sound comes from west before choosing it")
 	await key(KEY_A)
 	require(game.prologue.looked_at != "west", "player hears the western oar before the turn is offered")
 	await dialogue_passes()

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "assets": [
     {
       "name": "chen_01_lamp",
@@ -101,13 +101,11 @@
       "name": "chen_night1_04",
       "file": "assets/audio/opening/chen_night1_04.ogg",
       "provider": "minimax-tts",
-      "job": "opening-v1-chen-night1-04",
-      "source_reference": "geng-audio-d88a9aa326b7494e892b23642efe1e05",
-      "source_sha256": "78d14f7f1c8eb6538638b691c3310aba33183f6e091b8728e6e54ed441b03dfa",
-      "sha256": "49e7f4fdcfed1afd83b6d22a54022b00c223d1f24b0cc3e2acf01c1fe2f8a109",
-      "duration": 21.0,
-      "loop": false,
-      "transcript": "是威胁吗？ 镇上的狗。不是。 但你要记住，镇里的狗叫，和岸边的狗叫，不一样。 岸边的狗被脚步惊了，叫得急，不停。那时候就要注意了。"
+      "source_reference": "geng-audio-c7d23cb6185241f0a2bfa6a22b404616",
+      "source_sha256": "93b51847e32ba17fec58b83d46fcc1dd2b4c8e930338df2b9b5afff8f9210ac2",
+      "sha256": "65fa52938b1e712c3dee78f859927819a9a70d595679c4695c9213ad0ae1d7bd",
+      "duration": 23.4,
+      "transcript": "是威胁吗？ 镇上的狗。不是。 但你要记住：镇里的狗叫，和岸边的狗叫，不一样。 岸边的狗被脚步惊了，叫得急，停不下来。那时候就要注意了。"
     },
     {
       "name": "chen_night1_05",
@@ -226,13 +224,12 @@
     {
       "name": "dog_bark",
       "file": "assets/audio/opening/dog_bark.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v1-dog-bark",
+      "provider": "elevenlabs + local edit",
       "source_reference": "geng-audio-9ff182af4bd24695894a9a262bc648dd",
       "source_sha256": "77550a77dbf124b8f544dffb7b8df81d4d64bc9a4cd5558b5733a2951a5bd0de",
-      "sha256": "d2954c604a20558be9e3fa31cf11dcabaa77564b78776fe794dd88901cf66d33",
-      "duration": 2.0,
-      "loop": false
+      "sha256": "53fcec2dca51c4c68ac4bc0b2e11fb96dac42024f84dc39c0fc5170ba62b17cc",
+      "duration": 3.0,
+      "edits": "three distinct bark attacks, a longer pause, two distinct attacks; two isolated natural barks arranged at0.05,0.49,0.94,1.90,2.34s"
     },
     {
       "name": "drum_hit",
@@ -291,10 +288,29 @@
       "name": "morning_peace",
       "file": "assets/video/opening/morning_peace.ogv",
       "provider": "minimax",
-      "job": "opening-v1-morning-peace",
-      "source_sha256": "6fcce895766ec871c98964e1b20f62212440a37fff63bc0c7ab193af47a4e547",
-      "sha256": "5eb1044496c54f11157e1ed3668f40e1bc47a09d338d5a396a47470b9867ce76",
+      "source_reference": "geng-media-9be6795f99ab4b259787dfcb03b28e46",
+      "source_sha256": "323ec38beef9635b3e4c39158d1f844ca61326580c14786d7b2620c38a986d76",
+      "sha256": "a1c6f4162ed71d1b981754266eed13f64e241674656af990a00cfe9ed4ac2c45",
       "duration": 5.0
+    },
+    {
+      "name": "chen_return_after_refusal",
+      "file": "assets/audio/opening/chen_return_after_refusal.ogg",
+      "provider": "minimax-tts",
+      "source_reference": "geng-audio-1a29e4c763824baf895aa62a956be86a",
+      "source_sha256": "97d28ce4873d0595df6375880ccfc28d4322795006631a20fca1bc5fb05b5f7a",
+      "sha256": "eceef4dff8a46b1e59b6bbe5853832bf72f6338b25550daf1c50227d027cb2db",
+      "duration": 4.8,
+      "transcript": "昨夜的话，就当我没说。 灯还在。"
+    },
+    {
+      "name": "heartbeat",
+      "file": "assets/audio/opening/heartbeat.ogg",
+      "provider": "local authored sound",
+      "source_sha256": "d8fbf0b7a5a1896b0cc348c5928afbd64cd8d2631f644ac87a3e4313a772876b",
+      "sha256": "78cf4b9e4cc17d3f8dea711f104dc7b088b679e701d899de7f67a4ffe5e3c5cb",
+      "duration": 20.0,
+      "edits": "original damped two-part heart pulses accelerating65 to110BPM over20s; source code scripts/adopt_opening_2d.py"
     }
   ]
 }

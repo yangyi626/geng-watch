@@ -4,8 +4,8 @@ extends Node
 ## This class accepts audible cue attributes only; it never receives a threat value.
 
 const POSITIONS = {
-	"west": Vector3(-23, 5, -17), "sea": Vector3(0, 5, -30),
-	"east": Vector3(25, 5, -18), "town": Vector3(3, 3, 23)
+	"west": Vector2(-600, 0), "sea": Vector2(0, -250),
+	"east": Vector2(600, 0), "town": Vector2(0, 250)
 }
 var streams = {}
 var voices: Array = []
@@ -31,7 +31,7 @@ func shutdown():
 	# freeing the player leaves its active playback queued on the mixer.
 	set_process(false)
 	for player in get_children():
-		if player is AudioStreamPlayer or player is AudioStreamPlayer3D:
+		if player is AudioStreamPlayer or player is AudioStreamPlayer2D:
 			player.stop()
 			player.stream = null
 	voices.clear()
@@ -136,17 +136,17 @@ func set_soundscape(quiet: bool):
 func cue(data: Dictionary):
 	var sample = data.get("sample", data.kind)
 	if not streams.has(sample): return
-	var player = AudioStreamPlayer3D.new()
+	var player = AudioStreamPlayer2D.new()
 	# Web sample playback bypasses buses/effects. Stream mixing keeps the
 	# direction filters and ambience ducking consistent with desktop exports.
 	player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	player.stream = streams[sample]
 	player.bus = "Clue_" + data.direction
-	player.position = POSITIONS[data.direction]
-	player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	player.position = get_viewport().get_visible_rect().size*.5 + POSITIONS[data.direction]
+	player.attenuation = 0
+	player.max_distance = 20000
 	player.panning_strength = 1.25
 	player.volume_db = linear_to_db(float(data.intensity)) + 1.0
-	player.max_db = 3.0
 	add_child(player)
 	var offset = maxf(0, float(data.get("offset", 0)))
 	var repeating = data.kind not in ["voice", "whisper"]

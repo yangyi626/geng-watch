@@ -1215,6 +1215,114 @@
           "loop": false
         }
       ]
+    },
+    {
+      "name": "opening-2d-chen-night1-04",
+      "provider": "minimax-tts",
+      "purpose": "新2D分镜精确台词：chen_night1_04",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "是威胁吗？<#4#>镇上的狗。不是。<#0.6#>但你要记住：镇里的狗叫，和岸边的狗叫，不一样。<#0.5#>岸边的狗被脚步惊了，叫得急，停不下来。那时候就要注意了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "是威胁吗？ 镇上的狗。不是。 但你要记住：镇里的狗叫，和岸边的狗叫，不一样。 岸边的狗被脚步惊了，叫得急，停不下来。那时候就要注意了。",
+      "outputs": [
+        {
+          "name": "chen_night1_04",
+          "file": "assets/audio/opening/chen_night1_04.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-2d-chen-return-after-refusal",
+      "provider": "minimax-tts",
+      "purpose": "新2D分镜精确台词：chen_return_after_refusal",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "昨夜的话，就当我没说。<#0.6#>灯还在。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "昨夜的话，就当我没说。 灯还在。",
+      "outputs": [
+        {
+          "name": "chen_return_after_refusal",
+          "file": "assets/audio/opening/chen_return_after_refusal.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "opening-2d-dog-bark",
+      "provider": "elevenlabs",
+      "purpose": "新2D分镜音效：dog_bark",
+      "payload": {
+        "text": "A single distant village dog barking three times, a short pause, then two more barks. Exactly one familiar domestic dog, realistic natural sound recorded from a few houses away at night. Total three seconds. No growl, no other animals, no voices, no music, no ambient sea.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "dog_bark",
+          "file": "assets/audio/opening/dog_bark.ogg",
+          "channels": 1,
+          "lufs": -21
+        }
+      ]
+    },
+    {
+      "name": "opening-2d-heartbeat",
+      "provider": "elevenlabs",
+      "purpose": "新2D分镜音效：heartbeat",
+      "payload": {
+        "text": "A quiet low bass human heartbeat, organic restrained double beats. Begin slowly at 65 beats per minute and gradually accelerate to 110 beats per minute over twenty seconds. Isolated muted chest heartbeat, no music, no breathing, no loud scary impacts, no other sound effects. Soft and steady at first, rising tension near the end.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 20,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "heartbeat",
+          "file": "assets/audio/opening/heartbeat.ogg",
+          "channels": 1,
+          "lufs": -21
+        }
+      ]
     }
   ]
 }
