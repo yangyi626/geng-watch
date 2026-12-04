@@ -310,27 +310,35 @@ func _handover(beat = 0):
 			sound.focus_sea(2)
 			sound.say("chen_02_sea")
 		2:
-			shot("oar",.5)
-			sound.set_scene("harbor",.5)
+			shot("oar",WatchPresentation.SCENE_TRANSITION_SECONDS)
+			sound.set_scene("harbor",WatchPresentation.SCENE_TRANSITION_SECONDS)
 			# v5 lists rope as the harbor's only incidental, so retire the
 			# optional plank sound inherited from the broader v3 soundscape.
 			sound.timers.harbor_plank.stop()
-			view.west_label.text = "◀ 西埠"
-			sound.say("chen_03_oar")
+			flags["scene_ready_at"] = WatchPresentation.SCENE_TRANSITION_SECONDS
 		3:
-			shot("stick",1)
-			sound.set_scene("tower",.5)
-			view.drum_visible = true
-			view.drum_enabled = true
-			view.breathe(2)
-			view.lower.text = "轻触鼓沿，试试手感"
-			sound.say("chen_04_stick")
+			shot("stick",WatchPresentation.SCENE_TRANSITION_SECONDS)
+			sound.set_scene("tower",WatchPresentation.SCENE_TRANSITION_SECONDS)
+			flags["scene_ready_at"] = WatchPresentation.SCENE_TRANSITION_SECONDS
 		4:
 			shot("watch",1)
 			sound.tower_levels(-12)
 			sound.say("chen_05_duty")
 
 func _handover_tick():
+	var scene_ready_at = float(flags.get("scene_ready_at",0.0))
+	if stage in [2,3] and not flags.has("scene_ready"):
+		if stage_age+.00001 < scene_ready_at: return
+		flags["scene_ready"] = true
+		if stage == 2:
+			view.west_label.text = "◀ 西埠"
+			sound.say("chen_03_oar")
+		else:
+			view.drum_visible = true
+			view.drum_enabled = true
+			view.breathe(2)
+			view.lower.text = "轻触鼓沿，试试手感"
+			sound.say("chen_04_stick")
 	match stage:
 		0:
 			if stage_age >= maxf(8,sound.duration("chen_01_lamp")+2) and sound.speaking.is_empty(): _handover(1)
@@ -340,8 +348,8 @@ func _handover_tick():
 				view.choices([["再听一遍",replay],["我听清了",acknowledge]])
 			if flags.has("sea-ack") and sound.speaking.is_empty() and age >= flags["sea-ack"]: _handover(2)
 		3:
-			view.lower.modulate.a = clampf((3.3-stage_age)/.3,0,1)
-			if once("sway",8): view.sway()
+			view.lower.modulate.a = clampf((3.3-(stage_age-scene_ready_at))/.3,0,1)
+			if once("sway",scene_ready_at+8): view.sway()
 		4:
 			if stage_age >= sound.duration("chen_05_duty")+1 and sound.speaking.is_empty(): _choice()
 
@@ -508,6 +516,7 @@ func focus_sea():
 func strike():
 	if game.is_paused: return
 	if step == "handover" and stage == 3 and not practice_done:
+		if not flags.has("scene_ready"): return
 		practice_done = true
 		view.ripple()
 		sound.effect("drum_trial",-8)

@@ -16,7 +16,8 @@ var time = 0.0
 var last_tick = Time.get_ticks_msec()
 var last_pulse = 0.0
 var hit_time = -10.0
-var fade_duration = 1.05
+const SCENE_TRANSITION_SECONDS = 1.2
+var fade_duration = SCENE_TRANSITION_SECONDS
 var shot_tween: Tween
 var reveal_tween: Tween
 var revealing = false
@@ -32,7 +33,7 @@ const OPENING_SHOTS = {
 
 func opening_shot(id: String, seconds = 1.0):
 	var shot = OPENING_SHOTS[id]
-	fade_duration = .5 if id == "oar" else 1.0
+	fade_duration = SCENE_TRANSITION_SECONDS
 	_change(shot[0])
 	target_scale = shot[1]
 	target_anchor = shot[2]
@@ -163,17 +164,17 @@ func target_position(action: String) -> Vector2:
 func _notification(what):
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED]: last_tick = Time.get_ticks_msec()
 
-func _process(_delta):
-	var now = Time.get_ticks_msec()
-	var delta = maxf(0,(now-last_tick)/1000.0)
-	last_tick = now
+func _process(delta):
+	# Use the engine clock, shared with sound and fixed-frame recordings.
 	_shot()
 	var reduced = bool(game.settings.reduced_motion)
 	if not reduced: time += delta
 	fade = minf(1, fade+delta/maxf(.01,fade_duration))
 	if not revealing:
-		front.modulate.a = fade
-		back.modulate.a = 1.0-fade
+		front.modulate.a = smoothstep(0.0,1.0,fade)
+		# Keep the outgoing image opaque underneath. Fading both layers against
+		# black caused a dark dip halfway through the normal alpha composition.
+		back.modulate.a = 1.0 if fade < 1.0 else 0.0
 	var factor = 1.0 if reduced else 1.0-exp(-delta*1.6)
 	if game.phase != "opening":
 		shot_scale = lerpf(shot_scale,target_scale,factor)

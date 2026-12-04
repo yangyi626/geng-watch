@@ -45,24 +45,35 @@ try:
     status['binary_sha256']=hashlib.file_digest(exe.open('rb'),'sha256').hexdigest()
     env=os.environ.copy();env['GODOT_SILENCE_ROOT_WARNING']='1'
     env['XDG_DATA_HOME']=str(ROOT/'geng-godot-test-checks')
+    transitions=(ROOT/'scene_transitions.gd').exists()
     v5=(ROOT/'opening_v5.gd').exists()
     v3=(ROOT/'opening_v3.gd').exists()
-    test=ROOT/('opening_v5.gd' if v5 else ('opening_v3.gd' if v3 else 'opening_v1.gd'))
+    test=ROOT/('scene_transitions.gd' if transitions else ('opening_v5.gd' if v5 else ('opening_v3.gd' if v3 else 'opening_v1.gd')))
     run([str(exe),'--headless','--script',str(test)],'checks.log',env,timeout=120)
     status['checks']=result('checks.log');assert status['checks']['passed'];checkpoint()
     if not v5 and not v3 and (ROOT/'opening_2d.gd').exists():
         run([str(exe),'--headless','--script',str(ROOT/'opening_2d.gd')],'scene-audit.log',env,timeout=120)
         status['scene_audit']=result('scene-audit.log');assert status['scene_audit']['passed'];checkpoint()
     PUBLIC.mkdir(parents=True,exist_ok=True)
-    variants=['full','skip'] if v5 else (['quiet','alarm','refuse'] if v3 else ['quiet','alarm','refuse','return'])
+    variants=['transition'] if transitions else (['full','skip'] if v5 else (['quiet','alarm','refuse'] if v3 else ['quiet','alarm','refuse','return']))
     for variant in variants:
         info={'status':'rendering'};status['variants'][variant]=info;checkpoint()
         env['XDG_DATA_HOME']=str(ROOT/('geng-godot-test-record-'+variant))
         env['GENG_OPENING_VARIANT']=variant
         env['GENG_OPENING_RECORD_META']=str(ROOT/(variant+'.json'))
+        if transitions: env['GENG_FRAME_TELEMETRY']='1'
         raw=ROOT/(variant+'.avi')
+        started=time.monotonic()
         run(['xvfb-run','-a','-s','-screen 0 1280x720x24',str(exe),'--audio-driver','Dummy','--fixed-fps','24','--write-movie',str(raw),'--script',str(ROOT/'opening_record.gd')],variant+'-render.log',env,timeout=3600)
         meta=json.loads((ROOT/(variant+'.json')).read_text());assert meta['passed']
+        meta['render_wall_seconds']=time.monotonic()-started
+        if transitions:
+            live_env=env.copy()
+            live_env['XDG_DATA_HOME']=str(ROOT/'geng-godot-test-realtime')
+            live_env['GENG_OPENING_RECORD_META']=str(ROOT/'realtime.json')
+            run(['xvfb-run','-a','-s','-screen 0 1280x720x24',str(exe),'--audio-driver','Dummy','--max-fps','60','--script',str(ROOT/'opening_record.gd')],'realtime.log',live_env,timeout=240)
+            live=json.loads((ROOT/'realtime.json').read_text());assert live['passed']
+            status['realtime']=live.get('timing',{});checkpoint()
         temporary=PUBLIC/(variant+'.tmp.mp4');target=PUBLIC/(variant+'.mp4')
         run(['ffmpeg','-y','-v','error','-i',str(raw),'-c:v','libx264','-threads','4','-preset','fast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',str(temporary)],variant+'-encode.log')
         run(['ffmpeg','-v','error','-i',str(temporary),'-f','null','-'],variant+'-decode.log')

@@ -109,9 +109,9 @@ func _random_timer(id: String, low: float, high: float, gain: float, place: Stri
 			effect(id,gain,true)
 			timer.start(randf_range(low,high)))
 
-func fade(p: AudioStreamPlayer, gain: float, seconds: float):
+func fade(p: AudioStreamPlayer, gain: float, seconds: float, equal_power = false):
 	if not is_instance_valid(p): return
-	envelopes[p] = {"from":p.volume_db,"to":gain,"age":0.0,"duration":maxf(.001,seconds)}
+	envelopes[p] = {"from":p.volume_db,"to":gain,"age":0.0,"duration":maxf(.001,seconds),"equal_power":equal_power}
 
 func set_scene(id: String, seconds = 1.0):
 	var changed = scene != id
@@ -119,10 +119,10 @@ func set_scene(id: String, seconds = 1.0):
 	if filter_tween: filter_tween.kill()
 	focused = false
 	oar_auto = id == "harbor"
-	if not oar_auto: fade(oar,-80,seconds); oar_gap = -1
+	if not oar_auto: fade(oar,-80,seconds,true); oar_gap = -1
 	if changed:
 		for item in incidental:
-			if item.env and is_instance_valid(item.p): fade(item.p,-80,seconds)
+			if item.env and is_instance_valid(item.p): fade(item.p,-80,seconds,true)
 	for timer in timers.values():
 		timer.stop()
 		if timer.has_meta("scene") and timer.get_meta("scene") == id:
@@ -133,8 +133,8 @@ func set_scene(id: String, seconds = 1.0):
 	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("OpeningSea"),0,id == "tower")
 	sea_level = -16 if id == "dawn" else -14
 	wind_level = -18
-	_mix(seconds)
-	if oar_auto: replay_oar()
+	_mix(seconds,true)
+	if oar_auto: replay_oar(seconds if changed else 0.0)
 
 func start_preface():
 	stop_speech()
@@ -161,14 +161,14 @@ func cancel_preface():
 	wind_level = -14
 	_mix(.4)
 
-func _mix(seconds = 1.0):
+func _mix(seconds = 1.0, equal_power = false):
 	var duck = -3.0 if not speaking.is_empty() else 0.0
 	var sea_gain = sea_level+duck if scene in ["tower","dawn","preface"] else -80.0
 	var wind_gain = wind_level+duck if scene in ["tower","preface"] else -80.0
 	if hush_left > 0: sea_gain = -22; wind_gain = -22
-	fade(beds.sea,sea_gain,seconds)
-	fade(beds.wind,wind_gain,seconds)
-	fade(beds.harbor,harbor_level+duck if scene == "harbor" else -80,seconds)
+	fade(beds.sea,sea_gain,seconds,equal_power)
+	fade(beds.wind,wind_gain,seconds,equal_power)
+	fade(beds.harbor,harbor_level+duck if scene == "harbor" else -80,seconds,equal_power)
 
 func focus_sea(seconds = 2.0):
 	focused = true
@@ -239,11 +239,13 @@ func effect(id: String, gain: float, environment = false, pan = 0.0) -> AudioStr
 	event_log.append({"id":id,"at":clock,"gain":gain,"bus":bus})
 	return p
 
-func replay_oar():
+func replay_oar(fade_in = 0.0):
 	oar.stop()
-	oar.volume_db = -6
+	envelopes.erase(oar)
+	oar.volume_db = -80 if fade_in > 0 else -6
 	clue_pan.pan = -.35
 	oar.play()
+	if fade_in > 0: fade(oar,-6,fade_in,true)
 	oar_gap = -1
 
 func replay_sea():
@@ -296,7 +298,12 @@ func tick(delta: float):
 		if not is_instance_valid(p): envelopes.erase(p); continue
 		var e = envelopes[p]
 		e.age += delta
-		p.volume_db = lerpf(e.from,e.to,clampf(e.age/e.duration,0,1))
+		var progress = clampf(e.age/e.duration,0,1)
+		if e.equal_power:
+			var from_gain = db_to_linear(e.from)
+			var to_gain = db_to_linear(e.to)
+			p.volume_db = linear_to_db(maxf(.0001,sqrt(lerpf(from_gain*from_gain,to_gain*to_gain,progress))))
+		else: p.volume_db = lerpf(e.from,e.to,progress)
 		if e.age >= e.duration: envelopes.erase(p)
 	if not oar_auto and oar.playing and oar.volume_db <= -79: oar.stop()
 	for i in range(incidental.size()-1,-1,-1):
