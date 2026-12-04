@@ -43,6 +43,7 @@ var night_start_checkpoint = {}
 var direction_changes: Array = []
 var residents_service: DirectorResidents
 var generated_reactions: Array = []
+var morning_from = ""
 
 func setup(host: Node, boot = true, saved: Dictionary = {}):
 	game = host
@@ -197,6 +198,9 @@ func _tick(delta: float):
 			view.dawn_light = clampf(age/10,0,1)
 			if age >= 10: _morning()
 		"morning":
+			var blend = clampf(age/WatchPresentation.SCENE_TRANSITION_SECONDS,0,1)
+			if morning_from == "result": view.blackness = 1-blend
+			elif morning_from == "sunrise": view.dawn_light = 1-blend
 			if age >= WatchPresentation.SCENE_TRANSITION_SECONDS+3: _report()
 		"report": _report_tick()
 		"residents": _residents_tick()
@@ -619,6 +623,7 @@ func _quiet_dawn():
 
 func _morning():
 	if run.is_empty(): return
+	morning_from = step
 	var result = DirectorRules.resolve(run,alarm,rescue,missed_cue)
 	run = result.state
 	game.state = run
@@ -627,6 +632,10 @@ func _morning():
 	generated_reactions.clear()
 	residents_service.request(run,outcome)
 	_enter("morning")
+	# The outgoing night must keep its black/dawn veil while the paintings
+	# crossfade. Resetting that veil here exposed a one-frame night flash.
+	if morning_from == "result": view.blackness = 1
+	elif morning_from == "sunrise": view.dawn_light = 1
 	shot("morning",1.2)
 	ds.stop_tracks(1.2)
 	sound.stop_speech()
