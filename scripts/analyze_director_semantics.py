@@ -25,13 +25,17 @@ def main():
     parser.add_argument('--routes',nargs='+',required=True)
     parser.add_argument('--wait',action='store_true')
     parser.add_argument('--audio-only',action='store_true')
+    parser.add_argument('--model',default='gemini-2.5-flash')
+    parser.add_argument('--proxy')
+    parser.add_argument('--retry-provider-failure',action='store_true')
+    parser.add_argument('--concurrency',type=int,default=3)
     args=parser.parse_args()
     import sys
     key=sys.stdin.readline().strip()
     if not key: raise RuntimeError('Credential missing from stdin')
     root=args.root.resolve()
     root.mkdir(parents=True,exist_ok=True)
-    model='gemini-2.5-flash'
+    model=args.model
     status=dict(status='running',started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),routes={},model=model)
     lock=threading.Lock()
     mode='audio' if args.audio_only else 'semantic'
@@ -58,7 +62,17 @@ def main():
         if result_file.exists():
             old=json.loads(result_file.read_text())
             if old.get('source_sha256')==sha and old.get('coverage_complete'): return old
-        if identity.exists(): return dict(route=route,start=start,error='Existing request identity; reconcile retained response rather than repeat inference.')
+        if identity.exists():
+            previous=json.loads(result_file.read_text()) if result_file.exists() else {}
+            if not args.retry_provider_failure or previous.get('http_status') not in ['429','502','503','504']:
+                return dict(route=route,start=start,error='Existing request identity; reconcile retained response rather than repeat inference.')
+            # These are confirmed rejected inference requests, not uncertain
+            # generation jobs. Retain the original response and identity before
+            # one explicit recovery with a verified available analysis model.
+            history=directory/'provider-failure-history'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+            history.mkdir(parents=True,exist_ok=True)
+            for old in [identity,result_file,directory/f'{start:05d}.response.json']:
+                if old.exists(): old.replace(history/old.name)
         identity.write_text(json.dumps(dict(route=route,start=start,source_sha256=sha,status='submitted',submitted_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),model=model)))
         count=int(math.ceil(length-.001))
         prompt=f'''你是本次《更》视听检视中的一个测量工具。只观察这段实际录像的画面与实际声音，不接收工具，不执行其他任务。原片此片段起点为全片第{start}秒，时长{length:.3f}秒。请逐秒检查，共{count}项，second字段必须从0到{count-1}连续，表示本片段相对秒数。
@@ -69,12 +83,15 @@ def main():
         schema={'type':'OBJECT','properties':{'seconds':{'type':'ARRAY','items':{'type':'OBJECT','properties':{'second':{'type':'INTEGER'},'visual':{'type':'STRING'},'audio':{'type':'STRING'},'issues':{'type':'ARRAY','items':{'type':'STRING'}}},'required':['second','visual','audio','issues']}}},'required':['seconds']}
         media_part={'inlineData':{'mimeType':'audio/mp3' if args.audio_only else 'video/mp4','data':base64.b64encode(path.read_bytes()).decode()}}
         if not args.audio_only: media_part['videoMetadata']={'fps':1}
-        payload={'contents':[{'role':'user','parts':[{'text':prompt},media_part]}],'generationConfig':{'temperature':0,'maxOutputTokens':16000,'responseMimeType':'application/json','responseSchema':schema,'thinkingConfig':{'thinkingBudget':0}}}
+        thinking={'thinkingLevel':'minimal'} if model.startswith('gemini-3') else {'thinkingBudget':0}
+        payload={'contents':[{'role':'user','parts':[{'text':prompt},media_part]}],'generationConfig':{'temperature':0,'maxOutputTokens':16000,'responseMimeType':'application/json','responseSchema':schema,'thinkingConfig':thinking}}
         response_file=directory/f'{start:05d}.response.json'
         with tempfile.NamedTemporaryFile(mode='w',suffix='.json',delete=False,dir=directory) as temporary:
             json.dump(payload,temporary);request_path=Path(temporary.name)
         try:
-            process=subprocess.run(['curl','--disable','--silent','--show-error','--proto','=https','--max-time','180','--header','@-','--data-binary','@'+str(request_path),'--output',str(response_file),'--write-out','%{http_code}','https://api.openai-next.com/v1beta/models/'+model+':generateContent'],input='Authorization: Bearer '+key+'\nContent-Type: application/json\n',text=True,capture_output=True)
+            command=['curl','--disable','--silent','--show-error','--proto','=https','--max-time','180','--header','@-','--data-binary','@'+str(request_path),'--output',str(response_file),'--write-out','%{http_code}','https://api.openai-next.com/v1beta/models/'+model+':generateContent']
+            if args.proxy:command+=['--proxy',args.proxy]
+            process=subprocess.run(command,input='Authorization: Bearer '+key+'\nContent-Type: application/json\n',text=True,capture_output=True)
         finally: request_path.unlink(missing_ok=True)
         if process.returncode or process.stdout!='200':
             result=dict(route=route,start=start,error='Provider request failed; identity and response retained.',http_status=process.stdout)
@@ -104,7 +121,7 @@ def main():
             summary=json.loads((root/route/'summary.json').read_text())
             status['routes'][route]=dict(status='inspecting',clips=len(summary['clips']));checkpoint()
             work=[(route,c['start'],c['duration'],root/route/c['path']) for c in summary['clips']]
-            with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool: results=list(pool.map(inspect,work))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1,min(3,args.concurrency))) as pool: results=list(pool.map(inspect,work))
             combined=[]
             failures=[]
             for result in results:

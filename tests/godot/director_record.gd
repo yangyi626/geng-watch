@@ -20,6 +20,8 @@ var frame_delta = 0.0
 var frame_base = 0
 var failures: Array = []
 var logged_voice_events = 0
+var ending_finished_at = -1.0
+var tail_qa = false
 
 func _initialize(): call_deferred("run")
 func run():
@@ -30,6 +32,7 @@ func run():
 	test_fast = OS.get_environment("GENG_DIRECTOR_FAST") == "1"
 	pilot = OS.get_environment("GENG_DIRECTOR_PILOT") == "1"
 	realtime = OS.get_environment("GENG_DIRECTOR_REALTIME") == "1"
+	tail_qa = OS.get_environment("GENG_DIRECTOR_TAIL_QA") == "1"
 	root.size = Vector2i(1280,720)
 	root.borderless = true
 	root.position = Vector2i.ZERO
@@ -61,11 +64,16 @@ func _process(delta):
 		clock += dt
 		var o = game.opening
 		o.advance(dt)
+		if tail_qa and o.load_done and ending_finished_at < 0 and o.step != "ending":
+			o._end("refused")
+			o.age = 5+o.ending_pages.size()*8-1
 		while logged_voice_events < o.ds.director_events.size():
 			o.ds.director_events[logged_voice_events]["capture_frame"] = Engine.get_frames_drawn()-frame_base
 			logged_voice_events += 1
 		driver.tick()
 		if o.ending_done:
+			if ending_finished_at < 0: ending_finished_at = clock
+			if clock-ending_finished_at < 8: continue
 			if o.ending_id != route: failures.append("Route expected "+route+" got "+o.ending_id)
 			stopping = true
 			call_deferred("finish")
@@ -113,18 +121,11 @@ func sample():
 
 func finish():
 	var o = game.opening
-	var result = {"suite":"director-v7-full-route","passed":failures.is_empty(),"failures":failures,"route":route,"ending":o.ending_id,"seconds":clock,"frame_base":frame_base,"frame_count":Engine.get_frames_drawn()-frame_base,"wall_seconds":(Time.get_ticks_usec()-first_wall)/1000000.0,"wall_frame_ms":wall_frames,"seed":o.seed_override,"actions":driver.actions,"state":o.run,"journal":o.journal,"audio_events":o.sound.event_log,"director_audio_events":o.ds.director_events,"samples":seconds,"transitions":transitions,"capture_fps":0 if realtime else 24,"fast_logic_test":test_fast}
+	var result = {"suite":"director-v7-full-route","passed":failures.is_empty(),"failures":failures,"route":route,"ending":o.ending_id,"seconds":clock,"frame_base":frame_base,"frame_count":Engine.get_frames_drawn()-frame_base,"wall_seconds":(Time.get_ticks_usec()-first_wall)/1000000.0,"wall_frame_ms":wall_frames,"seed":o.seed_override,"actions":driver.actions,"state":o.run,"journal":o.journal,"audio_events":o.sound.event_log,"director_audio_events":o.ds.director_events,"samples":seconds,"transitions":transitions,"capture_fps":0 if realtime else 24,"fast_logic_test":test_fast,"tail_qa":tail_qa,"ending_page_hold_seconds":clock-ending_finished_at if ending_finished_at >= 0 else 0}
 	if not output.is_empty():
 		var file = FileAccess.open(output,FileAccess.WRITE)
 		file.store_string(JSON.stringify(result))
 	print(JSON.stringify({"suite":result.suite,"passed":result.passed,"route":route,"ending":o.ending_id,"seconds":clock,"actions":driver.actions.size(),"trust":o.run.get("trust",70),"alive":DirectorRules.alive(o.run).size() if not o.run.is_empty() else 20,"failures":failures}))
-	o.close()
-	driver = null
-	game._clear_opening()
-	if is_instance_valid(game.presentation): game.presentation.shutdown()
-	game.audio.shutdown()
-	game.queue_free()
-	await process_frame
-	await process_frame
-	await create_timer(.25).timeout
+	# Quit from the intact final page. Removing the view and awaiting frames
+	# here recorded empty teardown frames after the ending.
 	quit(0 if failures.is_empty() else 1)

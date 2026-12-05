@@ -25,7 +25,13 @@ def main():
         if not path.exists():raise FileNotFoundError(name)
         source=pcm(path);source-=source.mean()
         exact='capture_frame' in event
-        expected=(event['capture_frame']+data['frame_base'])/fps if exact else event['at']+(data.get('frame_base',8)/fps)
+        # UI button callbacks are deferred; the capture recorder sees such an
+        # event on its next update. Map the sound clock through the nearest
+        # rendered-frame sample, so both callback and timeline voices share
+        # the actual video PTS. The old polling frame was one frame late.
+        anchor=min(data['samples'],key=lambda s:abs(s['sound_clock']-event['at']))
+        frame_base=data.get('frame_base',0)
+        expected=(anchor['frame']+frame_base)/fps+event['at']-anchor['sound_clock']
         lo=max(0,expected-.6);hi=expected+.6
         segment=full[int(lo*rate):int(hi*rate)+len(source)]
         n=len(segment)+len(source)-1;nf=1<<(n-1).bit_length()
@@ -33,7 +39,7 @@ def main():
         k=int(np.argmax(np.abs(correlation)));part=segment[k:k+len(source)]
         co=float(np.dot(part,source)/np.sqrt(np.dot(part,part)*np.dot(source,source)))
         actual=lo+k/rate
-        results.append(dict(id=name,expected=expected,actual=actual,offset_ms=(actual-expected)*1000,correlation=co,basis='rendered frame' if exact else 'pilot engine clock estimate'))
+        results.append(dict(id=name,expected=expected,actual=actual,offset_ms=(actual-expected)*1000,correlation=co,basis='sound clock mapped through nearest rendered-frame PTS sample',polling_frame=event.get('capture_frame')))
     offsets=[r['offset_ms'] for r in results]
     spread=max(offsets)-min(offsets) if offsets else 0
     result=dict(route=data['route'],voices=results,offset_spread_ms=spread,minimum_correlation=min((r['correlation'] for r in results),default=1),passed=all(r['correlation']>.75 for r in results) and spread<1000/fps)
