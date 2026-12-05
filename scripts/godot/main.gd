@@ -1067,7 +1067,12 @@ func _show_credits():
 		if build_info is Dictionary and str(build_info.get("commit", "")).length() == 40:
 			source_url += "/tree/" + str(build_info.commit)
 	_button(overlay_body, "查看本版本完整源码", func(): OS.shell_open(source_url))
-	_text(overlay_body, Engine.get_license_text(), 16, MUTED)
+	_button(overlay_body,"引擎及第三方许可全文",_show_engine_licenses)
+
+func _show_engine_licenses():
+	_modal("engine-licenses","引擎及第三方许可")
+	_text(overlay_body,Engine.get_license_text(),16,MUTED)
+	_button(overlay_body,"返回制作与素材",_show_credits)
 
 func _return_menu():
 	_persist()

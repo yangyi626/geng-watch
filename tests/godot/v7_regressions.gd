@@ -253,6 +253,12 @@ func run_tests():
 	night(4)
 	o.strike()
 	check(game.phase=="opening" and o.step=="result" and game.presentation.time-game.presentation.hit_time<.8,"Director strike reaches the same timed 2D mallet drawing path")
+	game._show_credits()
+	var full_notice_visible = game.overlay_body.get_children().filter(func(n): return n is Label and n.text==Engine.get_license_text()).size()>0
+	check(not full_notice_visible,"credits summary does not append an entire English engine notice")
+	game._show_engine_licenses()
+	check(game.overlay_id=="engine-licenses","complete third-party notice remains accessible")
+	game._close_modal()
 	o.idle = 30
 	o._night_tick(0)
 	check(o.drowsy==0 and o.ds.drowsy_filter.cutoff_hz==20000,"quiet attentive listening is not penalized in the default mode")
