@@ -257,6 +257,12 @@ func run_tests():
 	o.strike()
 	o.dv.layout()
 	check(o.dv.mallet_layer.visible and o.dv.mallet_layer.z_index>o.dv.drum.z_index,"mallet is drawn above the active drum UI")
+	game._show_credits()
+	var full_notice_visible = game.overlay_body.get_children().filter(func(n): return n is Label and n.text==Engine.get_license_text()).size()>0
+	check(not full_notice_visible,"credits summary does not append an entire English engine notice")
+	game._show_engine_licenses()
+	check(game.overlay_id=="engine-licenses","complete third-party notice remains accessible")
+	game._close_modal()
 	o.idle = 30
 	o._night_tick(0)
 	check(o.drowsy==0 and o.ds.drowsy_filter.cutoff_hz==20000,"quiet attentive listening is not penalized in the default mode")
