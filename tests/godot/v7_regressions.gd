@@ -237,6 +237,19 @@ func run_tests():
 	check(not o.dv.mute_label.visible,"unmuting removes the persistent status")
 	night(3)
 	game.settings.doze = false
+	night(6)
+	o._event({"sound":"well_cry","gain":-14,"direction":"town"})
+	o.advance(.05)
+	check("救人" in o.view.caption.text and o.view.caption.visible,"audible well speech has its real transcript")
+	night(4)
+	o.clue_caption_until = -1
+	o._event({"sound":"weapons_distant","gain":-14,"direction":"east"})
+	o.advance(.05)
+	check("金属" in o.view.caption.text and not "敌" in o.view.caption.text,"optional captions describe sound without revealing threat")
+	game.settings.sound_captions = false
+	o.advance(.05)
+	check(not o.view.caption.visible,"sound-description captions can be turned off")
+	game.settings.sound_captions = true
 	o.idle = 30
 	o._night_tick(0)
 	check(o.drowsy==0 and o.ds.drowsy_filter.cutoff_hz==20000,"quiet attentive listening is not penalized in the default mode")

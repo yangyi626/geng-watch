@@ -5,6 +5,15 @@ extends WatchOpening
 const SAVE_FILE = "user://watch-director-v7.json"
 const LABELS = {"west":"◀ 西埠","sea":"▲ 海面","east":"▶ 东礁","town":"▼ 城里"}
 const NIGHT_WORDS = ["一","二","三","四","五","六","七","八","九"]
+const SOUND_WORDS = {
+	"oar_single":"湿木划水 · 慢而匀","oar_distant":"远处湿木划水","oar_tap":"远处另一道木声","oar_group":"几道橹声相叠 · 急而密",
+	"baby_cry":"断续婴啼","hush_voice":"有人低声哄着","dog_calm":"几声犬吠，停了一阵","dog_frantic":"急促连续的犬吠",
+	"night_heron":"一声夜鸟","seabird_flock":"几声参差的海鸟","footsteps_gravel":"砂石脚步","footsteps_running":"急促的脚步",
+	"footsteps_shore":"岸边的脚步","weapons_close":"近处金属碰擦","weapons_distant":"远处金属碰擦","well_splash":"井边水声",
+	"harbor_rope":"缆绳低响","harbor_water":"水拍木船","harbor_plank":"木板轻响","man_cough":"一声轻咳",
+	"woman_lure":"远处有人哭泣","whisper_group":"几个人的低语","door_open":"门轴轻响","water_drip":"稀疏水滴",
+	"ocean_irregular":"浪声里有不齐的拍点","muffled_boom":"闷沉的一声响"
+}
 var run: Dictionary = {}
 var dv: DirectorView
 var ds: DirectorAudio
@@ -30,6 +39,9 @@ var moon_target = ""
 var replay_notice_until = -1.0
 var read_pending = ""
 var read_delay = 0.0
+var clue_caption = ""
+var clue_caption_until = -1.0
+var clue_caption_voice = false
 var thought_age = 0.0
 var thought_lines: Array = []
 var thought_id = ""
@@ -189,7 +201,7 @@ func settings():
 		slider.custom_minimum_size.y = 32
 		slider.value_changed.connect(func(value): game.settings[setting]=value; game._apply_settings())
 		game.overlay_body.add_child(slider)
-	for pair in [["subtitles","字幕"],["pure_audio","纯粹听觉模式"],["mute","静音（M）"],["large_text","更大的文字"],["reduced_motion","减少镜头移动与闪烁"],["low_quality","轻量画面（关闭插画水面与灯光动画）"],["doze","困倦挑战：静置会漏听一条线索"]]:
+	for pair in [["subtitles","字幕"],["sound_captions","声音意象字幕"],["waves","方向声纹"],["pure_audio","纯粹听觉模式"],["mute","静音（M）"],["large_text","更大的文字"],["reduced_motion","减少镜头移动与闪烁"],["low_quality","轻量画面（关闭插画水面与灯光动画）"],["doze","困倦挑战：静置会漏听一条线索"]]:
 		var setting = str(pair[0])
 		var toggle = CheckButton.new()
 		toggle.text = pair[1]
@@ -513,6 +525,7 @@ func _event(event: Dictionary):
 		if is_instance_valid(p) and event.has("tail_gain"): sound.fade(p,event.tail_gain,sound.duration(id))
 		if is_instance_valid(p) and event.has("seconds"): sound.fade(p,-80,event.seconds)
 	if event.get("duck",false): sound.tower_levels(night_data.sea-6,night_data.wind,.7)
+	_describe_cue(id,direction)
 	if event.has("lesson"):
 		cue_index = event.lesson
 		latest_cue = id
@@ -524,6 +537,24 @@ func _event(event: Dictionary):
 			view.drum_enabled = false
 			sound.hush(4)
 	note("cue",id)
+
+func _describe_cue(id: String, direction: String):
+	if direction.is_empty(): return
+	var voice = spec.voices.get(id,"")
+	if clue_caption_voice and sound.clock < clue_caption_until and voice.is_empty(): return
+	var text = voice if not voice.is_empty() else SOUND_WORDS.get(id,"")
+	if text.is_empty(): return
+	clue_caption_voice = not voice.is_empty()
+	clue_caption = "［%s］%s"%[LABELS[direction].substr(2),text]
+	clue_caption_until = sound.clock+maxf(2.5,sound.duration(id))
+
+func advance(delta: float):
+	super.advance(delta)
+	if not load_done: return
+	if sound.text.is_empty() and sound.clock < clue_caption_until and step in ["night","well_choice"] and game.settings.subtitles and not game.settings.pure_audio:
+		if clue_caption_voice or game.settings.sound_captions:
+			view.caption.text = clue_caption
+			view.caption.show()
 
 func acknowledge():
 	if step != "night": super.acknowledge(); return

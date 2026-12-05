@@ -148,6 +148,7 @@ func layout():
 		lower.modulate.a = .6
 		caption.position.y = s.y*.87
 		actions.position.y = s.y*.50
+
 		sea_button.hide()
 	if director.step == "ending":
 		main.position.y = s.y*.10
@@ -174,3 +175,15 @@ func layout():
 		choice_second.position.y = s.y*.38
 		third.position.y = s.y*.49
 		lower.position.y = s.y*.64
+
+
+func _draw():
+	super._draw()
+	if not is_instance_valid(director) or director.step!="night" or not director.game.settings.waves or director.game.settings.pure_audio: return
+	for id in directions:
+		var strength = float(director.direction_light.get(id,0))
+		if strength <= .1 or not directions[id].visible: continue
+		var b = directions[id]
+		var center = b.position+b.size*.5
+		for i in range(2):
+			draw_arc(center,28+float(i)*9+5*(1-strength),0,TAU,40,Color(GOLD,strength*.16),1,true)
