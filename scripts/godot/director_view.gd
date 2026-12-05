@@ -9,6 +9,7 @@ var replay_button: Button
 var neutral_button: Button
 var next_button: Button
 var mute_label: Label
+var mallet_layer: Control
 var wash: ColorRect
 var sleepy: ColorRect
 var glyphs = []
@@ -47,6 +48,11 @@ func setup(host: Node):
 	add_child(next_button)
 	mute_label = label(17)
 	mute_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	mallet_layer = Control.new()
+	mallet_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mallet_layer.z_index = 2
+	add_child(mallet_layer)
+	mallet_layer.draw.connect(_draw_mallet)
 	thought = label(20)
 	tally = label(18)
 	tally.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -100,6 +106,9 @@ func layout():
 	super.layout()
 	if not is_instance_valid(wash): return
 	var s = get_viewport_rect().size
+	mallet_layer.size = s
+	mallet_layer.visible = director.step in ["trial_result","result"] and clock-ripple_at>=0 and clock-ripple_at<.7
+	mallet_layer.queue_redraw()
 	mute_label.visible = bool(director.game.settings.mute)
 	mute_label.text = "静音 · M 恢复"
 	mute_label.position = s*Vector2(.035,.10)
@@ -187,3 +196,18 @@ func _draw():
 		var center = b.position+b.size*.5
 		for i in range(2):
 			draw_arc(center,28+float(i)*9+5*(1-strength),0,TAU,40,Color(GOLD,strength*.16),1,true)
+
+func _draw_mallet():
+	var age = clock-ripple_at
+	if age<0 or age>=.7: return
+	var center = drum_rect.get_center()
+	var contact = smoothstep(0.0,.18,age) if age<.18 else 1-smoothstep(.18,.55,age)
+	if director.game.settings.reduced_motion: contact = 1
+	var alpha = 1-smoothstep(.45,.7,age)
+	var hand = center+Vector2(64,114)
+	var head = center+Vector2(0,-65+65*contact)
+	mallet_layer.draw_line(hand+Vector2(3,3),head+Vector2(3,3),Color(0,0,0,.5*alpha),11,true)
+	mallet_layer.draw_line(hand,head,Color(.34,.21,.1,alpha),8,true)
+	mallet_layer.draw_line(hand-Vector2(2,0),head-Vector2(2,0),Color(.57,.40,.22,alpha),2,true)
+	mallet_layer.draw_circle(head,13,Color(.24,.15,.08,alpha))
+	mallet_layer.draw_arc(head,10,.3,3.2,20,Color(.65,.46,.25,alpha),3,true)
