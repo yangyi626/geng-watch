@@ -136,6 +136,7 @@ def people(names=None):
             }
         )
     out = ROOT / ".local/review/abcd-r2-20261206"
+    out.mkdir(parents=True, exist_ok=True)
     old = (
         json.loads((out / "art-adoption.json").read_text())
         if (out / "art-adoption.json").exists()

@@ -6,7 +6,7 @@ import json, subprocess, re, hashlib, sys, os
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / ".local/review/abcd-r2-20261206/audio"
-OUT.mkdir(exist_ok=True)
+OUT.mkdir(parents=True, exist_ok=True)
 
 
 def measure(path, target=-21):
