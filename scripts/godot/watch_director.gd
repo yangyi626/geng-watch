@@ -859,10 +859,48 @@ func checkpoint(reason = ""):
 func load_director_save() -> Dictionary:
 	for path in [SAVE_FILE,SAVE_FILE+".bak"]:
 		var record = WatchStore.read_json(path)
-		if record is Dictionary and record.get("format") == "geng-director" and record.get("gate") in ["threshold","night"] and DirectorRules.valid(record.get("state")) and not record.state.finished:
+		if valid_record(record):
 			record.state = DirectorRules.normalize(record.state)
 			return record
 	return {}
+
+static func valid_record(record) -> bool:
+	if not record is Dictionary or record.get("format") != "geng-director" or record.get("version") != 7: return false
+	if record.get("gate") not in ["threshold","night"] or not DirectorRules.valid(record.get("state")): return false
+	var state = record.state
+	if state.finished or state.night > 9 or (record.gate == "threshold" and state.night != 9): return false
+	if state.history.size() != int(state.night)-1: return false
+	var expected = WatchRules.story().RESIDENTS.map(func(p): return p.id)
+	for p in state.residents:
+		if p.id not in expected or not p.get("role") is String or not p.get("street") is String: return false
+		if not (p.get("lostOn") is int or p.get("lostOn") is float) or p.lostOn < 0 or p.lostOn > 9: return false
+	for i in range(state.history.size()):
+		var report = state.history[i]
+		if not report is Dictionary or report.get("night") != i+1: return false
+		for field in ["title","body"]:
+			if not report.get(field) is String: return false
+		for field in ["alarm","rescue"]:
+			if not report.get(field) is bool: return false
+		if not report.get("lost") is Array: return false
+		for p in report.lost:
+			if not p is Dictionary or p.get("id") not in expected or not p.get("name") is String: return false
+	return true
+
+func export_record() -> Dictionary:
+	# Mid-watch backups use the same start-of-night checkpoint as Continue.
+	if run.is_empty() or run.finished: return load_director_save()
+	var state = night_start_checkpoint if step in ["night","night_entry","well_choice","result","sunrise"] and not night_start_checkpoint.is_empty() else run
+	var record = {"format":"geng-director","version":7,"state":state.duplicate(true),"gate":"threshold" if step=="threshold" else "night"}
+	return record if valid_record(record) else {}
+
+func import_record(record) -> bool:
+	if not valid_record(record): return false
+	var normalized = record.duplicate(true)
+	normalized.state = DirectorRules.normalize(record.state)
+	if not WatchStore.atomic_json(SAVE_FILE,normalized): return false
+	game._close_modal()
+	_resume(normalized)
+	return true
 
 func continue_saved():
 	var saved = load_director_save()
@@ -873,7 +911,7 @@ func continue_saved():
 	else: _enter_night()
 
 func _resume(saved: Dictionary):
-	if saved.get("format") == "geng-director" and DirectorRules.valid(saved.get("state")):
+	if valid_record(saved):
 		run = DirectorRules.normalize(saved.state)
 		game.state = run
 		if saved.gate == "threshold": _threshold()

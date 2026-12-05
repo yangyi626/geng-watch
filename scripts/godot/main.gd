@@ -1080,17 +1080,19 @@ func _return_menu():
 
 func _export_save():
 	_persist()
-	var data = WatchStore.envelope(state, _session())
+	var data = opening.export_record() if opening is WatchDirector else WatchStore.envelope(state, _session())
+	if data.is_empty(): _notify("目前没有可导出的守夜进度。"); return
 	var content = JSON.stringify(data, "  ")
+	var filename = "geng-director-v7.json" if opening is WatchDirector else "geng-save.json"
 	if OS.has_feature("web"):
-		JavaScriptBridge.download_buffer(content.to_utf8_buffer(), "geng-save.json", "application/json")
+		JavaScriptBridge.download_buffer(content.to_utf8_buffer(), filename, "application/json")
 		_notify("存档备份已交给浏览器下载。")
 		return
 	dialog = FileDialog.new()
 	dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 	dialog.access = FileDialog.ACCESS_FILESYSTEM
 	dialog.filters = PackedStringArray(["*.json ; 守夜存档"])
-	dialog.current_file = "geng-save.json"
+	dialog.current_file = filename
 	dialog.file_selected.connect(func(path):
 		var file = FileAccess.open(path, FileAccess.WRITE)
 		if file:
@@ -1106,13 +1108,17 @@ func _import_panel():
 	_text(overlay_body, "打开备份 JSON，粘贴其全部内容。确认通过后会替换本地进度；读取失败时保留原存档。", 21)
 	var edit = TextEdit.new()
 	edit.custom_minimum_size.y = 220
-	edit.placeholder_text = "粘贴 geng-save.json 的内容"
+	edit.placeholder_text = "粘贴 geng-director-v7.json 的内容" if opening is WatchDirector else "粘贴 geng-save.json 的内容"
 	overlay_body.add_child(edit)
 	_button(overlay_body, "校验并导入", func():
 		if edit.text.to_utf8_buffer().size() > WatchStore.LIMIT:
 			_notify("备份超过 1 MiB，无法导入。")
 			return
 		var data = JSON.parse_string(edit.text)
+		if opening is WatchDirector:
+			if opening.import_record(data): _notify("已恢复V7守夜进度；从本夜开头继续。")
+			else: _notify("备份格式或进度不完整，未替换当前存档。")
+			return
 		if not WatchStore.validate_session(data):
 			_notify("备份格式或进度不完整，未替换当前存档。")
 			return
