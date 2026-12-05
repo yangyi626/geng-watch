@@ -22,6 +22,7 @@ def main():
         target.mkdir(parents=True,exist_ok=True)
         target.chmod(0o755)
         safe=['summary.json','seconds.json','semantic-review.json','audio-review.json','alignment.json','author-review.json']
+        safe += [name for name in ['perception.json','music-review.json'] if (source/name).exists()]
         safe+=json.loads((source/'summary.json').read_text())['contact_sheets']
         for name in safe:
             dest=target/name
