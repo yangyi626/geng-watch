@@ -53,6 +53,12 @@ def main():
     source = out / '更_Godot4.7_对应源码.zip'
     subprocess.run(['git', 'archive', '--format=zip', '--prefix=Geng-Godot47-source/',
                     '-o', str(source), commit], cwd=ROOT, check=True)
+    with zipfile.ZipFile(source, 'a', zipfile.ZIP_DEFLATED) as package:
+        snapshot = {name.removeprefix('Geng-Godot47-source/'):
+                    hashlib.sha256(package.read(name)).hexdigest()
+                    for name in package.namelist() if not name.endswith('/')}
+        package.writestr('Geng-Godot47-source/SOURCE_VERSION.json', json.dumps(info, indent=2) + '\n')
+        package.writestr('Geng-Godot47-source/SOURCE_FILES.json', json.dumps(snapshot, indent=2) + '\n')
     packages.append(source)
     for package_path in packages:
         with zipfile.ZipFile(package_path) as package:
