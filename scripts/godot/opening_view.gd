@@ -388,4 +388,4 @@ func _draw():
 		for i in range(1,4): draw_arc(center,s.y*(.035+i*.022)*halo_scale,0,TAU,64,Color(AMBER,.22/float(i)),1,true)
 	if halo_touch >= 0 and halo_touch < .3:
 		draw_arc(Vector2(s.x*.5,s.y*halo_at),s.y*(.04+.28*halo_touch/.3),0,TAU,64,Color(AMBER,.5*(1-halo_touch/.3)),1,true)
-	if flash > 0: draw_rect(Rect2(Vector2.ZERO,s),Color(1,1,1,flash))
+	if flash > 0 and not director.game.settings.reduced_motion: draw_rect(Rect2(Vector2.ZERO,s),Color(1,1,1,flash))
