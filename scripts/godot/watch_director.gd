@@ -27,6 +27,7 @@ var well_decided = false
 var moon_until = -1.0
 var moon_notice_seen = false
 var moon_target = ""
+var replay_notice_until = -1.0
 var thought_age = 0.0
 var thought_lines: Array = []
 var thought_id = ""
@@ -426,6 +427,10 @@ func _night_tick(delta: float):
 	if run.night == 1 and view.remaining < 10: view.lower.text = ""
 	if run.night == 2 and night_elapsed >= 60: direction_light.west = maxf(0,(70-night_elapsed)/10)
 	_update_moon_controls()
+	_update_listen_controls()
+	if replay_notice_until >= 0 and age >= replay_notice_until:
+		view.lower.text = ""
+		replay_notice_until = -1
 	if moon_until >= 0:
 		dv.moon_glow = sin(PI*clampf((moon_until-night_elapsed)/3,0,1))
 		if night_elapsed >= moon_until:
@@ -497,8 +502,9 @@ func replay():
 		activity()
 
 func focus_at(direction: String):
-	if step != "night" or game.is_paused or direction not in night_data.directions or rescue: return
+	if step != "night" or game.is_paused or (not direction.is_empty() and direction not in night_data.directions) or rescue: return
 	activity()
+	if direction == focus_direction: direction = ""
 	if focus_direction != direction:
 		direction_changes.append(age)
 		direction_changes = direction_changes.filter(func(t): return age-t <= 3)
@@ -513,11 +519,25 @@ func focus_at(direction: String):
 	else:
 		sound.tower_levels(night_data.sea-3,night_data.wind,.5)
 		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("OpeningSea"),0,true)
-	if latest.has(direction):
-		var cue = latest[direction]
-		if not cue.get("ephemeral",false) and not cue.get("missed",false):
-			ds.replay_cue(cue,direction,cue.gain+2)
-			note("choice","relisten-"+cue.sound)
+	_update_listen_controls()
+
+func _update_listen_controls():
+	var active = step == "night" and run.night > 1 and not rescue
+	dv.replay_button.visible = active
+	dv.neutral_button.visible = active
+	dv.neutral_button.disabled = focus_direction.is_empty()
+	dv.replay_button.disabled = not latest.has(focus_direction) or latest[focus_direction].get("ephemeral",false) or latest[focus_direction].get("missed",false)
+	dv.replay_button.tooltip_text = "选择方向后，回听该方向最近的声音"
+
+func replay_focused():
+	if step != "night" or game.is_paused or rescue or not latest.has(focus_direction): return
+	var cue = latest[focus_direction]
+	if cue.get("ephemeral",false) or cue.get("missed",false): return
+	activity()
+	ds.replay_cue(cue,focus_direction,cue.gain+2)
+	view.lower.text = "回听 · "+LABELS[focus_direction].substr(2)
+	replay_notice_until = age+maxf(2,sound.duration(cue.sound))
+	note("choice","relisten-"+cue.sound)
 
 func focus_sea():
 	focus_at("sea")
@@ -984,6 +1004,8 @@ func input_event(event: InputEvent) -> bool:
 		if key == KEY_SPACE and step == "night": strike(); return true
 		if step == "night":
 			if key == KEY_Q: borrow_moon(); return true
+			if key == KEY_R: replay_focused(); return true
+			if key == KEY_0: focus_at(""); return true
 			var keys = {KEY_A:"west",KEY_W:"sea",KEY_D:"east",KEY_S:"town",KEY_1:"west",KEY_2:"sea",KEY_3:"east",KEY_4:"town"}
 			if keys.has(key): focus_at(keys[key]); return true
 	return super.input_event(event)

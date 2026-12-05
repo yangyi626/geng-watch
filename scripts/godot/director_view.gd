@@ -5,6 +5,8 @@ var directions = {}
 var moon_button: Button
 var thought: Label
 var tally: Label
+var replay_button: Button
+var neutral_button: Button
 var wash: ColorRect
 var sleepy: ColorRect
 var glyphs = []
@@ -35,6 +37,10 @@ func setup(host: Node):
 	moon_button.add_theme_font_size_override("font_size",27)
 	add_child(moon_button)
 	moon_button.hide()
+	replay_button = button("回听  R",director.replay_focused)
+	add_child(replay_button)
+	neutral_button = button("环听  0",func(): director.focus_at(""))
+	add_child(neutral_button)
 	thought = label(20)
 	tally = label(18)
 	tally.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -75,6 +81,8 @@ func reset():
 	if is_instance_valid(moon_button): moon_button.hide()
 	if is_instance_valid(thought): thought.text = ""
 	if is_instance_valid(tally): tally.text = ""
+	if is_instance_valid(replay_button): replay_button.hide()
+	if is_instance_valid(neutral_button): neutral_button.hide()
 	for letter in glyphs: letter.hide()
 	if is_instance_valid(torches): torches.emitting = false; torches.hide()
 	night_tint = Color.TRANSPARENT
@@ -112,6 +120,11 @@ func layout():
 	moon_button.size = s*Vector2(.18,.07)
 	moon_button.custom_minimum_size.x = 0
 	moon_button.modulate.a = .45
+	replay_button.position = s*Vector2(.02,.79)
+	neutral_button.position = s*Vector2(.02,.87)
+	for b in [replay_button,neutral_button]:
+		b.size = s*Vector2(.18,.06)
+		b.custom_minimum_size.x = 0
 	thought.position = s*Vector2(.20,.14)
 	thought.size = s*Vector2(.60,.10)
 	tally.position = s*Vector2(.63,.04)
