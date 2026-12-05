@@ -169,8 +169,17 @@ func button(value: String, action: Callable) -> Button:
 	b.add_theme_color_override("font_color",PAPER)
 	b.add_theme_color_override("font_hover_color",GOLD)
 	b.add_theme_color_override("font_pressed_color",PAPER)
-	for state in ["normal","hover","pressed","focus","disabled"]:
+	b.add_theme_color_override("font_disabled_color",Color(.55,.53,.48,.42))
+	for state in ["normal","disabled"]:
 		b.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	for state in ["hover","pressed","focus"]:
+		var box = StyleBoxFlat.new()
+		box.bg_color = Color(.78,.61,.35,.12 if state=="pressed" else .035)
+		box.border_color = Color(GOLD,.9 if state=="focus" else .4)
+		box.border_width_bottom = 2 if state=="focus" else 1
+		box.corner_radius_top_left = 2
+		box.corner_radius_top_right = 2
+		b.add_theme_stylebox_override(state,box)
 	b.custom_minimum_size = Vector2(220,45)
 	# A choice replaces its own controls. Finish input dispatch before removing
 	# the pressed button (Web otherwise calls can_process on a detached node).
