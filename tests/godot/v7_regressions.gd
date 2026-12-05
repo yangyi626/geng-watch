@@ -172,6 +172,15 @@ func run_tests():
 	check(o.ds.preview_player.stream.get_length()==o.sound.beds.sea.stream.get_length(),"audition uses the current ocean recording")
 	game._close_modal()
 	check(not is_instance_valid(o.ds.preview_player),"leaving settings stops the audition")
+	game.settings.large_text = false
+	o.apply_accessibility()
+	var normal_font = o.view.main.get_theme_font_size("font_size")
+	game.settings.large_text = true
+	game._apply_settings()
+	o.view.layout()
+	check(o.view.main.get_theme_font_size("font_size")>normal_font,"large text remains enlarged after active view layout")
+	game.settings.large_text = false
+	game._apply_settings()
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()

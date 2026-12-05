@@ -35,7 +35,7 @@ func setup(host: Node):
 			if director.hover_direction == direction: director.hover_direction = "")
 		directions[direction] = b
 	moon_button = button("☾",director.borrow_moon)
-	moon_button.add_theme_font_size_override("font_size",27)
+	set_text_size(moon_button,27)
 	add_child(moon_button)
 	moon_button.hide()
 	replay_button = button("回听  R",director.replay_focused)
@@ -145,13 +145,13 @@ func layout():
 	if director.step == "ending":
 		main.position.y = s.y*.10
 		main.size.y = s.y*.12
-		main.add_theme_font_size_override("font_size",40)
+		set_text_size(main,40)
 		choice_second.position.y = s.y*.23
 		choice_second.size.y = s.y*.13
-		choice_second.add_theme_font_size_override("font_size",20)
+		set_text_size(choice_second,20)
 		third.position.y = s.y*.40
 		third.size.y = s.y*.31
-		third.add_theme_font_size_override("font_size",27)
+		set_text_size(third,27)
 		lower.position.y = s.y*.78
 		lower.size.y = s.y*.09
 		actions.position.y = s.y*.90

@@ -264,7 +264,7 @@ func _history():
 	elif age >= 19.5 and age < 23.5:
 		stage = 3
 		_history_caption("这叫守望。",age-19.5,1,2.5,.5)
-	view.main.add_theme_font_size_override("font_size",35 if stage == 3 else 32)
+	view.set_text_size(view.main,35 if stage == 3 else 32)
 	if age >= 24: _invitation()
 
 func _history_caption(value: String, t: float, fade_in: float, hold: float, fade_out: float):
