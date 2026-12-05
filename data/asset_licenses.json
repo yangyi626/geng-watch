@@ -1,0 +1,958 @@
+{
+  "schema_version": 1,
+  "code_license": "AGPL-3.0-only",
+  "team_asset_license": "CC-BY-4.0",
+  "assets": [
+    {
+      "file": "assets/art/drum_ui.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "36cc0a0ce635389538c692273da73497e4561060ee0da33a5a5e09336404318f"
+    },
+    {
+      "file": "assets/art/harbor_dusk.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8579afd2647ae18a269cdc3185d2fcb7ef50a14a3ac52abd5de59f32254c1a90"
+    },
+    {
+      "file": "assets/art/tower_night.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "1ebab95037780c00b0fcc5888f95ec2a5a96b2959d861b198f3fcd8b0b4b9121"
+    },
+    {
+      "file": "assets/art/village_dawn.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "acfe1e19b114267a090bcf212bf4b0ad1a8083930c1c5a6be88bfd88ac77323a"
+    },
+    {
+      "file": "assets/audio/bell.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d3cfab9dc026f148f764de36b83eaaaa01d0fef30a1bf4e7785906fdefba738b"
+    },
+    {
+      "file": "assets/audio/bird.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "52ec8f2703fece0fd751e0b5cb5f844c6a4bd929ee2c4e4bfba7ebe366a6678a"
+    },
+    {
+      "file": "assets/audio/clues/dog_bark.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "261277186af71471a0db20956111efdc789d7b7bcac1a66143beb3dd74ac76ae"
+    },
+    {
+      "file": "assets/audio/clues/oar_distant.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "4bcca6f154910e610685d98e37ebff2d82a0640fd02870324da81482d3773754"
+    },
+    {
+      "file": "assets/audio/clues/oar_single.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7926947afb969a216d63c644f152cec57bbccddf280678e1be74234ef4e51ae3"
+    },
+    {
+      "file": "assets/audio/clues/seabird_flock.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "aedea8e1f4f47a05e3884bec7f213772cd0138606f10af7a68fd57706a1b1157"
+    },
+    {
+      "file": "assets/audio/dawn_breach_voice.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f3f359b347a8d75ac6484f417f1a8b751335bb25c43b014aca7548ee50279760"
+    },
+    {
+      "file": "assets/audio/dawn_defended_voice.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f3f0597b2ee73978b4d33bfd3c05262ec3185d5f4f6c83f042ed68181631dbd0"
+    },
+    {
+      "file": "assets/audio/dawn_false_alarm_voice.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "71219f8ff98f1d401f98851f394128b1c40af4473119cc1d04ecdcc0df3b3802"
+    },
+    {
+      "file": "assets/audio/dawn_music.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "291932d8e5bf8ee2e5d342e065e9853b46a63bfbac47e9f661ffea8ab6f79c2d"
+    },
+    {
+      "file": "assets/audio/dawn_quiet_voice.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e0c8f9da32dc51180acbf16b1dbdd1c8b9c639b77ac4c4c390684ec5b1c829dc"
+    },
+    {
+      "file": "assets/audio/dog.ogg",
+      "license": "CC-BY-SA-3.0",
+      "attribution": "Amada44",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg",
+      "changes": "mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized",
+      "sha256": "3fa27d2f2fdf952f863cc29080c443da19d3268e41e30c76a2cc52f042643834"
+    },
+    {
+      "file": "assets/audio/drum.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "88c05975dd8a2cbb3f0146888026024125493bff1ba6e90562a04cfa64e90c76"
+    },
+    {
+      "file": "assets/audio/ending_music.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "c4a560c5ac0337925c4695da7758367d287cd8691de62466f820792590bf86c3"
+    },
+    {
+      "file": "assets/audio/environment/dawn_broom.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d3de052054d0c12c9347fc0dec414cb43f00ac0e69a9dbb3d0e6600abfd4708b"
+    },
+    {
+      "file": "assets/audio/environment/dawn_bucket.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "853f6a16f258e2a221fb8da64c6bba5be95eaca0d78a47a3b9d7d44f2a831327"
+    },
+    {
+      "file": "assets/audio/environment/dawn_rooster.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ddc9f7b6fe01487514d29487f95b90a4a852ae68d330da6064b5d4bb038978a3"
+    },
+    {
+      "file": "assets/audio/environment/footsteps.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b2ba46390e8c69e1409d842fb841de4f16e0d9c9d5c2660035cf417b62274978"
+    },
+    {
+      "file": "assets/audio/environment/harbor_plank.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "dd9f6ccc9c7826c657ea1ffbbd6282a6781b8acf8743e1354b7ef1724a0c706d"
+    },
+    {
+      "file": "assets/audio/environment/harbor_rope.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "0188b4f95c1e8e8261b436ef6a28838dbdfa4a2806d0e78561f67644bbae5cd5"
+    },
+    {
+      "file": "assets/audio/environment/harbor_water.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ba0ff548b9a425d823ce4a7386ddfd560ec8d55d61d993600e86d2882cb28f6d"
+    },
+    {
+      "file": "assets/audio/environment/ocean_waves_bed.ogg",
+      "license": "CC0-1.0",
+      "attribution": "L.Finck",
+      "source_url": "https://freesound.org/people/L.Finck/sounds/636552/",
+      "changes": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized",
+      "sha256": "93f6bc64d9f7b498f6d4c695d6fa79a9d53dab6cf7cfbbee965bfd53da63703b"
+    },
+    {
+      "file": "assets/audio/environment/tower_beam.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d5d42dbf26ff22b6aa5e6266170997ff93aaf43e0977f6ce42688a1cc17b238a"
+    },
+    {
+      "file": "assets/audio/environment/tower_flame.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "abe432a397e42f082db65bebe9d8ee53bde95bc6fbb88c2b89d1652dd69fda11"
+    },
+    {
+      "file": "assets/audio/environment/wind_soft.ogg",
+      "license": "CC0-1.0",
+      "attribution": "dhallcomposer",
+      "source_url": "https://freesound.org/people/dhallcomposer/sounds/697217/",
+      "changes": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized",
+      "sha256": "126885328a74a0dc46dd564a24b971decfc7db38fdfbc49b0c97ab5b574d97ab"
+    },
+    {
+      "file": "assets/audio/first_watch_voice.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f3e06543c5b2c54020edafa653eaf83cb0b0b63dd908824871134bfce570ab42"
+    },
+    {
+      "file": "assets/audio/metal.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "dd00e1a41422735343574f00a2e42211f0a9acb979e59ea723bbf6f8b5fb01bd"
+    },
+    {
+      "file": "assets/audio/music/guqin_open.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6480907c48e3d910841d71c098d8c4631d9c930eae8034007171081b28d67381"
+    },
+    {
+      "file": "assets/audio/music/guqin_tension.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "fc1055be5b0f223f7de8c65e3d21402bfd20d9daf96e82357d685346e2f059b6"
+    },
+    {
+      "file": "assets/audio/oar.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7d1b7f4e61e5cfb88944e20a5467d6122ef9a7cd46b2f0b3e70e2b61f147f7b3"
+    },
+    {
+      "file": "assets/audio/oar_group.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "fdb98c3d7e85ae2ec026364a82517064e12c773d60f987020b14fafb9f007790"
+    },
+    {
+      "file": "assets/audio/opening/bell.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "1489d572c77e315d63ece2a33e2c214612e9a6ba2bbd14ab77a6259bcd28bd65"
+    },
+    {
+      "file": "assets/audio/opening/chen_01_lamp.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8c10801e172f5098dcbf2a151dd6e506cb0e9da0c7b19d597b15561269ba16f5"
+    },
+    {
+      "file": "assets/audio/opening/chen_02_sea.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "af3044c9c75f8882b7e68fb223c9ed6aea8dd377c0ed8643e93eaa87ef384589"
+    },
+    {
+      "file": "assets/audio/opening/chen_02_sea_end.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "bb867208f969fd82631ebc728441172ba93cefacf1f669306a99f8cec27086ac"
+    },
+    {
+      "file": "assets/audio/opening/chen_03_oar.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "92b9f47f9d82478a5ceb60b4b09fb7d3c63743a3e69eb37985b9e7f31f504ca3"
+    },
+    {
+      "file": "assets/audio/opening/chen_04_stick.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "35cc3f092845fa67e7032bfa8f66e8e2a4416792847b2ea8287553398a710f4d"
+    },
+    {
+      "file": "assets/audio/opening/chen_05_duty.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e9f001e15143713d510f702dd6fe2abe35691a93166ef0f3c612fddb89f21179"
+    },
+    {
+      "file": "assets/audio/opening/chen_morning1_a.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "0704fc845631b60c428749de2c40d9583b94bdfc966e7c524b5ac8c37ea9197a"
+    },
+    {
+      "file": "assets/audio/opening/chen_morning1_b.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "59398c976a4485e1dc736529f7d5c10bbf21a50b930d25a5a1947e422add9ae3"
+    },
+    {
+      "file": "assets/audio/opening/chen_morning1_leave.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a0cd90952fda409612ae97f71372bdc212bad162186c4d13ed561a0051a6ded2"
+    },
+    {
+      "file": "assets/audio/opening/chen_night1_01.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "116c6cab03699fa0375cfebf8040580ef560311ef82dd7ef3d4e5bee84ad5980"
+    },
+    {
+      "file": "assets/audio/opening/chen_night1_02.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7e5b2c81598246464507953af50d6eb4ef2734177e2797fbeefdfec5650b68d5"
+    },
+    {
+      "file": "assets/audio/opening/chen_night1_03.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e907837c448e63bfca7fa62a73f0c0701909df5b473852464cfa25d591435892"
+    },
+    {
+      "file": "assets/audio/opening/chen_night1_04.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "30261886bc13790c30f9f986536b885bf56cc133e5f2aee63e7b3aa4fdc63f03"
+    },
+    {
+      "file": "assets/audio/opening/chen_night1_05.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a853c6c9e21c0e9d678213e014d06675116f2fe42a4e13b0e403da53e8785a60"
+    },
+    {
+      "file": "assets/audio/opening/chen_return_after_refusal.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "eceef4dff8a46b1e59b6bbe5853832bf72f6338b25550daf1c50227d027cb2db"
+    },
+    {
+      "file": "assets/audio/opening/dog_bark.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "53fcec2dca51c4c68ac4bc0b2e11fb96dac42024f84dc39c0fc5170ba62b17cc"
+    },
+    {
+      "file": "assets/audio/opening/drum_hit.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3b309b22babd9f77187ffd98b67a30dfec0d327dda3d11d7bc25db1704c53c4f"
+    },
+    {
+      "file": "assets/audio/opening/drum_reverb.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "85e17502e29ce5b2744f759f746a42a02cc46b566e946587133250aa9d833f3c"
+    },
+    {
+      "file": "assets/audio/opening/footsteps.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b2ba46390e8c69e1409d842fb841de4f16e0d9c9d5c2660035cf417b62274978"
+    },
+    {
+      "file": "assets/audio/opening/heartbeat.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "78cf4b9e4cc17d3f8dea711f104dc7b088b679e701d899de7f67a4ffe5e3c5cb"
+    },
+    {
+      "file": "assets/audio/opening/music_morning_peace.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "79496810e45e10057f2da329a29bec56484b3797535ea6ff51c85ee7b9f8d6cd"
+    },
+    {
+      "file": "assets/audio/opening/oar_single.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "be07c6357f012abdbbde6958493564f722c095803fc1763f80b2940b1b12cdec"
+    },
+    {
+      "file": "assets/audio/opening/ocean_waves_bed.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "980e3302b578b35bee891a97305d282d0c2cfa349dd2cf41b648dbcf1ff1200e"
+    },
+    {
+      "file": "assets/audio/opening/seabird_flock.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "88846187d3abcc5525483f6c75b885d93efbc6c6b721ccd4e4c9cd0e6c155f1b"
+    },
+    {
+      "file": "assets/audio/opening/ui_alert.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "fffa4cdb5e3d18e886f4da58e770da612f8316c25978ed10ec79c8326605b158"
+    },
+    {
+      "file": "assets/audio/opening/wind_ambient.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "0334e7dc320b4dd05db8532fa2a8e971a1578d8181c1fcd4fc7ecc7f38f9e4a9"
+    },
+    {
+      "file": "assets/audio/opening/wind_window.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "05674a7729fa646de8cb55bb8c576035ca8d3d958a6759630f4113110321e902"
+    },
+    {
+      "file": "assets/audio/prologue_arrival.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "879e09d62a2dd0956317d4cdcd7ae06dcb94e722123501629dc0aea25cf2b157"
+    },
+    {
+      "file": "assets/audio/prologue_departure.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "66743b56f971ae080ec47b862a2cb0ad632fd6770efa7a34d46f0c964d7ddd1a"
+    },
+    {
+      "file": "assets/audio/prologue_drum.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e1f1a831569794b12cb2657f2a3525049d8193ac56efcc7d3e053f49f5ac23b1"
+    },
+    {
+      "file": "assets/audio/prologue_oar.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "57dd14974cc2813db947eab184acfc668907d19fcab7a2a0a8c1fb29bc29e44f"
+    },
+    {
+      "file": "assets/audio/prologue_sea.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "cbcbec7e39cd19ee3254a215bb04275a401447ebf4be08640fe73988448a6e9c"
+    },
+    {
+      "file": "assets/audio/sea_bed.ogg",
+      "license": "CC-BY-3.0",
+      "attribution": "mnalis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus",
+      "changes": "mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized",
+      "sha256": "bd8bee84df7936f92ae550843b0b6cbf3be3671444b2be5d1e9a4dad2e77fe96"
+    },
+    {
+      "file": "assets/audio/steps.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "Gravity Sound",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3",
+      "changes": "mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized",
+      "sha256": "9606d0f75db555e404c8903e03fb29b31cb6d522f4853c285bf0a2280c1b98a4"
+    },
+    {
+      "file": "assets/audio/surf.ogg",
+      "license": "CC-BY-3.0",
+      "attribution": "mnalis",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus",
+      "changes": "mono, resampled 44.1 kHz, 70–8500 Hz band limit, trimmed, faded/loop crossfade, peak normalized",
+      "sha256": "d7a178c83070aa9fdb66c31d9557a17496891457367c1735b7fd18f1417864d5"
+    },
+    {
+      "file": "assets/audio/ui/drum_far.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "0bd17fc378f9f5e8d76b96b786e3c6d3f4c508b30b0c7a69f43a4abc91ae0e08"
+    },
+    {
+      "file": "assets/audio/ui/drum_hit.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a79c3f95ebe4cd06f676196c90fef1ddfcb60cee935a254388d157d754263d9a"
+    },
+    {
+      "file": "assets/audio/ui/drum_hit_v3.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "487e5a5f9d294d71f0205989ad57fe1c22b2aa9a814163582060fe52ea179569"
+    },
+    {
+      "file": "assets/audio/ui/drum_mid.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "69447f3eb123ab4b5bd5aaf1cca34abec422ea9501bfe298b847662a3009c1aa"
+    },
+    {
+      "file": "assets/audio/ui/drum_near.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "86df7bf3206d2bb6cf2bdda7caf6389a60d2ac1ab861a218a4f14614a5fcaaf8"
+    },
+    {
+      "file": "assets/audio/ui/drum_reverb.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "78f29c0abf4ee71392c984591db8e5c9872faa4b33d0e37da2ee7b5e1bc95ad2"
+    },
+    {
+      "file": "assets/audio/ui/drum_trial.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ecdb368f20ed6eee922be32f8781c3a3bf742cb675c7e8684069dbe8ff5e66b9"
+    },
+    {
+      "file": "assets/audio/ui/heartbeat.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b57d4653c27c8b44ae906d702c70944c29ac419a6d6141b1d119e0f1ec601b9d"
+    },
+    {
+      "file": "assets/audio/ui/ui_alert.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "934788bb7f41ddb26270bb52415c3d67d8a92270b4c73438d5473a7acaa0d330"
+    },
+    {
+      "file": "assets/audio/v7/baby_cry.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6e4e76887a297234fba3ecbdd7d6d3a9fff04fdeef2362ed7b1a30814493fc7c"
+    },
+    {
+      "file": "assets/audio/v7/baby_cry_harder.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "860448f34574063c0f99762f180c5c3c8af3a019c9a9becab6b885eae59dd829"
+    },
+    {
+      "file": "assets/audio/v7/breath_relief.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7e15c751e152d8806abf632295fd5ced180318f45ee73ce611b013e6dc1c2505"
+    },
+    {
+      "file": "assets/audio/v7/breathing_light.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ca94566ca1557a9d6fd664a7d1d4ad00e2d04f2895419599702c0914130c66cf"
+    },
+    {
+      "file": "assets/audio/v7/chen_ending_legacy.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2b4d7b1dfdf35701b430f3238540beaeb66beb0fc788b4b6ee79a6252f8178a2"
+    },
+    {
+      "file": "assets/audio/v7/chen_morning4.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5561ada5d7a7e88e86d1f706540fac2e76c16f54e099bfaa006834fa6c383103"
+    },
+    {
+      "file": "assets/audio/v7/chen_morning5_good.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "eda9617b8716b26b7dc87b73a66d11ec4a9ef85f1886cbd17a1240809d1a1504"
+    },
+    {
+      "file": "assets/audio/v7/chen_morning5_warn.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ea51f5d2095eabf19b782bf2955a19eceaddf19df66b26d23f4096ca66feb5c1"
+    },
+    {
+      "file": "assets/audio/v7/chen_morning7.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8f17385203a0e19e31bf9fcefba8a665c7f0c132abb41c5590dad1a372b9a8cd"
+    },
+    {
+      "file": "assets/audio/v7/chen_morning8_oil.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "038005b944d0455012829b280ee19c29014fb6a0cc641133fc25a2126a602b5c"
+    },
+    {
+      "file": "assets/audio/v7/crowd_night.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ee263b80924a0928b7369609100be793c8986aac1c5e8c561d5a38c3827de3bc"
+    },
+    {
+      "file": "assets/audio/v7/dog_calm.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "859fd1298c095a58f1c6b727fb7f58571c3112eaa19332f03919ee1912880449"
+    },
+    {
+      "file": "assets/audio/v7/dog_frantic.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "faf15c02d3d65e40fa021c5d838978363ae30ed6bc0831ec0d40a370b5441d89"
+    },
+    {
+      "file": "assets/audio/v7/door_open.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9bc506cc8c87b4e5faa74bbaa638cf5afee80424fc70513984c62d1c6c2a9a12"
+    },
+    {
+      "file": "assets/audio/v7/elder_cough.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f45c42fb2dbe83c61acb95d026afec3d1d15e7c453336986a9abe4fc63df61da"
+    },
+    {
+      "file": "assets/audio/v7/fisherman_who.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b4d471e64fad81d171c2035f6fbc5257900f545426e06ab249cf439d54cd7142"
+    },
+    {
+      "file": "assets/audio/v7/footsteps_gravel.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e872d4c593ceebb11821e598d65e87aea3dd76292696d7c8f9a90ef49056d0e7"
+    },
+    {
+      "file": "assets/audio/v7/footsteps_running.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f99a79181b20389050df426b68868c3e579490b76cf1b1109dfc9c2fd3c57c9c"
+    },
+    {
+      "file": "assets/audio/v7/footsteps_shore.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d79c25231c0f7e6b5043a679269f766b40b7c8f9eecd58abc2c7408d9e002469"
+    },
+    {
+      "file": "assets/audio/v7/hush_voice.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6252a424232031b5f803d5498a4140620be820cbbdadebb0a5ac7fbaa8f2dbb8"
+    },
+    {
+      "file": "assets/audio/v7/main_theme.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "12ca5eab672feb82aced6dfccf6c6ad55a2bd628daa28f1c743ee5d7d17fcc6e"
+    },
+    {
+      "file": "assets/audio/v7/man_cough.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "82908499fd2dc86804af41a2fbf0acdc1751177c7fb1713661b9cc3c68f86011"
+    },
+    {
+      "file": "assets/audio/v7/muffled_boom.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b6434e62f21657790477edaa19e278e8505b53422ebb2334d08d5d1740491e77"
+    },
+    {
+      "file": "assets/audio/v7/music_ending_legacy.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8a47aedbf996c60d591acda1f60ec91de1b3ffc1998681b2cd3fbf6d85fc44b1"
+    },
+    {
+      "file": "assets/audio/v7/music_morning_loss.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "309adfdf88070524eb0cda1c30610fe29fa82d8f9a6cc127f5d04f77aa33f21b"
+    },
+    {
+      "file": "assets/audio/v7/night_heron.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6bc3a94d20f96993f67e86b91e48414851b8543754e9ee5cd93a6fed3f5fa0ed"
+    },
+    {
+      "file": "assets/audio/v7/oar_group.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "09cb6c678e8b61454971566d0f5fb708ab42bec810380ec5e20b8e47ff591204"
+    },
+    {
+      "file": "assets/audio/v7/oar_tap.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "df86530b75742ff8e7098b117ce2b501e5bfc0c0419ab00b29bcee6393fe3ada"
+    },
+    {
+      "file": "assets/audio/v7/ocean_irregular.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "af7ec51e0f8a56fcd2d55cbedb4db95a0bf38147677f26f49983b988aca703b3"
+    },
+    {
+      "file": "assets/audio/v7/rope_pull.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "be6769cbc2adbfc0548513919d8c43fe63f93184191283ccaec20087b39ab1d2"
+    },
+    {
+      "file": "assets/audio/v7/sharp_inhale.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d0720eeb894db6920f6177519b2fe7102efb582124c007b873328589f93aea6f"
+    },
+    {
+      "file": "assets/audio/v7/shout_defense.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "484579836120354e6af0e91cf5c674c59b115b6598ecb0365daf1b3092f104db"
+    },
+    {
+      "file": "assets/audio/v7/stairs_run.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "107cf2c684b2801f8ba878baafdd85ecad5a7c6adb583e3f9d246446e965a9b8"
+    },
+    {
+      "file": "assets/audio/v7/water_drip.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "978ca337e17799172aefda0e1c9378f97a25734d1590c527fe63e8b113e8014d"
+    },
+    {
+      "file": "assets/audio/v7/weapons_close.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5e3864db2b70e837fa2a050608e6f8ab4ad0c0cd6043e94e9ca2be8ebaf164bf"
+    },
+    {
+      "file": "assets/audio/v7/weapons_distant.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "890f6f6d3c5546ca3578f813ce83ff260475794804bf573d29dd31c00fa972e4"
+    },
+    {
+      "file": "assets/audio/v7/well_cry.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "887c5c32930ad09473b79f38ab9ef6a568596466940d693c5c4acecc68d4097e"
+    },
+    {
+      "file": "assets/audio/v7/well_scream.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f2ee298848fd02697e118eac5dbef6042b501cfe0a3be109731f35042fa931e5"
+    },
+    {
+      "file": "assets/audio/v7/well_splash.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "884c404c2f48d3becf0e99e0d4e9af0abbe2132fff8607b0ed82fe6fbdbd25bf"
+    },
+    {
+      "file": "assets/audio/v7/whisper_group.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "522509ef3bfde58a285e235c9280c2ca24217cb6968ad646956eeb9000002cf2"
+    },
+    {
+      "file": "assets/audio/v7/wind_door.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "4ce1c628486a765a0abdedc1d0fda21bf80bf7d640b844ee5391167312b13d8e"
+    },
+    {
+      "file": "assets/audio/v7/woman_lure.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5e83e2f05eac96f44f0cbd17e2b7599c5c341ddc1b619ed6f4676822d249e8e1"
+    },
+    {
+      "file": "assets/audio/voice.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f48fe834ad27745e66f4693dbf97019125e8cacd757384fedd16367bd306939b"
+    },
+    {
+      "file": "assets/audio/whisper.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e24a48bd7d385a31cede88ceb16d7d29b417722ff75b85138a58e7c963df65c5"
+    },
+    {
+      "file": "assets/audio/wind.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "4e6f2948249ad0f3ecf68c14fd9c4d32a631196a6b26a733a47756794f337815"
+    },
+    {
+      "file": "assets/audio/wind_bed.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3f1f0fffdab7d2d23201f0342b091f8670a55e20f58a72ec864e581d1ec3c190"
+    },
+    {
+      "file": "assets/fonts/NotoSerifSC.ttf",
+      "license": "OFL-1.1",
+      "attribution": "The Noto Project Authors",
+      "license_file": "LICENSES/NOTO-OFL.txt",
+      "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9"
+    },
+    {
+      "file": "assets/fonts/OFL.txt",
+      "license": "OFL-1.1",
+      "attribution": "The Noto Project Authors",
+      "license_file": "LICENSES/NOTO-OFL.txt",
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+    },
+    {
+      "file": "assets/icon.svg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "bfcd9683015627960ad9b9724dadf0fe1e70e8c33185fcf87d20bfef87320e54"
+    },
+    {
+      "file": "assets/textures/leather.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "be3cc72482a6491b0a8115853baa8bbb5a3364040c468dea0c15953908edc0df"
+    },
+    {
+      "file": "assets/textures/leather_normal.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "52954d50603b58f019f67bf2e5d88a41d3f939f4a8a2e9fdbab3952074af49e9"
+    },
+    {
+      "file": "assets/textures/leather_roughness.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b0acc65f14ae53dcc0ee88d1d8978513b7e6ac65a62c5838346ff5670f7477f5"
+    },
+    {
+      "file": "assets/textures/masonry.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "37824895c4090d3308976539010c4b6b60a6b0b21afc3f730e9c5ac1774cb636"
+    },
+    {
+      "file": "assets/textures/masonry_normal.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2c3417b69865328aea6f15bd22871210c430f6b16ff5394fce9e4c416ddf5d18"
+    },
+    {
+      "file": "assets/textures/masonry_roughness.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f2a5add0112aba3f7caac9555418a102599bcd91d0c3d690d5d537ef518f9b16"
+    },
+    {
+      "file": "assets/textures/mist.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9195ace08f1c045567dcc09db43faeb4029d06ae2d46398defef67c4f4229d31"
+    },
+    {
+      "file": "assets/textures/paper.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "c049dca1a6c9559b8dc96a7b2e818edefb95fb8852b4fc3fdea073ccda467cb6"
+    },
+    {
+      "file": "assets/textures/paper_normal.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3e53be9b0dc5d58152c672557515e7ca6bb5580ce141836a26c9224cf9a5afff"
+    },
+    {
+      "file": "assets/textures/paper_roughness.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "c4c4d686a08af34047ea38bdc93651bf79dccf0116254f7438ab78ea7d6e95c5"
+    },
+    {
+      "file": "assets/textures/plaster.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "fafdfafda9e80dd81bb77473a27272bd5f7005ff039f98ab0773c7c3cb8dca86"
+    },
+    {
+      "file": "assets/textures/plaster_normal.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b72d48cb7ca5739690daa3b337c96b116440a7ee9f8509e86cb134e5465cbb85"
+    },
+    {
+      "file": "assets/textures/plaster_roughness.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9fc2606406236e6033a21555fa260d4a6b9e72998c0e4db3b65cad619c3d83f8"
+    },
+    {
+      "file": "assets/textures/stone.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a830804ce8948f2c717255bc97b2751d0e898e22e1c45c7db3490eec8b1aadc3"
+    },
+    {
+      "file": "assets/textures/stone_normal.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "79971288618106546447462a5e52c5dc1cd47e839619cd1629e447f2cd270f7f"
+    },
+    {
+      "file": "assets/textures/stone_roughness.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e5577b748de14a3245c98618051cf4657cbb2179a3bb8d0029d4275d854554c4"
+    },
+    {
+      "file": "assets/textures/tiles.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "dae66419b3260303f3709f878beb416012e811b35e3fcc79964423ea2cad5e8e"
+    },
+    {
+      "file": "assets/textures/tiles_normal.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "4be2b75dd176db1e8fc6de9fb8b6d30ea2e986a739ebaa0c8610e64bad0b94a2"
+    },
+    {
+      "file": "assets/textures/tiles_roughness.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b95ae4f4466b10627affe615c1e9e8b23150f384ccfa7674bdf4e8c58e9663b6"
+    },
+    {
+      "file": "assets/textures/wood.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "481f558ef090bffa1d7246e7a6aaf39cb514d2ec579bc1917352c961c53da3a2"
+    },
+    {
+      "file": "assets/textures/wood_normal.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "c8add0b16e3c841ca8367929e96a29a2f44704b142472f076f683130aeedab4f"
+    },
+    {
+      "file": "assets/textures/wood_roughness.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "30111555e1c60497eecbc606713f8eae4ce34126f160c7236572f249aaabff50"
+    },
+    {
+      "file": "assets/video/breach.ogv",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "31980076ccbec5b05daee35f0f8a7f93c777308e420d7bd57c19ff49960227b6"
+    },
+    {
+      "file": "assets/video/opening/morning_peace.ogv",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a1c6f4162ed71d1b981754266eed13f64e241674656af990a00cfe9ed4ac2c45"
+    },
+    {
+      "file": "assets/video/quiet.ogv",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "15cee9f0bca16ba640bb6d4deb73a54b5a2b3ad10181b6f6abf4446d80e471fa"
+    }
+  ],
+  "third_party_software": [
+    {
+      "component": "Godot Engine",
+      "license": "MIT",
+      "notice": "LICENSES/GODOT.txt",
+      "copyrights": "LICENSES/GODOT-COPYRIGHT.txt"
+    },
+    {
+      "component": "Three.js",
+      "license": "MIT",
+      "notice": "vendor/THREE-LICENSE.txt"
+    }
+  ]
+}

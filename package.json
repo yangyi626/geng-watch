@@ -4,7 +4,7 @@
   "private": true,
   "description": "《更》— 九夜守望，声音与信任。A complete Three.js narrative decision game.",
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=20"
   },

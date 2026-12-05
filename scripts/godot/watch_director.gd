@@ -107,6 +107,7 @@ func title():
 	var saved = load_director_save()
 	if not saved.is_empty(): items.append(["继 续",continue_saved])
 	items.append(["设 置",settings])
+	items.append(["制作与许可",game._show_credits])
 	items.append(["退 出",confirm_exit])
 	view.menu(items)
 	if not game.settings.opening_hint_seen:

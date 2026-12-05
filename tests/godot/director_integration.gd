@@ -105,4 +105,6 @@ func run():
 	game.audio.shutdown()
 	game.queue_free()
 	await process_frame
+	# Retire stopped Ogg decoders before destroying the audio server.
+	await create_timer(.2).timeout
 	quit(0 if failures.is_empty() else 1)

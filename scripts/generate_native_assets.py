@@ -109,7 +109,7 @@ def write_sound(name, data, peak=.7, loop=False):
         f.writeframes((data * 32767).astype('<i2').tobytes())
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-c:a', 'libvorbis', '-q:a', '5', str(AUDIO / (name + '.ogg'))], check=True)
     wav.unlink()
-    return {'file': 'assets/audio/' + name + '.ogg', 'source': 'authored physical/modal synthesis', 'license': 'MIT', 'loop': loop}
+    return {'file': 'assets/audio/' + name + '.ogg', 'source': 'authored physical/modal synthesis', 'license': 'CC-BY-4.0', 'loop': loop}
 
 
 def audio():

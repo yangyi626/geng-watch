@@ -1,14 +1,16 @@
-《更》· 完整 Three.js 工程
+《更》· Godot 4.7 Standard · 二维游戏
 
-先解压整个文件夹，再双击 Play.html。
-Windows 也可双击 start-game.bat。
+Windows：解压完整运行包，启动 Geng-Watch.exe。
+Linux：解压完整运行包，运行 ./Geng-Watch.x86_64（必要时先 chmod +x）。
+Web：启动 start-web.bat / start-web.sh，通过浏览器打开提示的本地地址。
+Web 版本为 Godot 导出的 WebAssembly，须通过 HTTP 使用。
 
-游玩不需要联网，不需要安装 npm 或 Node.js。
-首次点击“提灯上墙”后开启声音。字幕可独立支持全部剧情。
+编辑源码：用 Godot 4.7 stable Standard 打开 project.godot，按 F5。
+导出、检查与对应源码说明：docs/BUILD_GODOT47.md。
+不需要 Node.js 或 npm。首次交互后开启声音。
 
-开发说明、操作表、功能列表：README.md
-原始设计：docs/ORIGINAL_DESIGN.md
-验证结果与限制：docs/TEST_REPORT.md
-
-源码入口 index.html 需要本地 HTTP 服务器。
-直接双击游玩请使用已经打包的 Play.html。
+代码：AGPL-3.0-only，见 LICENSE。
+团队原创及有权再授权素材：CC BY 4.0，见 ASSET_LICENSE.md。
+第三方素材保留原许可与署名，见 AUDIO_CREDITS.md、data/asset_licenses.json 和 LICENSES/。
+SOURCE_VERSION.json（运行包）或 data/build_info.json（导出资源）记录确切源码提交与引擎版本。
+对应源码与各平台运行包一同提供；也可从游戏制作页打开对应提交。

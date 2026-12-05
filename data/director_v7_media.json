@@ -4,388 +4,303 @@
     {
       "name": "chen_01_lamp",
       "file": "assets/audio/opening/chen_01_lamp.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v1-chen-01-lamp",
-      "source_reference": "geng-audio-e47021abc20a47fc8328b0a195ba04bf",
-      "source_sha256": "f6bd0682357d91ac9698146e86ead61a9c1c110d612aadf46962cc00dc441a94",
       "sha256": "8c10801e172f5098dcbf2a151dd6e506cb0e9da0c7b19d597b15561269ba16f5",
       "duration": 2.670295,
       "loop": false,
-      "transcript": "这盏灯，留给你。"
+      "transcript": "这盏灯，留给你。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_04_stick",
       "file": "assets/audio/opening/chen_04_stick.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v1-chen-04-stick",
-      "source_reference": "geng-audio-eaf272d2366a4cf5b81e6dc21d65e0f0",
-      "source_sha256": "929eccdcf4c194081577c54af94df01efda81c8a65692934c663dbe3a4723dde",
       "sha256": "35cc3f092845fa67e7032bfa8f66e8e2a4416792847b2ea8287553398a710f4d",
       "duration": 5.9,
       "loop": false,
-      "transcript": "鼓槌，接着。 轻敲鼓沿，试试手感。"
+      "transcript": "鼓槌，接着。 轻敲鼓沿，试试手感。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_05_duty",
       "file": "assets/audio/opening/chen_05_duty.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v1-chen-05-duty",
-      "source_reference": "geng-audio-be1ad0a7dcd24047ac875891a618f55b",
-      "source_sha256": "176c0d7f8cb9d7866b76a04865a8acc9f537e0538419f241521cc5dd7cc28f52",
       "sha256": "e9f001e15143713d510f702dd6fe2abe35691a93166ef0f3c612fddb89f21179",
       "duration": 6.7,
       "loop": false,
-      "transcript": "今夜起，这鼓楼交给你了。 我今夜陪你守一更。"
+      "transcript": "今夜起，这鼓楼交给你了。 我今夜陪你守一更。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_night1_01",
       "file": "assets/audio/opening/chen_night1_01.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v1-chen-night1-01",
-      "source_reference": "geng-audio-19b28e703ad34f04bf0acd964e1fd7fe",
-      "source_sha256": "f068fe8ae5396878f52ebc9a616809d56bed21778cabe1d25985dcaecaf08a86",
       "sha256": "116c6cab03699fa0375cfebf8040580ef560311ef82dd7ef3d4e5bee84ad5980",
       "duration": 2.670295,
       "loop": false,
-      "transcript": "开更了。先听着。"
+      "transcript": "开更了。先听着。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_night1_02",
       "file": "assets/audio/opening/chen_night1_02.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v1-chen-night1-02",
-      "source_reference": "geng-audio-aa6735a077464b57b1f36553389b7ae3",
-      "source_sha256": "5e74d2f83b85e731a7478b1aca9e6b42db4b51b9e1e9de24fa1775bb16a40261",
       "sha256": "7e5b2c81598246464507953af50d6eb4ef2734177e2797fbeefdfec5650b68d5",
       "duration": 6.7,
       "loop": false,
-      "transcript": "海鸟。浪高的时候它们才叫。 不是人，不用管。"
+      "transcript": "海鸟。浪高的时候它们才叫。 不是人，不用管。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning1_a",
       "file": "assets/audio/opening/chen_morning1_a.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v1-chen-morning1-a",
-      "source_reference": "geng-audio-4a7a52c35bc64bc6a9dcf6095c8fe186",
-      "source_sha256": "dc80d9016786812de91e022dfafcb2ea62beaa4cd9fec73b6e3cdab4c2a44199",
       "sha256": "0704fc845631b60c428749de2c40d9583b94bdfc966e7c524b5ac8c37ea9197a",
       "duration": 8.3,
       "loop": false,
-      "transcript": "敲了。今夜是平安的。 第一夜，可以。记住这次的感觉。"
+      "transcript": "敲了。今夜是平安的。 第一夜，可以。记住这次的感觉。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning1_b",
       "file": "assets/audio/opening/chen_morning1_b.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v1-chen-morning1-b",
-      "source_reference": "geng-audio-9f04d623b6b045139348a56817b3e240",
-      "source_sha256": "dba799064a9f34c7c59d604930bde5c5fe6a0b3ac05cf813c9672d00d79728e2",
       "sha256": "59398c976a4485e1dc736529f7d5c10bbf21a50b930d25a5a1947e422add9ae3",
       "duration": 5.7,
       "loop": false,
-      "transcript": "没敲。今夜确实平安。 忍住了。好。"
+      "transcript": "没敲。今夜确实平安。 忍住了。好。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning1_leave",
       "file": "assets/audio/opening/chen_morning1_leave.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v1-chen-morning1-leave",
-      "source_reference": "geng-audio-10773865c5b44b1d87bec2afd67dd73d",
-      "source_sha256": "eefe8efcfc3aa366cedf25bbeeb10cd26b8114e5aa94fa6d38bb87bcb481aadc",
       "sha256": "a0cd90952fda409612ae97f71372bdc212bad162186c4d13ed561a0051a6ded2",
       "duration": 5.1,
       "loop": false,
-      "transcript": "第二夜起，我不在了。 你自己听。"
+      "transcript": "第二夜起，我不在了。 你自己听。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "bell",
       "file": "assets/audio/opening/bell.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v1-bell",
-      "source_reference": "geng-audio-ae519f67b049494c9f662a404003f9b5",
-      "source_sha256": "0affae58dd7a1ce6614820f53ff0877a8b00bcc696260636f0917a12ad568de8",
       "sha256": "1489d572c77e315d63ece2a33e2c214612e9a6ba2bbd14ab77a6259bcd28bd65",
       "duration": 3.0,
-      "loop": false
+      "loop": false,
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "music_morning_peace",
       "file": "assets/audio/opening/music_morning_peace.ogg",
-      "provider": "suno",
-      "job": "opening-v1-morning-music",
-      "source_sha256": "5f04adbadbf22cc5cb711e079f5a37a09259b5a7eafb3b2f4a0608ccc87e819f",
       "sha256": "79496810e45e10057f2da329a29bec56484b3797535ea6ff51c85ee7b9f8d6cd",
-      "duration": 19.900023
+      "duration": 19.900023,
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_02_sea",
       "file": "assets/audio/opening/chen_02_sea.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v3-chen-02-sea",
-      "source_reference": "geng-audio-2e78dbe77b5b427bbc323f882955b988",
-      "source_sha256": "11b849efd26e497a1e48cc79387ccd0dddb958a9f1bfc424f7ae030a8d622f26",
       "sha256": "af3044c9c75f8882b7e68fb223c9ed6aea8dd377c0ed8643e93eaa87ef384589",
       "duration": 6.900975,
       "loop": false,
-      "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
-      "transcript": "听。这是海浪。 潮起潮落，这是平安的声音。"
+      "transcript": "听。这是海浪。 潮起潮落，这是平安的声音。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_02_sea_end",
       "file": "assets/audio/opening/chen_02_sea_end.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v3-chen-02-sea-end",
-      "source_reference": "geng-audio-ea5c620373614ff5acd697a6f76a6ae7",
-      "source_sha256": "149290198e2781cf9db3531a35de93dc636edde7fd6e2158fe5491be9b0d1767",
       "sha256": "bb867208f969fd82631ebc728441172ba93cefacf1f669306a99f8cec27086ac",
       "duration": 1.311927,
       "loop": false,
-      "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
-      "transcript": "记住它。"
+      "transcript": "记住它。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_03_oar",
       "file": "assets/audio/opening/chen_03_oar.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v3-chen-03-oar",
-      "source_reference": "geng-audio-40c8ef9adc1a4bf1a82b2b10d2941b67",
-      "source_sha256": "6b82f60e12cd6a353cf154696c1c31be5dc422103c5165ec769604cfa59a4c81",
       "sha256": "92b9f47f9d82478a5ceb60b4b09fb7d3c63743a3e69eb37985b9e7f31f504ca3",
       "duration": 6.400975,
       "loop": false,
-      "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
-      "transcript": "西埠有船靠岸。 慢而匀，是归家的人。"
+      "transcript": "西埠有船靠岸。 慢而匀，是归家的人。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_night1_03",
       "file": "assets/audio/opening/chen_night1_03.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v3-chen-night1-03",
-      "source_reference": "geng-audio-eabeaf395c95435cb471e887756635ec",
-      "source_sha256": "cb755bb029fede7c66af026195916c2db3051328f7374ffaa8f7d7c3fd677cbe",
       "sha256": "e907837c448e63bfca7fa62a73f0c0701909df5b473852464cfa25d591435892",
       "duration": 5.000975,
       "loop": false,
-      "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
-      "transcript": "橹声。 慢而匀。你听过了。"
+      "transcript": "橹声。 慢而匀。你听过了。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_night1_04",
       "file": "assets/audio/opening/chen_night1_04.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v3-chen-night1-04",
-      "source_reference": "geng-audio-c0145a1796374647b697967c59fc709f",
-      "source_sha256": "ad8c59c974c833971d3aba82646c0d46366b03e8d05d9654173654d903729ce8",
       "sha256": "30261886bc13790c30f9f986536b885bf56cc133e5f2aee63e7b3aa4fdc63f03",
       "duration": 15.200975,
       "loop": false,
-      "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
-      "transcript": "是威胁吗？ 镇上的狗。不是。 岸边的狗被脚步惊了，叫得急，停不下来。那才要注意。"
+      "transcript": "是威胁吗？ 镇上的狗。不是。 岸边的狗被脚步惊了，叫得急，停不下来。那才要注意。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_night1_05",
       "file": "assets/audio/opening/chen_night1_05.ogg",
-      "provider": "minimax-tts",
-      "job": "opening-v3-chen-night1-05",
-      "source_reference": "geng-audio-a220c832d2654355b64057b1e1fa2146",
-      "source_sha256": "e5b2125c2e9579a84c64365c9cf5864f900f1acc3024f95b9ffee1ad9107f9ff",
       "sha256": "a853c6c9e21c0e9d678213e014d06675116f2fe42a4e13b0e403da53e8785a60",
       "duration": 5.800975,
       "loop": false,
-      "edits": "loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding",
-      "transcript": "现在，只有你能决定。 敲，还是不敲。"
+      "transcript": "现在，只有你能决定。 敲，还是不敲。",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "tower_beam",
       "file": "assets/audio/environment/tower_beam.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-tower-beam",
-      "source_reference": "geng-audio-88bcaed3da0546049f032bc208dc7082",
-      "source_sha256": "4f9e2c00058016f183e2d12a3381c381c686c6d75b4767c6b168030a5b9e34f4",
       "sha256": "d5d42dbf26ff22b6aa5e6266170997ff93aaf43e0977f6ce42688a1cc17b238a",
       "duration": 0.4,
       "loop": false,
-      "edits": "trim 0.4s from 0.1164s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "tower_flame",
       "file": "assets/audio/environment/tower_flame.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-tower-flame",
-      "source_reference": "geng-audio-2a608ba0103240979b9a37f04214266c",
-      "source_sha256": "80b0a95bd7ade2e2e8173e53024a4ad2b8306db1dd1785bd7b3e2af8d0ac73ac",
       "sha256": "abe432a397e42f082db65bebe9d8ee53bde95bc6fbb88c2b89d1652dd69fda11",
       "duration": 0.3,
       "loop": false,
-      "edits": "trim 0.3s from 0.2667s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "harbor_water",
       "file": "assets/audio/environment/harbor_water.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-harbor-water",
-      "source_reference": "geng-audio-a8cad32653e44f6dac0314a0cfbe365e",
-      "source_sha256": "ef52d605a938cb19c00947c990e40abb56bc45c2d0998f49d9f7edac759c94c6",
       "sha256": "ba0ff548b9a425d823ce4a7386ddfd560ec8d55d61d993600e86d2882cb28f6d",
       "duration": 6.0,
       "loop": true,
-      "edits": "trim 6s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "harbor_rope",
       "file": "assets/audio/environment/harbor_rope.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-harbor-rope",
-      "source_reference": "geng-audio-7d86ecb22b7746a6a173e732b3788d21",
-      "source_sha256": "4ed6f184bf7e6659f1438a2bcc70c3800d6c909edba939bb3c01df0b8599d127",
       "sha256": "0188b4f95c1e8e8261b436ef6a28838dbdfa4a2806d0e78561f67644bbae5cd5",
       "duration": 0.5,
       "loop": false,
-      "edits": "trim 0.5s from 0.3592s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "harbor_plank",
       "file": "assets/audio/environment/harbor_plank.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-harbor-plank",
-      "source_reference": "geng-audio-708e343013b2431dae3eda3e586ef12b",
-      "source_sha256": "a2eb33fb871b5531d97dc49250b8447a90bed69d56ec09302a268180e56fc39f",
       "sha256": "dd9f6ccc9c7826c657ea1ffbbd6282a6781b8acf8743e1354b7ef1724a0c706d",
       "duration": 0.4,
       "loop": false,
-      "edits": "trim 0.4s from 0.1656s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "dawn_broom",
       "file": "assets/audio/environment/dawn_broom.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-dawn-broom",
-      "source_reference": "geng-audio-cb26b8f1743d41f394cc8ab2f59e57f6",
-      "source_sha256": "6cc7ad95026008c751d07d0a181c658e5316975583acdc4646d1659c4165fcce",
       "sha256": "d3de052054d0c12c9347fc0dec414cb43f00ac0e69a9dbb3d0e6600abfd4708b",
       "duration": 2.0,
       "loop": false,
-      "edits": "trim 2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "dawn_bucket",
       "file": "assets/audio/environment/dawn_bucket.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-dawn-bucket",
-      "source_reference": "geng-audio-7bc3625a195841959230441f098584ea",
-      "source_sha256": "d6660d2bb1e2910a8bfa9bf48118bf69cfb80ab8c7dc1f482c2a712cbb730aa9",
       "sha256": "853f6a16f258e2a221fb8da64c6bba5be95eaca0d78a47a3b9d7d44f2a831327",
       "duration": 0.3,
       "loop": false,
-      "edits": "trim 0.3s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "dawn_rooster",
       "file": "assets/audio/environment/dawn_rooster.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-dawn-rooster",
-      "source_reference": "geng-audio-b494268983aa4ec5a2d71535e1a584f3",
-      "source_sha256": "80f0383becea29752da3aaca5af7f3842b2de42055e6d707919ecae8d98c7641",
       "sha256": "ddc9f7b6fe01487514d29487f95b90a4a852ae68d330da6064b5d4bb038978a3",
       "duration": 2.0,
       "loop": false,
-      "edits": "trim 2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "seabird_flock",
       "file": "assets/audio/clues/seabird_flock.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-seabird-flock",
-      "source_reference": "geng-audio-902b9ea2ccd141958dab746662a6f70e",
-      "source_sha256": "63b4f2c4abdb95ca75116568ed30ae8f1cfc24d85f1487c583d059b0cc6b3a56",
       "sha256": "aedea8e1f4f47a05e3884bec7f213772cd0138606f10af7a68fd57706a1b1157",
       "duration": 3.0,
       "loop": false,
-      "edits": "trim 3s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "oar_single",
       "file": "assets/audio/clues/oar_single.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-oar-single",
-      "source_reference": "geng-audio-8404866dc57e4f7c97f13212d7eea07f",
-      "source_sha256": "ae1490a7c403f27b0164818a21bd1e3a70d19758cdd45863cf7c31bff6b2254a",
       "sha256": "7926947afb969a216d63c644f152cec57bbccddf280678e1be74234ef4e51ae3",
       "duration": 4.0,
       "loop": false,
-      "edits": "trim 4s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "dog_bark",
       "file": "assets/audio/clues/dog_bark.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-dog-bark",
-      "source_reference": "geng-audio-009a6ee93174499ba54ef4534ea49c71",
-      "source_sha256": "ff5d25c80f5490722c2002541c8c594b3a221bd86bf3fb69120549deb349ac87",
       "sha256": "261277186af71471a0db20956111efdc789d7b7bcac1a66143beb3dd74ac76ae",
       "duration": 3.0,
       "loop": false,
-      "edits": "same generated natural attacks arranged at0.04,0.50,0.96,1.94,2.40s: three barks, longer pause, two barks;3s flow overrides2s table; trim 3.0s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "oar_distant",
       "file": "assets/audio/clues/oar_distant.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-oar-distant",
-      "source_reference": "geng-audio-5e673afedc4a4d438530943c4dc36e57",
-      "source_sha256": "e9b8905f4d5bd4965b432acc767de3863a0837fca0c796b630c6a8e4f6694cd6",
       "sha256": "4bcca6f154910e610685d98e37ebff2d82a0640fd02870324da81482d3773754",
       "duration": 3.0,
       "loop": false,
-      "edits": "trim 3s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "ui_alert",
       "file": "assets/audio/ui/ui_alert.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-ui-alert",
-      "source_reference": "geng-audio-f8e11c1be3e64f7eb957892e0b606166",
-      "source_sha256": "b5bc9eb7b788441fa0569b0b13cfaba60e35a1069ef5d62c2ead2f17ab89d7e3",
       "sha256": "934788bb7f41ddb26270bb52415c3d67d8a92270b4c73438d5473a7acaa0d330",
       "duration": 0.2,
       "loop": false,
-      "edits": "trim 0.2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "drum_trial",
       "file": "assets/audio/ui/drum_trial.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-drum-trial",
-      "source_reference": "geng-audio-d7ea907e13854898b81e15802efcca97",
-      "source_sha256": "2cbabb04e50c3d9bd493da4b9a5adb8d315ce2a82d079fb5ee55b62ed9a5ca19",
       "sha256": "ecdb368f20ed6eee922be32f8781c3a3bf742cb675c7e8684069dbe8ff5e66b9",
       "duration": 0.5,
       "loop": false,
-      "edits": "trim 0.5s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "drum_reverb",
       "file": "assets/audio/ui/drum_reverb.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-drum-reverb",
-      "source_reference": "geng-audio-5e1f9cd7ecdf4510a9e75ed2414b1aae",
-      "source_sha256": "4477a12f39bf4eeb51e2bcb357116a11ba1b9f15710ca9fafbf8a1393fc00b2c",
       "sha256": "78f29c0abf4ee71392c984591db8e5c9872faa4b33d0e37da2ee7b5e1bc95ad2",
       "duration": 2.0,
       "loop": false,
-      "edits": "trim 2s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "heartbeat",
       "file": "assets/audio/ui/heartbeat.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-heartbeat",
-      "source_reference": "geng-audio-32038ca0f6234312bcc207e1dcd77120",
-      "source_sha256": "a1019f4c0b251459d5fafbdbb5b431e903a498a18f426d4f35e7d6b0fa1013fa",
       "sha256": "b57d4653c27c8b44ae906d702c70944c29ac419a6d6141b1d119e0f1ec601b9d",
       "duration": 10.0,
       "loop": false,
-      "edits": "trim 10s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "ocean_waves_bed",
@@ -399,7 +314,9 @@
       "sha256": "93f6bc64d9f7b498f6d4c695d6fa79a9d53dab6cf7cfbbee965bfd53da63703b",
       "duration": 22.0,
       "loop": true,
-      "edits": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized"
+      "edits": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized",
+      "attribution": "L.Finck",
+      "changes": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized"
     },
     {
       "name": "wind_soft",
@@ -413,627 +330,516 @@
       "sha256": "126885328a74a0dc46dd564a24b971decfc7db38fdfbc49b0c97ab5b574d97ab",
       "duration": 22.0,
       "loop": true,
-      "edits": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized"
+      "edits": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized",
+      "attribution": "dhallcomposer",
+      "changes": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized"
     },
     {
       "name": "footsteps",
       "file": "assets/audio/environment/footsteps.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v1-footsteps",
-      "source_reference": "geng-audio-a7d20630275847aabeadae7e4691c1e0",
-      "source_sha256": "5d4cdd9e73a18a53b3a6f0d9e0f7f372be861d07cef829d4d70baab0b5829dff",
       "sha256": "b2ba46390e8c69e1409d842fb841de4f16e0d9c9d5c2660035cf417b62274978",
       "duration": 6.0,
-      "loop": false
+      "loop": false,
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "drum_hit_legacy",
       "file": "assets/audio/ui/drum_hit_v3.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v3-drum-hit",
-      "source_reference": "geng-audio-bae225f374e14e9cb33e4dd2be821143",
-      "source_sha256": "97a2b9470fb74e19f011380369a8d97f3c18fc2d075e0cee97c5afcb50d0a01b",
       "sha256": "487e5a5f9d294d71f0205989ad57fe1c22b2aa9a814163582060fe52ea179569",
       "duration": 1.0,
       "loop": false,
-      "edits": "trim 1s from 0.0000s; short events selected by maximum window energy; loudness normalized; final PCM limiter -3dB with latency compensation before Vorbis encoding"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "drum_far",
       "file": "assets/audio/ui/drum_far.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v5-drum-far",
-      "source_reference": "geng-audio-0c783ddc1e3c4535926af75f5a39a056",
       "source_task_id": "task_Hzkv6aTIatketFHwngrq8G68Wi1SeAc8",
-      "source_sha256": "6b5801d24a27815978ccc66d4c069ea3772af09a5d3f4eb299a0960da1dd3f7a",
-      "candidate": 1,
       "duration": 3.0,
       "sha256": "0bd17fc378f9f5e8d76b96b786e3c6d3f4c508b30b0c7a69f43a4abc91ae0e08",
       "loop": false,
-      "edits": "excerpt from0s to3s, short fades, loudness normalization,PCM limiter and post-Vorbis peak guard"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "drum_mid",
       "file": "assets/audio/ui/drum_mid.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v5-drum-mid",
-      "source_reference": "geng-audio-dcd4f47311994d718d9831c32fd83ac4",
       "source_task_id": "task_rwmz8khrob328z55UJ21LjtAo2xslHQ4",
-      "source_sha256": "07cd5a6b068c760399a04a1647dc22fef42f33bf03a098606226dcb9ef114ce2",
-      "candidate": 1,
       "duration": 3.0,
       "sha256": "69447f3eb123ab4b5bd5aaf1cca34abec422ea9501bfe298b847662a3009c1aa",
       "loop": false,
-      "edits": "excerpt from0s to3s, short fades, loudness normalization,PCM limiter and post-Vorbis peak guard"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "drum_near",
       "file": "assets/audio/ui/drum_near.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v5-drum-near",
-      "source_reference": "geng-audio-4054333357ba43f082543e1eaa056a42",
       "source_task_id": "task_eHeSoRInbvD2UYQOQ78gJuSfPqKHYRFc",
-      "source_sha256": "72c1ab680b759b17f77ad0ec33df14d09dbc1cbf0363cac1a823b2b1fec43684",
-      "candidate": 1,
       "duration": 3.0,
       "sha256": "86df7bf3206d2bb6cf2bdda7caf6389a60d2ac1ab861a218a4f14614a5fcaaf8",
       "loop": false,
-      "edits": "excerpt from0s to3s, short fades, loudness normalization,PCM limiter and post-Vorbis peak guard"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "drum_hit",
       "file": "assets/audio/ui/drum_hit.ogg",
-      "provider": "elevenlabs",
-      "job": "opening-v5-drum-hit",
-      "source_reference": "geng-audio-3077c00283884165b4579d6403778f3f",
       "source_task_id": "task_YZw1dniuOJECDGy7Yqy0eJixAA8F11i0",
-      "source_sha256": "198f6c45374698fae613919e86b398a436f211c833f819c768eb00ad2280e169",
-      "candidate": 1,
       "duration": 3.0,
       "sha256": "a79c3f95ebe4cd06f676196c90fef1ddfcb60cee935a254388d157d754263d9a",
       "loop": false,
-      "edits": "excerpt from0s to3s, short fades, loudness normalization,PCM limiter and post-Vorbis peak guard"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "guqin_open",
       "file": "assets/audio/music/guqin_open.ogg",
-      "provider": "suno",
-      "job": "opening-v5-guqin-open",
-      "source_reference": "geng-media-3bf29b20b1f5442284d10e084c6fa201",
       "source_task_id": "task_2OBKRsiLYfFFCTPNPHrzcTAtXRPFQFL4",
-      "source_sha256": "5f7bb9179abc7f2af28d8941610a107a783abe6f259095e09777b2b7f94d17bb",
-      "candidate": 1,
       "duration": 3.0,
       "sha256": "6480907c48e3d910841d71c098d8c4631d9c930eae8034007171081b28d67381",
       "loop": false,
-      "edits": "excerpt from0.13s to3.13s, short fades, loudness normalization,PCM limiter and post-Vorbis peak guard"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "guqin_tension",
       "file": "assets/audio/music/guqin_tension.ogg",
-      "provider": "suno",
-      "job": "opening-v5-guqin-tension",
-      "source_reference": "geng-media-1302b3ed3f954177a611afcd1cf8de58",
       "source_task_id": "task_RQTwYUsCUdSt8NX980QZov3ZXB2NFvO3",
-      "source_sha256": "295270ca29c0f590eadb0f00e56d44a35a5125ae9cd4c58225698e24221d6ce2",
-      "candidate": 2,
       "duration": 6.0,
       "sha256": "fc1055be5b0f223f7de8c65e3d21402bfd20d9daf96e82357d685346e2f059b6",
       "loop": false,
-      "edits": "excerpt from0.1s to6.1s, short fades, loudness normalization,PCM limiter and post-Vorbis peak guard"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "breathing_light",
       "file": "assets/audio/v7/breathing_light.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-69034201c37144368051f25f12d99304",
       "source_task_id": "task_NqTEvLd2D5qFKV1qr7WkBA2FocOPP9O1",
-      "source_sha256": "51ad230f1882aa9ce043f05c7545d7116c426de52ad1c5442a9965067b5d9943",
       "sha256": "ca94566ca1557a9d6fd664a7d1d4ad00e2d04f2895419599702c0914130c66cf",
       "duration": 6.0,
       "loop": true,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "wind_door",
       "file": "assets/audio/v7/wind_door.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-d9f87caafb7741d48670de0692a6a1f2",
       "source_task_id": "task_hzUY15hZFkK3kIF0PvzRhPOardlSc9nK",
-      "source_sha256": "1736027971f8509b7195ee77852df2ee4c3d69ca82ad15623529d02b387c8325",
       "sha256": "4ce1c628486a765a0abdedc1d0fda21bf80bf7d640b844ee5391167312b13d8e",
       "duration": 2.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "weapons_distant",
       "file": "assets/audio/v7/weapons_distant.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-0aec07d14d9c4326b763836524ec97a0",
       "source_task_id": "task_rjoajndxGQWjraFFF8p3IFjYFLnnjAIJ",
-      "source_sha256": "16eff3ac585069a92d6f21d4a107b3f90ea57f7019311a2b1156e0f9566708ca",
       "sha256": "890f6f6d3c5546ca3578f813ce83ff260475794804bf573d29dd31c00fa972e4",
       "duration": 4.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "oar_group",
       "file": "assets/audio/v7/oar_group.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-e31a6338f47c419485d8e9330c8a5599",
       "source_task_id": "task_pN6qeZ7mL7tJ2bKoaH7K594hj0wkgkHB",
-      "source_sha256": "36476a4fbd85293ee51676e4d7bda1b3e3420df1115673515264511daa99d84d",
       "sha256": "09cb6c678e8b61454971566d0f5fb708ab42bec810380ec5e20b8e47ff591204",
       "duration": 5.0,
       "loop": true,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "oar_tap",
       "file": "assets/audio/v7/oar_tap.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-05f0a53a270e4df79e172c358b74f817",
       "source_task_id": "task_ZMUQZIlUfa3vP0SLRITP8g52Jn416Qfm",
-      "source_sha256": "085a433ae98227dbf1bcc1e35924822205718ffb8bffa315cf17004edd344235",
       "sha256": "df86530b75742ff8e7098b117ce2b501e5bfc0c0419ab00b29bcee6393fe3ada",
       "duration": 3.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "dog_calm",
       "file": "assets/audio/v7/dog_calm.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-9e77f162500e4bb6a204e054b9ca39ef",
       "source_task_id": "task_zKyY9wpMH2K62D6rDSDKmGTafnWlgmxp",
-      "source_sha256": "5fd5149f6e8f0b212c555047118a88ba4a238c07eb5dc188b5d09cbd72eb7ae8",
       "sha256": "859fd1298c095a58f1c6b727fb7f58571c3112eaa19332f03919ee1912880449",
       "duration": 2.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "dog_frantic",
       "file": "assets/audio/v7/dog_frantic.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-5677793966c6488099ef1b936993ed6c",
       "source_task_id": "task_XJd7FKPkH4BDAMZyOIFd6gS5NwhaIZ4I",
-      "source_sha256": "f0faad8a036d9ee25759303e3fe58247aa11b047de876ea5afd0f31359fad299",
       "sha256": "faf15c02d3d65e40fa021c5d838978363ae30ed6bc0831ec0d40a370b5441d89",
       "duration": 6.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "baby_cry",
       "file": "assets/audio/v7/baby_cry.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-36a10c73cd9649d39cf47a0e6fa75b4e",
       "source_task_id": "task_7DZ2cFx2Ux30KC4P4CrZDBy4ejB9uFJw",
-      "source_sha256": "ad9fefaa9d0b881149ea8fb1f53e65218e98c3dcc261a7fde1abec523a3f339a",
       "sha256": "6e4e76887a297234fba3ecbdd7d6d3a9fff04fdeef2362ed7b1a30814493fc7c",
       "duration": 4.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "baby_cry_harder",
       "file": "assets/audio/v7/baby_cry_harder.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-d0fbb1d9db694556a8e0da839f991f62",
       "source_task_id": "task_790hoJIdC5KhjRlONvMgbxagS4j0e8m4",
-      "source_sha256": "9035a162a7ff5bbdfd84abca3a0455660b9e9c2d47ecd1abb0cab06f84689823",
       "sha256": "860448f34574063c0f99762f180c5c3c8af3a019c9a9becab6b885eae59dd829",
       "duration": 3.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "hush_voice",
       "file": "assets/audio/v7/hush_voice.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-5a09ea61e1e64b8289c325ab86ba161a",
       "source_task_id": "task_DOFqN2J9g7jnWosFuAJjlwNo9MYpjP8W",
-      "source_sha256": "7a97b642309cd42ca6cbb7d6189a586e6266435bf97d3297a500be324ada52a6",
       "sha256": "6252a424232031b5f803d5498a4140620be820cbbdadebb0a5ac7fbaa8f2dbb8",
       "duration": 1.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "night_heron",
       "file": "assets/audio/v7/night_heron.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-3c210b8288c4425d93b7887c11204af5",
       "source_task_id": "task_ItAwQzdJbDR1Oyi8yo0vbgWiplb2jEmJ",
-      "source_sha256": "5da4826d4364facd8ead2e3722c6f2b8ba3ad2fca59514472b09de1e414153fc",
       "sha256": "6bc3a94d20f96993f67e86b91e48414851b8543754e9ee5cd93a6fed3f5fa0ed",
       "duration": 1.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "muffled_boom",
       "file": "assets/audio/v7/muffled_boom.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-805b1b6a34d8454aace9bf446a914b76",
       "source_task_id": "task_2WKdlqgsVXCtxoEWfN0v5a2mGBwf8AXA",
-      "source_sha256": "703e021f753b02a918a6c4a593dc1bfb94c4d02f256e31d14b72eb7d7fc13142",
       "sha256": "b6434e62f21657790477edaa19e278e8505b53422ebb2334d08d5d1740491e77",
       "duration": 2.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "man_cough",
       "file": "assets/audio/v7/man_cough.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-0282790045df4482bdc903e819b82e8f",
       "source_task_id": "task_cSNEu5L2ztzRW6rfdT1IkUgEoUTVteVT",
-      "source_sha256": "9857cf4c8f8d1ad69cb8a6e03072d1e4ecbeab47290d7fdbcb5d8c2edf86e491",
       "sha256": "82908499fd2dc86804af41a2fbf0acdc1751177c7fb1713661b9cc3c68f86011",
       "duration": 1.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "well_splash",
       "file": "assets/audio/v7/well_splash.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-0b321f36e6f54c5ea79e246e0be1b4bc",
       "source_task_id": "task_bVFXUM7vnXzV7BDd4cAB7sSZGwWZTlDq",
-      "source_sha256": "08db2561fb38d1bfb57e6989a8a5e13c484cb9aa8ac6be021114f3f550c1884c",
       "sha256": "884c404c2f48d3becf0e99e0d4e9af0abbe2132fff8607b0ed82fe6fbdbd25bf",
       "duration": 1.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "rope_pull",
       "file": "assets/audio/v7/rope_pull.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-c53d493a2d864e4f9f06681e44342404",
       "source_task_id": "task_fSgADnLjZ0o6hatAGE1yTBoJCWTA3G1u",
-      "source_sha256": "e2a09493467885f0eccc1fcafa2eb496608de29892efb3270963507ef9ef65b7",
       "sha256": "be6769cbc2adbfc0548513919d8c43fe63f93184191283ccaec20087b39ab1d2",
       "duration": 2.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "stairs_run",
       "file": "assets/audio/v7/stairs_run.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-6450e7588a0e43a79c09c6f16b53b400",
       "source_task_id": "task_mQwPaeswFV6NDXmAlEqYspO8fVre6VCo",
-      "source_sha256": "065832c58a51c1ee3ba05479370e669c0aa8e1c5484ddd3fa8a7106530ca1bfb",
       "sha256": "107cf2c684b2801f8ba878baafdd85ecad5a7c6adb583e3f9d246446e965a9b8",
       "duration": 2.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "breath_relief",
       "file": "assets/audio/v7/breath_relief.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-45fe6151db044d7ba1e71972f7e6b9e9",
       "source_task_id": "task_YaEKNIt8Hhba5JL86AXw3ooJr19tJBD4",
-      "source_sha256": "dec1e3383bd8c0c8bc2cb44b71344c464ebef73775e990d167e3b5352cd0ba36",
       "sha256": "7e15c751e152d8806abf632295fd5ced180318f45ee73ce611b013e6dc1c2505",
       "duration": 2.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "door_open",
       "file": "assets/audio/v7/door_open.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-659631aed7fe42eb9fd9ba638ac4037f",
       "source_task_id": "task_0rQd2rE7e4wQhPCw26j0akbPLnqTqY0o",
-      "source_sha256": "b5a365c78f2e10a6832db3d022be49fd4fe4030e43dbcf43e6404b5017ba3b85",
       "sha256": "9bc506cc8c87b4e5faa74bbaa638cf5afee80424fc70513984c62d1c6c2a9a12",
       "duration": 0.5,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "footsteps_gravel",
       "file": "assets/audio/v7/footsteps_gravel.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-3b598a917f454c2487a281f1331c021b",
       "source_task_id": "task_oNnln3bDSyeLYuMsrwNEjSmdCu1UV62q",
-      "source_sha256": "9781c9594d4c9baea3e9ebf9218faf974578eec1731b2519101210b9817fab19",
       "sha256": "e872d4c593ceebb11821e598d65e87aea3dd76292696d7c8f9a90ef49056d0e7",
       "duration": 3.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "crowd_night",
       "file": "assets/audio/v7/crowd_night.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-cdda3ca2b3824aee8403f886538ea053",
       "source_task_id": "task_GFzjJv0CPiPZNxvHI5bLb8ruBw9VzLKH",
-      "source_sha256": "94bb7762fbd571337f8dd0f5b1716ddd1b4d4a062b7b1f5adb3631ca525ea610",
       "sha256": "ee263b80924a0928b7369609100be793c8986aac1c5e8c561d5a38c3827de3bc",
       "duration": 4.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "whisper_group",
       "file": "assets/audio/v7/whisper_group.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-b0cab1f116f74b92a59e143031fc5678",
       "source_task_id": "task_jtClG5E4JfSJrt8E2tfok0rsb2xAVzwB",
-      "source_sha256": "3ccc3ff1b4ce4b53b57503ecedf3a43359dc0d2564fe26bb1830cc0d4a0375eb",
       "sha256": "522509ef3bfde58a285e235c9280c2ca24217cb6968ad646956eeb9000002cf2",
       "duration": 3.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "footsteps_shore",
       "file": "assets/audio/v7/footsteps_shore.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-3f94458dcfae4bfd96ba857f6c392cb4",
       "source_task_id": "task_GMNVrSvuXLmBYLZk6XcSAPK2UQpJ9fO7",
-      "source_sha256": "e8ddc3034492228eb678ea503f5b2746db45609b48a8250f66d3a613aa1d062e",
       "sha256": "d79c25231c0f7e6b5043a679269f766b40b7c8f9eecd58abc2c7408d9e002469",
       "duration": 2.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "sharp_inhale",
       "file": "assets/audio/v7/sharp_inhale.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-83c153f139c54995bf339c2b61a990f5",
       "source_task_id": "task_cxjtbGQF6nd86S5wJQeEspjaJ8Ywj8uk",
-      "source_sha256": "d8eaa4b3a6c82e7c73736249ee62fc547da139396e4ebb851f2b405d2ee23d1b",
       "sha256": "d0720eeb894db6920f6177519b2fe7102efb582124c007b873328589f93aea6f",
       "duration": 0.3,
       "loop": false,
-      "edits": "specified duration excerpt from 0.5s; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "shout_defense",
       "file": "assets/audio/v7/shout_defense.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-fe8646512ee6450f92df6024f061c9f7",
       "source_task_id": "task_UabX9NbaUZR7PgGJ1DDkvuxTf8lW7meU",
-      "source_sha256": "f2ff8209fa55b59ca9b8c1884217f9914583836776ba54a7f6363b94be6f6e74",
       "sha256": "484579836120354e6af0e91cf5c674c59b115b6598ecb0365daf1b3092f104db",
       "duration": 3.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "weapons_close",
       "file": "assets/audio/v7/weapons_close.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-a3a9229bee884f319475188c27e282c6",
       "source_task_id": "task_fnnAoXuKWECRqWuSe7OfZ3OocO9GQxf3",
-      "source_sha256": "3c25455dbdd35c65f543662a3af0689d078ec0109eadd8a5667620117d880d8f",
       "sha256": "5e3864db2b70e837fa2a050608e6f8ab4ad0c0cd6043e94e9ca2be8ebaf164bf",
       "duration": 2.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "footsteps_running",
       "file": "assets/audio/v7/footsteps_running.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-b335ebdd9dde40a8841966997ba4cb62",
       "source_task_id": "task_Zg2hg1ERI6ys13ohmnKEJm65PgyXlGsF",
-      "source_sha256": "9e0c33465bb875d7e1d69367bab56cc919584f895f1995fe2a65308a41059ca4",
       "sha256": "f99a79181b20389050df426b68868c3e579490b76cf1b1109dfc9c2fd3c57c9c",
       "duration": 3.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "ocean_irregular",
       "file": "assets/audio/v7/ocean_irregular.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-254ff0948e75457c99c1f09bad592059",
       "source_task_id": "task_dcXIAMmMfwIP7OCA4B5jZVJlxWpb1t4g",
-      "source_sha256": "0ffb216eed67cff8f14d2a0c5fd6eaccdcbd4e19fdf785d8b5456323ad0df2d4",
       "sha256": "af7ec51e0f8a56fcd2d55cbedb4db95a0bf38147677f26f49983b988aca703b3",
       "duration": 3.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "elder_cough",
       "file": "assets/audio/v7/elder_cough.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-c393eed57e3e44089ccf8f267e1ec879",
       "source_task_id": "task_gPfoSRo8g8KeefQd8Z8sMJF7kKJuaXUt",
-      "source_sha256": "e12bffd7b6fd3705b7212a9b50d3f3299f3562052b6d185b4cfa6fe1e74bc7ed",
       "sha256": "f45c42fb2dbe83c61acb95d026afec3d1d15e7c453336986a9abe4fc63df61da",
       "duration": 1.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "woman_lure",
       "file": "assets/audio/v7/woman_lure.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-c1c6835fa1004e118bb376531d9bd489",
       "source_task_id": "task_9aAS2McDfWBcG2Qr02C8aB5NLWCRZpQI",
-      "source_sha256": "da79355fc4f7aa1543f11cec19c91e5f60c244578fb64389287caaad0e463583",
       "sha256": "5e83e2f05eac96f44f0cbd17e2b7599c5c341ddc1b619ed6f4676822d249e8e1",
       "duration": 3.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "water_drip",
       "file": "assets/audio/v7/water_drip.ogg",
-      "provider": "elevenlabs",
-      "source_reference": "geng-audio-306a58e5fb1549c9855e78307f3f1556",
       "source_task_id": "task_yARFdEag2q1zufOIiCs8W09GLOmW1PKj",
-      "source_sha256": "4187b6a94d861e8f0b73a161f348afe03c88b6e4aefc8a570c7eed3c3511d65b",
       "sha256": "978ca337e17799172aefda0e1c9378f97a25734d1590c527fe63e8b113e8014d",
       "duration": 0.3,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "well_cry",
       "file": "assets/audio/v7/well_cry.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-28f23046a1c54877810fb856f010c472",
       "source_task_id": null,
-      "source_sha256": "16692e5c14df42067e1e26eb96fed0257ffb4ece37dfa3189de3ac3947ba8555",
       "sha256": "887c5c32930ad09473b79f38ab9ef6a568596466940d693c5c4acecc68d4097e",
       "duration": 4.000975,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "well_scream",
       "file": "assets/audio/v7/well_scream.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-ad7dc7dc52764ee695465b9d4e56eea3",
       "source_task_id": null,
-      "source_sha256": "50b682525708c17c16a7058122c8984cc1463388d4e27cc12b9d8674910872d5",
       "sha256": "f2ee298848fd02697e118eac5dbef6042b501cfe0a3be109731f35042fa931e5",
       "duration": 1.306122,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "fisherman_who",
       "file": "assets/audio/v7/fisherman_who.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-5be72c65f79345ac869449625c992f74",
       "source_task_id": null,
-      "source_sha256": "90d9c31e12f2c5641a101246284beb3e7e8ecec54cd68b243261c1d661bc2c08",
       "sha256": "b4d471e64fad81d171c2035f6fbc5257900f545426e06ab249cf439d54cd7142",
       "duration": 2.142041,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning5_good",
       "file": "assets/audio/v7/chen_morning5_good.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-11c9b2d580f94aa7a3c06e758e0b0b47",
       "source_task_id": null,
-      "source_sha256": "bb3ce7106aae6255fbb2a29fcfc32432da17191616424dce988c1442d44a8a14",
       "sha256": "eda9617b8716b26b7dc87b73a66d11ec4a9ef85f1886cbd17a1240809d1a1504",
       "duration": 2.977959,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning5_warn",
       "file": "assets/audio/v7/chen_morning5_warn.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-27c96e27791742219be07fd686fa016d",
       "source_task_id": null,
-      "source_sha256": "49daaf045a49eab5e3f4511590d9cdf33b4ae766cf6869d1d436bd5fe2ee3852",
       "sha256": "ea51f5d2095eabf19b782bf2955a19eceaddf19df66b26d23f4096ca66feb5c1",
       "duration": 3.346576,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning8_oil",
       "file": "assets/audio/v7/chen_morning8_oil.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-9b2cc9bdc88d4b8c9f5cf3099725cba2",
       "source_task_id": null,
-      "source_sha256": "ebe6a1f9cea8bf9c064dad93fa920af1e3b00045e85a0d0192b94415cae30f2f",
       "sha256": "038005b944d0455012829b280ee19c29014fb6a0cc641133fc25a2126a602b5c",
       "duration": 3.633923,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_ending_legacy",
       "file": "assets/audio/v7/chen_ending_legacy.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-74d5764ca458492386f852b3981753ac",
       "source_task_id": null,
-      "source_sha256": "4f9b5721a53c8618834e946b6f74273a29674dba592858427252562e7b204830",
       "sha256": "2b4d7b1dfdf35701b430f3238540beaeb66beb0fc788b4b6ee79a6252f8178a2",
       "duration": 2.847347,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning4",
       "file": "assets/audio/v7/chen_morning4.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-da611972d0a848a69871e66d1317c256",
       "source_task_id": null,
-      "source_sha256": "07ac5ed829d35790bd00896cc77718c37071301337e53cd6cfc56e264a2e6003",
       "sha256": "5561ada5d7a7e88e86d1f706540fac2e76c16f54e099bfaa006834fa6c383103",
       "duration": 6.800975,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning7",
       "file": "assets/audio/v7/chen_morning7.ogg",
-      "provider": "minimax-tts",
-      "source_reference": "geng-audio-43b12983d2ef4229b0d1bdd75d55a143",
       "source_task_id": null,
-      "source_sha256": "66661e4fddf4a2c800f85823913903feb3de94bbaca62b03ce9de0210a3ad9d5",
       "sha256": "8f17385203a0e19e31bf9fcefba8a665c7f0c132abb41c5590dad1a372b9a8cd",
       "duration": 2.951837,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "main_theme",
       "file": "assets/audio/v7/main_theme.ogg",
-      "provider": "suno",
-      "source_reference": "geng-media-a653dd006dc042a8b3198499aeb9ba9c",
       "source_task_id": "task_CsA8RgqgrJP663Uqr01qtADLeXDS6rnm",
-      "source_sha256": "fde0600af3cb9e46dc25ad05b1beb83cfd70b7bddf2f8e2f8c65a71f2b79106a",
       "sha256": "12ca5eab672feb82aced6dfccf6c6ad55a2bd628daa28f1c743ee5d7d17fcc6e",
       "duration": 90.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "music_morning_loss",
       "file": "assets/audio/v7/music_morning_loss.ogg",
-      "provider": "suno",
-      "source_reference": "geng-media-d5286976cc38450280d28445978f9720",
       "source_task_id": "task_ugGFdOJdxK8Zwiyiptj7pGyFAvJM3TV1",
-      "source_sha256": "5e68643e36549f1e5939a58262463d384458b46bd694a38f4121dcd5bd81049b",
       "sha256": "309adfdf88070524eb0cda1c30610fe29fa82d8f9a6cc127f5d04f77aa33f21b",
       "duration": 20.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "music_ending_legacy",
       "file": "assets/audio/v7/music_ending_legacy.ogg",
-      "provider": "suno",
-      "source_reference": "geng-media-56734dce2ffe4933bf7d8a813c747b64",
       "source_task_id": "task_8jcfBLgt5rynekBLpPu511AI0COVzwNm",
-      "source_sha256": "065f3ad8574c88a7fffa5a96bafb61efe7524a4123fe9f197b9bdcbe530d34f8",
       "sha256": "8a47aedbf996c60d591acda1f60ec91de1b3ffc1998681b2cd3fbf6d85fc44b1",
       "duration": 60.0,
       "loop": false,
-      "edits": "specified duration; natural source; short boundary fades; normalized and post-encode peak checked"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_return_after_refusal",
       "file": "assets/audio/opening/chen_return_after_refusal.ogg",
-      "provider": "minimax-tts",
       "sha256": "eceef4dff8a46b1e59b6bbe5853832bf72f6338b25550daf1c50227d027cb2db",
       "duration": 4.8,
       "loop": false,
-      "source_reference": "opening-2d-chen-return-after-refusal retained completed job"
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     }
   ]
 }

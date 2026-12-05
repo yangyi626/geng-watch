@@ -1052,11 +1052,17 @@ func _show_collection():
 func _show_credits():
 	_modal("credits", "制作与素材")
 	_text(overlay_body, "《更》 · THE NIGHT WATCH", 30, GOLD)
-	_text(overlay_body, "设计署名：望秦社\n原生 Godot 4.5 迁移版 · 九夜守望", 22)
+	_text(overlay_body, "设计署名：望秦社\nGodot 4.7 · 九夜守望", 22)
 	_text(overlay_body, "海浪实录：mnalis · CC BY 3.0\n犬吠实录：Amada44 · CC BY-SA 3.0\n砂砾脚步：Gravity Sound · CC BY 4.0", 21)
-	_text(overlay_body, "实录经过裁切、滤波与音量调整；犬吠改编仍以 CC BY-SA 3.0 发布。橹、铁器、更鼓、海鸟与风声由 ElevenLabs 生成；中文人声和两段晨间影片由 MiniMax 生成，晨间与结局器乐由 Suno 生成。", 20)
-	_text(overlay_body, "字体：Noto Serif SC · SIL Open Font License 1.1\n程序与原创程序材质：MIT\n引擎：Godot Engine · MIT", 21)
-	_text(overlay_body, "完整来源、生成说明、处理方式和许可随游戏附在 AUDIO_CREDITS.md、MEDIA_CREDITS.md 与 LICENSES/。", 19, MUTED)
+	_text(overlay_body, "团队原创及有权再授权的画面、声音、音乐、对白和叙事文本：CC BY 4.0。\n环境海浪：L.Finck · CC0 1.0；环境风声：dhallcomposer · CC0 1.0。第三方录音保留原许可及署名，犬吠改编仍以 CC BY-SA 3.0 发布。", 20)
+	_text(overlay_body, "项目代码：AGPL-3.0-only\n字体：Noto Serif SC · SIL Open Font License 1.1\n引擎：Godot Engine · MIT", 21)
+	_text(overlay_body, "完整许可见 LICENSE、ASSET_LICENSE.md、AUDIO_CREDITS.md、MEDIA_CREDITS.md 与 LICENSES/。\n对应源码与构建方法：https://github.com/yangyi626/geng-watch\n发行包 SOURCE_VERSION.json 记录对应提交。", 19, MUTED)
+	var source_url = "https://github.com/yangyi626/geng-watch"
+	if FileAccess.file_exists("res://data/build_info.json"):
+		var build_info = JSON.parse_string(FileAccess.get_file_as_string("res://data/build_info.json"))
+		if build_info is Dictionary and str(build_info.get("commit", "")).length() == 40:
+			source_url += "/tree/" + str(build_info.commit)
+	_button(overlay_body, "查看本版本完整源码", func(): OS.shell_open(source_url))
 	_text(overlay_body, Engine.get_license_text(), 16, MUTED)
 
 func _return_menu():
@@ -1179,7 +1185,7 @@ func _quit():
 	audio.shutdown()
 	# The mixer retires stopped Ogg playback asynchronously. Keep the tree
 	# alive briefly so a normal window close also releases looping decoders.
-	await get_tree().create_timer(.15).timeout
+	await get_tree().create_timer(.25).timeout
 	get_tree().quit()
 
 func _notification(what):

@@ -2,11 +2,11 @@
 
 望秦社的九夜守望游戏。你在明初海防卫所听海，用一面鼓决定是否叫醒街坊；清晨留下的，是他们的名字与日常。
 
-当前分支为 Godot 4.5.1 原生版 **导演全剧本 v7**：开场、全部九夜、晨间事件与七种结局。执行源是用户上传的[v7全剧本](docs/DIRECTOR_V7_TASK.md)（正文仍标v6），实现与冲突处理见[执行说明](docs/DIRECTOR_V7_IMPLEMENTATION.md)。保留 `feat/black-screen-preface` 的三张原插画和 `WatchPresentation + living_art.gdshader`；全程2D，人物只存在于声音和文字中。
+当前版本为 Godot 4.7 Standard 二维版 **导演全剧本 v7**：开场、全部九夜、晨间事件与七种结局。执行源是用户上传的[v7全剧本](docs/DIRECTOR_V7_TASK.md)（正文仍标v6），实现与冲突处理见[执行说明](docs/DIRECTOR_V7_IMPLEMENTATION.md)。保留 `feat/black-screen-preface` 的三张原插画和 `WatchPresentation + living_art.gdshader`；全程2D，人物只存在于声音和文字中。
 
 ## 开始
 
-Windows / Linux 运行包解压后启动 `Geng-Watch.exe` / `Geng-Watch.x86_64`。Web 包通过 `start-web.bat` / `start-web.sh` 启动本地服务器。源码用 Godot 4.5.1 打开 `project.godot` 运行。
+Windows / Linux 运行包解压后启动 `Geng-Watch.exe` / `Geng-Watch.x86_64`。Web 包通过 `start-web.bat` / `start-web.sh` 启动本地服务器。源码须用 **Godot 4.7 stable Standard** 打开 `project.godot` 运行；安装同版本导出模板。构建、验证和打包步骤见 [Godot 4.7 构建说明](docs/BUILD_GODOT47.md)。
 
 标题「入夜」进入序幕。「继续」回到存档的夜晚入口。Space跳过32秒纯黑字幕时到光晕，点击光晕后鼓楼背景2秒浮现；交接前3步可跳到必须点击的试鼓；第一夜不能跳过。听海、听橹和前三条教学线索有「再听一遍／我听清了」，最后一条远橹只有「我听到了」，不能重听。第一夜等待听清及对白结束再推进线索钟；后续夜晚独自判断。
 
@@ -16,8 +16,12 @@ Windows / Linux 运行包解压后启动 `Geng-Watch.exe` / `Geng-Watch.x86_64`�
 
 ## 素材与验证
 
-三张原图不改字节，由原shader呈现水面、船和灯光，图片与对应声景采用同步1.2秒交叉淡化。鼓UI复用已生成的透明512×512素材。v7新增39项音效／对白与3首Suno配乐，全部85项资源可在`data/director_v7_media.json`核对来源、时长与SHA256。清晨使用原`village_dawn.jpg`，没有新视频生成。晨间居民默认使用离线预设，也支持用户自有服务，接入格式见执行说明。
+三张原图不改字节，由原shader呈现水面、船和灯光，图片与对应声景采用同步1.2秒交叉淡化。鼓UI复用已生成的透明512×512素材。v7新增39项音效／对白与3首Suno配乐，全部85项资源可在`data/director_v7_media.json`核对许可、时长与SHA256。清晨使用原`village_dawn.jpg`，没有新视频生成。晨间居民默认使用离线预设，也支持用户自有服务，接入格式见执行说明。
 
-素材路径、原始来源、台词、处理步骤、哈希见`data/director_v7_media.json`、`data/media/drum_ui.json`和[声音署名](AUDIO_CREDITS.md)。游戏运行时不生成素材，发行包不含服务密钥。
+素材路径、许可、台词与哈希见`data/director_v7_media.json`、`data/media/drum_ui.json`和[声音署名](AUDIO_CREDITS.md)。游戏运行时不生成素材，发行包不含服务密钥。
 
 v7规则检查在`tests/godot/director_rules.gd`，交互、配额与存档检查在`director_integration.gd`。`director_record.gd`在指定8核16GB服务器记录七条完整路线；逐秒提图、音频测量、声音源对齐与辅助检视脚本见`scripts/*director*.py`。旧测试与文档描述各自旧规格。原Three.js参考源码保留在`src/`，当前运行入口为`project.godot`及原生Godot导出包。
+
+## 许可
+
+代码：[AGPL-3.0-only](LICENSE)。团队原创及有权再授权的素材：[CC BY 4.0](ASSET_LICENSE.md)。第三方素材、字体及引擎保留原许可和署名，见 [逐文件素材许可](data/asset_licenses.json)、[声明](NOTICE.md) 和 `LICENSES/`。

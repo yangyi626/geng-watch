@@ -11,3 +11,4 @@ deliverables/
 .env.*
 __pycache__/
 *.pyc
+data/build_info.json

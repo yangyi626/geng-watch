@@ -1,61 +1,72 @@
 #!/usr/bin/env python3
-"""Package an already exported game, with independently accessible credits/assets."""
+"""Package Godot 4.7 exports, exact corresponding source and accessible notices."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import zipfile
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "deliverables"
-ADAPTED = ["sea_bed", "surf", "dog", "steps"]
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def archive(name, entries):
-    path = OUT / f"geng-watch-godot-{name}.zip"
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as package:
-        for source, relative in sorted(entries, key=lambda pair: pair[1]):
-            package.write(source, f"geng-watch-godot-{name}/{relative}")
-    with zipfile.ZipFile(path) as package:
-        bad = package.testzip()
-        if bad:
-            raise RuntimeError(f"Corrupt entry: {bad}")
-    return {"file": path.name, "bytes": path.stat().st_size,
-            "sha256": hashlib.file_digest(path.open("rb"), "sha256").hexdigest()}
+def digest(path):
+    with path.open('rb') as handle:
+        return hashlib.file_digest(handle, 'sha256').hexdigest()
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
-    common = [ROOT / name for name in [
-        "README.md", "LICENSE", "AUDIO_CREDITS.md", "MEDIA_CREDITS.md", "assets/fonts/OFL.txt",
-        "data/field_sources.json", "data/audio_manifest.json", "data/media_manifest.json", "data/night_curve.json",
-        "vendor/THREE-LICENSE.txt",
-    ]]
-    tracked_docs = subprocess.check_output(["git","ls-files","-z","docs"],cwd=ROOT).decode().split("\0")
-    common += [ROOT / name for name in tracked_docs if name.endswith(".md") and (ROOT / name).is_file()]
-    common += sorted((ROOT / "LICENSES").glob("*.txt"))
-    common += [ROOT / "data/opening_v3.json", ROOT / "data/opening_v3_media.json", ROOT / "data/opening_v5.json", ROOT / "data/opening_v5_media.json", ROOT / "data/media/drum_ui.json"]
-    common += [ROOT / f"assets/audio/{name}.ogg" for name in ADAPTED]
-    results = []
-    for platform in ["linux", "windows", "web"]:
-        build = ROOT / "builds" / platform
-        required = {"linux": "Geng-Watch.x86_64", "windows": "Geng-Watch.exe", "web": "index.html"}[platform]
-        if not (build / required).is_file():
-            raise FileNotFoundError(f"Export {platform} before packaging")
-        entries = [(p, p.relative_to(build).as_posix()) for p in build.rglob("*") if p.is_file()]
-        entries += [(p, p.relative_to(ROOT).as_posix()) for p in common]
-        results.append(archive(platform, entries))
-    # Preserve both the native project and the original reference. Use Git's
-    # ignore rules to omit engine caches, local tooling and generated builds.
-    files = subprocess.check_output(
-        ["git", "ls-files", "--cached", "-z"], cwd=ROOT
-    ).decode().split("\0")
-    entries = [(ROOT / name, name) for name in files if name and (ROOT / name).is_file()]
-    results.append(archive("source", entries))
-    (OUT / "SHA256SUMS.txt").write_text("".join(f"{r['sha256']}  {r['file']}\n" for r in results))
-    (OUT / "packages.json").write_text(json.dumps(results, indent=2) + "\n")
-    print(json.dumps(results, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=ROOT.parent / 'deliverables/geng-watch-godot47')
+    args = parser.parse_args()
+    out = args.output.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    info = json.loads((ROOT / 'data/build_info.json').read_text())
+    if info['commit'] != commit or not info['godot'].startswith('4.7.stable.'):
+        raise RuntimeError('Export this exact commit with Godot 4.7 before packaging')
+    if subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip():
+        raise RuntimeError('Source must remain clean after export')
+    license_manifest = json.loads((ROOT / 'data/asset_licenses.json').read_text())
+    common = [ROOT / name for name in ['README.md', 'START_HERE.txt', 'LICENSE', 'NOTICE.md',
+              'ASSET_LICENSE.md', 'AUDIO_CREDITS.md', 'MEDIA_CREDITS.md', 'docs/BUILD_GODOT47.md']]
+    common += sorted((ROOT / 'LICENSES').glob('*.txt'))
+    common += sorted((ROOT / 'data').glob('*.json'))
+    common += [ROOT / entry['file'] for entry in license_manifest['assets']
+               if entry['file'].endswith('.ogg') and entry['attribution'] != '望秦社 / Geng contributors']
+    packages = []
+    for platform, executable in [('linux', 'Geng-Watch.x86_64'), ('windows', 'Geng-Watch.exe'),
+                                 ('web', 'index.html')]:
+        build = ROOT / 'builds' / platform
+        if not (build / executable).is_file():
+            raise FileNotFoundError(build / executable)
+        destination = out / ('更_Godot4.7_' + platform + '.zip')
+        prefix = 'Geng-Godot47-' + platform
+        entries = {p.relative_to(build).as_posix(): p for p in build.rglob('*') if p.is_file()}
+        entries.update({p.relative_to(ROOT).as_posix(): p for p in common})
+        with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as package:
+            for relative, source in sorted(entries.items()):
+                package.write(source, prefix + '/' + relative)
+            package.writestr(prefix + '/SOURCE_VERSION.json', json.dumps(info, indent=2) + '\n')
+        packages.append(destination)
+    source = out / '更_Godot4.7_对应源码.zip'
+    subprocess.run(['git', 'archive', '--format=zip', '--prefix=Geng-Godot47-source/',
+                    '-o', str(source), commit], cwd=ROOT, check=True)
+    packages.append(source)
+    for package_path in packages:
+        with zipfile.ZipFile(package_path) as package:
+            if package.testzip():
+                raise RuntimeError('Corrupt archive: ' + package_path.name)
+            if any('/.env' in n or '/.local/' in n or '/node_modules/' in n for n in package.namelist()):
+                raise RuntimeError('Private or dependency cache included in package')
+    result = dict(info, packages=[{'file': p.name, 'bytes': p.stat().st_size, 'sha256': digest(p)}
+                                  for p in packages])
+    (out / 'SHA256SUMS.txt').write_text(''.join(p['sha256'] + '  ' + p['file'] + '\n'
+                                             for p in result['packages']))
+    (out / 'release.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
