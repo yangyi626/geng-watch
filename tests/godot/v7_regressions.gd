@@ -235,6 +235,19 @@ func run_tests():
 	game._input(key(KEY_M))
 	o.dv.layout()
 	check(not o.dv.mute_label.visible,"unmuting removes the persistent status")
+	night(3)
+	game.settings.doze = false
+	o.idle = 30
+	o._night_tick(0)
+	check(o.drowsy==0 and o.ds.drowsy_filter.cutoff_hz==20000,"quiet attentive listening is not penalized in the default mode")
+	game.settings.doze = true
+	o._night_tick(0)
+	var heard_before = o.sound.effects_played.get("night_heron",0)
+	o._event({"sound":"night_heron","gain":-10,"direction":"east"})
+	check(o.latest.east.missed and o.sound.effects_played.get("night_heron",0)==heard_before,"opt-in doze actually withholds the one missed cue")
+	o._event({"sound":"night_heron","gain":-10,"direction":"east"})
+	check(o.sound.effects_played.get("night_heron",0)==heard_before+1,"doze never withholds more than one cue per night")
+	game.settings.doze = false
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()
