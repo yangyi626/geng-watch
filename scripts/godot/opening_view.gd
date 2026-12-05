@@ -115,7 +115,7 @@ func setup(host: Node):
 	sea_button = button("▲ 海面",director.focus_sea)
 	add_child(sea_button)
 	skip_button = button("跳过 ▸" if DisplayServer.is_touchscreen_available() else "跳过  Space",director.skip)
-	skip_button.add_theme_font_size_override("font_size",15)
+	set_text_size(skip_button,15)
 	add_child(skip_button)
 	movie = VideoStreamPlayer.new()
 	add_child(movie)
@@ -138,9 +138,19 @@ func glow() -> ColorRect:
 	r.material = mat
 	return r
 
+func set_text_size(node: Control, base_size: int):
+	node.set_meta("base_size",base_size)
+	var factor = 1.18 if director.game.settings.large_text else 1.0
+	node.add_theme_font_size_override("font_size",roundi(base_size*factor))
+
+func apply_text_scale(node: Node = self):
+	if (node is Label or node is Button) and node.has_meta("base_size"):
+		set_text_size(node,int(node.get_meta("base_size")))
+	for child in node.get_children(): apply_text_scale(child)
+
 func label(font_size: int) -> Label:
 	var node = Label.new()
-	node.add_theme_font_size_override("font_size",font_size)
+	set_text_size(node,font_size)
 	node.add_theme_color_override("font_color",PAPER)
 	node.add_theme_color_override("font_shadow_color",Color(0,0,0,.9))
 	node.add_theme_constant_override("shadow_offset_x",1)
@@ -155,7 +165,7 @@ func label(font_size: int) -> Label:
 func button(value: String, action: Callable) -> Button:
 	var b = Button.new()
 	b.text = value
-	b.add_theme_font_size_override("font_size",22)
+	set_text_size(b,22)
 	b.add_theme_color_override("font_color",PAPER)
 	b.add_theme_color_override("font_hover_color",GOLD)
 	b.add_theme_color_override("font_pressed_color",PAPER)
@@ -182,7 +192,7 @@ func menu(items: Array):
 		menu_actions.add_child(b)
 		if menu_actions.get_child_count() == 1:
 			primary = b
-			b.add_theme_font_size_override("font_size",24)
+			set_text_size(b,24)
 	menu_actions.show()
 
 func reset():
@@ -191,7 +201,7 @@ func reset():
 		node.text = ""
 		node.modulate.a = 1
 		node.show()
-	main.add_theme_font_size_override("font_size",32)
+	set_text_size(main,32)
 	main.add_theme_color_override("font_color",PAPER)
 	main.add_theme_color_override("font_shadow_color",Color(0,0,0,.9))
 	lower.add_theme_color_override("font_color",PAPER)
@@ -327,7 +337,7 @@ func layout():
 	if director.step == "title":
 		main.position.y = s.y*.10
 		main.size.y = s.y*.35
-		main.add_theme_font_size_override("font_size",140)
+		set_text_size(main,140)
 	if director.step in ["history","history_skip"]:
 		main.position.y = s.y*.40
 		main.size.y = s.y*.20
@@ -338,7 +348,7 @@ func layout():
 	if ledger:
 		main.position = s*Vector2(.20,.24)
 		main.size = s*Vector2(.60,.43)
-		main.add_theme_font_size_override("font_size",25)
+		set_text_size(main,25)
 		main.add_theme_color_override("font_color",Color("2c2823"))
 		main.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
 	queue_redraw()
