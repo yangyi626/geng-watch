@@ -219,6 +219,9 @@ func run_tests():
 	o.age = 2
 	o._residents_tick()
 	check(o.view.main.text!="" and o.resident_elapsed==0,"resident reading begins only after Chen finishes")
+	var focused = o.dv.directions.sea.get_theme_stylebox("focus")
+	check(focused is StyleBoxFlat and focused.border_width_bottom>=1,"keyboard focus has a visible border")
+	check(o.dv.directions.town.get_theme_color("font_disabled_color").a<.5,"disabled directions remain visibly different")
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()
