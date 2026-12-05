@@ -28,6 +28,8 @@ var moon_until = -1.0
 var moon_notice_seen = false
 var moon_target = ""
 var replay_notice_until = -1.0
+var read_pending = ""
+var read_delay = 0.0
 var thought_age = 0.0
 var thought_lines: Array = []
 var thought_id = ""
@@ -117,7 +119,7 @@ func title():
 	items.append(["退 出",confirm_exit])
 	view.menu(items)
 	if not game.settings.opening_hint_seen:
-		view.corner.text = "Space 可跳过对话与过场"
+		view.corner.text = "Space 推进已读片段；试鼓与第一夜聆听保留"
 		game.settings.opening_hint_seen = true
 		WatchStore.atomic_json(WatchStore.SETTINGS,game.settings)
 	sound.stop_speech()
@@ -237,6 +239,14 @@ func _handover(beat = 0):
 	elif beat == 4: shot("watch",6)
 
 func _tick(delta: float):
+	if not read_pending.is_empty():
+		read_delay -= delta
+		if read_delay <= 0:
+			var target = read_pending
+			read_pending = ""
+			if target == step:
+				sound.stop_speech()
+				_advance_read_step()
 	match step:
 		"history_skip":
 			for label in [view.main,view.choice_second,view.third,view.lower]+dv.glyphs: label.modulate.a = maxf(0,1-age/.3)
@@ -268,10 +278,12 @@ func _tick(delta: float):
 		"next_gate":
 			view.main.modulate.a = clampf(age/3,0,1)
 			view.lower.modulate.a = .5*clampf((age-3)/2,0,1)
-			view.actions.visible = age >= 8
+			view.actions.visible = age >= WatchPresentation.SCENE_TRANSITION_SECONDS
 		"threshold": _threshold_tick()
 		"ending": _ending_tick()
 		_: super._tick(delta)
+	dv.next_button.visible = can_advance_read()
+	dv.next_button.disabled = not read_pending.is_empty()
 	if step == "invitation" and ds.tracks.has("breath-light"):
 		var p = ds.tracks["breath-light"].p
 		p.volume_db = lerpf(-25,-20,clampf((view.halo_scale-1)/.06,0,1))
@@ -1000,7 +1012,9 @@ func input_event(event: InputEvent) -> bool:
 			return true
 		if key == KEY_SPACE and step == "ending":
 			if ending_done: title()
+			else: advance_read()
 			return true
+		if key == KEY_SPACE and can_advance_read(): advance_read(); return true
 		if key == KEY_SPACE and step == "night": strike(); return true
 		if step == "night":
 			if key == KEY_Q: borrow_moon(); return true
@@ -1016,4 +1030,42 @@ func apply_accessibility():
 		view.layout()
 
 func skip():
-	if step in ["history","handover"]: super.skip()
+	if can_advance_read(): advance_read()
+	elif step in ["history","handover"]: super.skip()
+
+func can_advance_read() -> bool:
+	if game.is_paused: return false
+	if step == "handover": return stage == 4
+	if step == "choice": return age < 9.5
+	if step == "threshold": return not buttons_shown
+	return step in ["accept","night_entry","sunrise","morning","report","residents","departure","next_gate","ending","result"]
+
+func advance_read():
+	if not can_advance_read() or not read_pending.is_empty(): return
+	read_pending = step
+	read_delay = maxf(.3,WatchPresentation.SCENE_TRANSITION_SECONDS-age if step=="morning" else .3)
+	sound.fade(sound.speech,-80,.3)
+	note("choice","advance-"+step)
+
+func _advance_read_step():
+	match step:
+		"handover": _choice()
+		"choice": age = 9.5
+		"accept": _enter_night()
+		"night_entry": _night()
+		"sunrise": view.dawn_light = 1; _morning()
+		"result": _morning()
+		"morning": _report()
+		"report":
+			var summary_time = maxf(7,sound.duration("chen_morning1_a")+1 if outcome.night==1 else 7)
+			if not ledger_lines.is_empty() and age < summary_time: age = summary_time+ledger_lines.size()*1.5
+			else: _residents()
+		"residents":
+			age = (floorf(age/4)+1)*4
+		"departure": _next_gate()
+		"next_gate": _enter_night()
+		"threshold": age = minf(25,(floorf(age/5)+1)*5)
+		"ending":
+			if ending_done: title()
+			elif age < 5: age = 5
+			else: age = 5+(floorf((age-5)/8)+1)*8

@@ -7,6 +7,7 @@ var thought: Label
 var tally: Label
 var replay_button: Button
 var neutral_button: Button
+var next_button: Button
 var wash: ColorRect
 var sleepy: ColorRect
 var glyphs = []
@@ -41,6 +42,8 @@ func setup(host: Node):
 	add_child(replay_button)
 	neutral_button = button("环听  0",func(): director.focus_at(""))
 	add_child(neutral_button)
+	next_button = button("继续  Space",director.advance_read)
+	add_child(next_button)
 	thought = label(20)
 	tally = label(18)
 	tally.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -83,6 +86,7 @@ func reset():
 	if is_instance_valid(tally): tally.text = ""
 	if is_instance_valid(replay_button): replay_button.hide()
 	if is_instance_valid(neutral_button): neutral_button.hide()
+	if is_instance_valid(next_button): next_button.hide()
 	for letter in glyphs: letter.hide()
 	if is_instance_valid(torches): torches.emitting = false; torches.hide()
 	night_tint = Color.TRANSPARENT
@@ -120,6 +124,9 @@ func layout():
 	moon_button.size = s*Vector2(.18,.07)
 	moon_button.custom_minimum_size.x = 0
 	moon_button.modulate.a = .45
+	next_button.position = s*Vector2(.79,.92)
+	next_button.size = s*Vector2(.19,.06)
+	next_button.custom_minimum_size.x = 0
 	replay_button.position = s*Vector2(.02,.79)
 	neutral_button.position = s*Vector2(.02,.87)
 	for b in [replay_button,neutral_button]:
