@@ -115,10 +115,10 @@ func layout():
 		if director.step == "night" and director.run.night == 9:
 			if director.run.trust == 0: b.modulate.a = 0
 			elif director.run.trust < 40:
-				b.position.x += 2*sin(clock*9+positions[id].x*10)
+				if not director.game.settings.reduced_motion: b.position.x += 2*sin(clock*9+positions[id].x*10)
 				if fmod(director.night_elapsed,10) >= 9: b.modulate.a = 0
 			elif director.run.trust < 70: b.modulate.a *= .7+.3*sin(clock*2.7+sin(clock*.8)*2)
-		if director.step == "night" and director.run.night == 7 and director.night_elapsed >= 70:
+		if director.step == "night" and director.run.night == 7 and director.night_elapsed >= 70 and not director.game.settings.reduced_motion:
 			b.position.x += 2*sin(clock*TAU*2)
 	moon_button.position = s*Vector2(.79,.79)
 	moon_button.size = s*Vector2(.18,.07)
