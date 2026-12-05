@@ -179,6 +179,13 @@ func touch_light():
 	note("choice","touch-light")
 	super.touch_light()
 
+func _handover(beat = 0):
+	super._handover(beat)
+	# Same-picture re-framing is a slow look toward the sea, then back to
+	# the watch. Keep the authored crops while easing the visible movement.
+	if beat == 1: shot("sea",6)
+	elif beat == 4: shot("watch",6)
+
 func _tick(delta: float):
 	match step:
 		"history_skip":

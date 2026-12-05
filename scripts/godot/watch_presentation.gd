@@ -10,6 +10,7 @@ var current = ""
 var fade = 1.0
 var shot_scale = 1.06
 var shot_anchor = Vector2(.5,.5)
+var shot_offset = Vector2(-.03,-.03)
 var target_scale = 1.06
 var target_anchor = Vector2(.5,.5)
 var time = 0.0
@@ -34,19 +35,30 @@ const OPENING_SHOTS = {
 
 func opening_shot(id: String, seconds = 1.0):
 	var shot = OPENING_SHOTS[id]
+	var scene_changed = current != shot[0]
 	fade_duration = SCENE_TRANSITION_SECONDS
 	_change(shot[0])
 	target_scale = shot[1]
 	target_anchor = shot[2]
+	var destination = Vector2(.5,.5)-target_anchor*target_scale
+	destination.x = clampf(destination.x,1-target_scale,0)
+	destination.y = clampf(destination.y,1-target_scale,0)
 	if shot_tween: shot_tween.kill()
-	if game.settings.reduced_motion or seconds <= 0:
+	# Frame the incoming painting before it appears under the crossfade. A
+	# scene change must not sweep the new picture through the previous crop.
+	if game.settings.reduced_motion or seconds <= 0 or scene_changed:
 		shot_scale = target_scale
 		shot_anchor = target_anchor
+		shot_offset = destination
 	else:
 		shot_tween = create_tween().set_parallel(true)
 		shot_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		shot_tween.tween_property(self,"shot_scale",target_scale,seconds)
 		shot_tween.tween_property(self,"shot_anchor",target_anchor,seconds)
+		# Interpolate the actual clamped picture position. Interpolating its
+		# anchor first made the view stick at an edge, then rush across the
+		# image when the anchor crossed that edge's clamp threshold.
+		shot_tween.tween_property(self,"shot_offset",destination,seconds)
 
 func trigger_impact():
 	# Existing shader uses a decaying amplitude, not a timestamp.
@@ -182,7 +194,7 @@ func _process(delta):
 		shot_anchor = shot_anchor.lerp(target_anchor,factor)
 	var size = get_viewport_rect().size
 	front.size = size*shot_scale
-	var pos = size*.5-shot_anchor*front.size
+	var pos = size*shot_offset if game.phase == "opening" else size*.5-shot_anchor*front.size
 	pos.x = clampf(pos.x,size.x-front.size.x,0)
 	pos.y = clampf(pos.y,size.y-front.size.y,0)
 	var stationary = game.phase == "opening" and is_instance_valid(game.opening) and game.opening.shot_id == "title"
