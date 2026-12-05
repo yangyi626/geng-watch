@@ -24,7 +24,7 @@ def archive(name, entries):
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
-    common=[ROOT/name for name in ['README.md','LICENSE','AUDIO_CREDITS.md','MEDIA_CREDITS.md','docs/DIRECTOR_V7_TASK.md','docs/DIRECTOR_V7_IMPLEMENTATION.md','data/director_v7.json','data/director_v7_media.json','data/director_nights.json','data/director_routes.json','assets/fonts/OFL.txt']]
+    common=[ROOT/name for name in ['README.md','LICENSE','AUDIO_CREDITS.md','MEDIA_CREDITS.md','docs/DIRECTOR_V7_TASK.md','docs/DIRECTOR_V7_IMPLEMENTATION.md','docs/DIRECTOR_V7_FEEL_REVIEW.md','data/director_v7.json','data/director_v7_media.json','data/director_nights.json','data/director_routes.json','assets/fonts/OFL.txt']]
     common+=sorted((ROOT/'LICENSES').glob('*.txt'))
     results=[]
     linux=ROOT/'builds/director-v7/Geng-Watch.x86_64'
