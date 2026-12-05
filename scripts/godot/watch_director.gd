@@ -104,9 +104,12 @@ func title():
 	view.blackness = 1
 	view.text("更")
 	view.title_start()
-	var items = [["入 夜",new_opening]]
+	var items = []
 	var saved = load_director_save()
-	if not saved.is_empty(): items.append(["继 续",continue_saved])
+	if saved.is_empty(): items.append(["入 夜",new_opening])
+	else:
+		items.append(["继 续",continue_saved])
+		items.append(["另 起 九 夜",confirm_new_run])
 	items.append(["设 置",settings])
 	items.append(["制作与许可",game._show_credits])
 	items.append(["退 出",confirm_exit])
@@ -121,6 +124,12 @@ func title():
 	sound.fade(sound.music,-80,.8)
 	sound.set_scene("tower",1.2)
 	sound.tower_levels(-18,-80,1.2)
+
+func confirm_new_run():
+	game._modal("new-run","另起九夜")
+	game._text(game.overlay_body,"已有守夜进度。另起九夜后，进入第一夜时会替换当前进度。",22)
+	game._button(game.overlay_body,"保留进度，继续旧更",func(): game._close_modal(); continue_saved(),true)
+	game._button(game.overlay_body,"确认另起九夜",func(): game._close_modal(); new_opening())
 
 func new_opening():
 	journal.clear()
