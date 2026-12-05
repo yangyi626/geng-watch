@@ -205,10 +205,15 @@ func _process(delta):
 	last_pulse = game.world.pulse
 	var impact = maxf(0,1.0-(time-hit_time)*2.7)
 	for image in [front,back]:
+		image.material.set_shader_parameter("low_quality",bool(game.settings.low_quality))
 		image.material.set_shader_parameter("clock",time)
 		image.material.set_shader_parameter("motion",0.0 if reduced else motion_scale)
 		image.material.set_shader_parameter("impact",impact)
 	queue_redraw()
+
+func apply_quality():
+	for image in [front,back]:
+		if is_instance_valid(image): image.material.set_shader_parameter("low_quality",bool(game.settings.low_quality))
 
 func _draw():
 	if not is_instance_valid(game): return

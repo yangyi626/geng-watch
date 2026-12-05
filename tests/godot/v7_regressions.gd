@@ -181,6 +181,11 @@ func run_tests():
 	check(o.view.main.get_theme_font_size("font_size")>normal_font,"large text remains enlarged after active view layout")
 	game.settings.large_text = false
 	game._apply_settings()
+	game.settings.low_quality = true
+	game._apply_settings()
+	check(game.presentation.front.material.get_shader_parameter("low_quality"),"quality setting reaches the currently visible illustration")
+	game.settings.low_quality = false
+	game._apply_settings()
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()
