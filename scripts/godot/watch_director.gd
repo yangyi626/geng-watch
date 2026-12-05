@@ -162,7 +162,7 @@ func pause_menu():
 	if not export_record().is_empty(): game._button(game.overlay_body,"导出存档备份",game._export_save)
 	game._button(game.overlay_body,"导入存档备份",game._import_panel)
 	game._button(game.overlay_body,"返回题名",game._return_menu)
-	var help = "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\nQ 借月光 · Space 敲鼓\nJ 更簿 · L 街坊 · M 静音 · Esc 暂停" if step in ["night","night_entry","well_choice"] else "Space 按画面提示推进；试敲与第一夜聆听保留。\nJ 更簿 · L 街坊 · M 静音 · Esc 暂停"
+	var help = "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\n0 环听 · R 回听 · Q 借月光 · Space 敲鼓\nJ 更簿 · L 街坊 · M 静音 · Esc 暂停" if step in ["night","night_entry","well_choice"] else "Space 按画面提示推进；试敲与第一夜聆听保留。\nJ 更簿 · L 街坊 · M 静音 · Esc 暂停"
 	game._text(game.overlay_body,help,19,game.MUTED)
 
 func show_journal():
