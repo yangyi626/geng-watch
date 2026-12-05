@@ -6,6 +6,7 @@
     "director_rules": {
       "exit": 0,
       "script_errors": 0,
+      "engine_errors": [],
       "results": [
         {
           "checks": 234,
@@ -56,6 +57,7 @@
     "director_integration": {
       "exit": 0,
       "script_errors": 0,
+      "engine_errors": [],
       "results": [
         {
           "checks": 27,
@@ -68,6 +70,7 @@
     "v7_regressions": {
       "exit": 0,
       "script_errors": 0,
+      "engine_errors": [],
       "results": [
         {
           "checks": 70,
@@ -75,8 +78,8 @@
           "passed": true,
           "suite": "V7 verified-defect regressions",
           "town_energy": [
-            0.00595465856457251,
-            0.0057954104266313
+            0.00601368534732034,
+            0.00595414052517934
           ]
         }
       ]
@@ -84,6 +87,7 @@
     "resident_experience": {
       "exit": 0,
       "script_errors": 0,
+      "engine_errors": [],
       "results": [
         {
           "checks": 90,
@@ -96,6 +100,7 @@
     "night_entry": {
       "exit": 0,
       "script_errors": 0,
+      "engine_errors": [],
       "results": [
         {
           "checks": 7,
@@ -108,6 +113,7 @@
     "resident_http_client": {
       "exit": 0,
       "script_errors": 0,
+      "engine_errors": [],
       "results": [
         {
           "checks": 9,
@@ -120,6 +126,7 @@
     "release_compatibility": {
       "exit": 0,
       "script_errors": 0,
+      "engine_errors": [],
       "results": [
         {
           "checks": 16,
@@ -127,6 +134,125 @@
           "failures": [],
           "passed": true,
           "suite": "Godot 4.7 runtime and licensing"
+        }
+      ]
+    },
+    "resident_acoustics": {
+      "exit": 0,
+      "script_errors": 0,
+      "engine_errors": [],
+      "results": [
+        {
+          "captured": [
+            {
+              "cutoff": 20000.0,
+              "db": -12.0,
+              "high": 0.00128690763865001,
+              "total": 0.00374048771384013
+            },
+            {
+              "cutoff": 1500.0,
+              "db": -18.0,
+              "high": 2.30967432520971e-06,
+              "total": 0.000412860340110395
+            }
+          ],
+          "checks": 6,
+          "failures": [],
+          "passed": true,
+          "suite": "resident-acoustics"
+        }
+      ]
+    },
+    "abcd_narrative": {
+      "exit": 0,
+      "script_errors": 0,
+      "engine_errors": [],
+      "results": [
+        {
+          "checks": 46,
+          "failures": [],
+          "passed": true,
+          "suite": "abcd-narrative"
+        }
+      ]
+    },
+    "ending_checkpoint": {
+      "exit": 0,
+      "script_errors": 0,
+      "engine_errors": [],
+      "results": [
+        {
+          "backup_created": true,
+          "checks": 2,
+          "finished_checkpoint_cleared": true,
+          "passed": true,
+          "suite": "ending-checkpoint"
+        }
+      ]
+    },
+    "abcd_ending_epigraphs": {
+      "exit": 0,
+      "script_errors": 0,
+      "engine_errors": [],
+      "results": [
+        {
+          "checks": 16,
+          "failures": [],
+          "passed": true,
+          "suite": "ending-epigraphs"
+        }
+      ]
+    },
+    "abcd_morning_prose": {
+      "exit": 0,
+      "script_errors": 0,
+      "engine_errors": [],
+      "results": [
+        {
+          "checks": 5,
+          "failures": [],
+          "passed": true,
+          "suite": "morning-prose"
+        }
+      ]
+    },
+    "abcd_morning_scenes": {
+      "exit": 0,
+      "script_errors": 0,
+      "engine_errors": [],
+      "results": [
+        {
+          "checks": 6,
+          "failures": [],
+          "passed": true,
+          "suite": "morning-scenes"
+        }
+      ]
+    },
+    "abcd_idle_thoughts": {
+      "exit": 0,
+      "script_errors": 0,
+      "engine_errors": [],
+      "results": [
+        {
+          "checks": 25,
+          "failures": [],
+          "passed": true,
+          "suite": "idle-thoughts"
+        }
+      ]
+    },
+    "abcd_final_night": {
+      "exit": 0,
+      "script_errors": 0,
+      "engine_errors": [],
+      "results": [
+        {
+          "checks": 16,
+          "failures": [],
+          "passed": true,
+          "suite": "final-night"
         }
       ]
     }
@@ -209,5 +335,126 @@
   },
   "assets": 307,
   "no_new_generated_video": true,
-  "no_exported_game_packages": true
+  "no_exported_game_packages": true,
+  "godot_total_checks": 575,
+  "independent_fix_branches": [
+    {
+      "branch": "fix/abcd-ending-epigraphs",
+      "base": "docs/abcd-execution",
+      "commit": "50c2b68bb01c961c230864aebc44230a20c0b6a3",
+      "test": "tests/godot/abcd_ending_epigraphs.gd",
+      "exit": 0
+    },
+    {
+      "branch": "fix/abcd-morning-prose",
+      "base": "fix/abcd-ending-epigraphs",
+      "commit": "747ef8fb9413fa0235b25a67c68f00c77a8a2043",
+      "test": "tests/godot/abcd_morning_prose.gd",
+      "exit": 0
+    },
+    {
+      "branch": "fix/abcd-morning-scenes",
+      "base": "fix/abcd-morning-prose",
+      "commit": "1932bd7cc6057202d5ba30d57d37f72f89d79357",
+      "test": "tests/godot/abcd_morning_scenes.gd",
+      "exit": 0
+    },
+    {
+      "branch": "fix/abcd-idle-thoughts",
+      "base": "fix/abcd-morning-scenes",
+      "commit": "c6e0393d70a4d6ae89f963764843914ca80a4c8f",
+      "test": "tests/godot/abcd_idle_thoughts.gd",
+      "exit": 0
+    },
+    {
+      "branch": "fix/abcd-final-night",
+      "base": "fix/abcd-idle-thoughts",
+      "commit": "90df735c07ab699e84fa888bf25e12f399348f82",
+      "test": "tests/godot/abcd_final_night.gd",
+      "exit": 0
+    },
+    {
+      "branch": "fix/abcd-night-entry",
+      "base": "fix/abcd-final-night",
+      "commit": "ce5867c76524787019d49a3c9e4a3f7dc92945bc",
+      "test": "tests/godot/night_entry.gd",
+      "exit": 0
+    },
+    {
+      "branch": "fix/abcd-finished-checkpoint",
+      "base": "fix/abcd-night-entry",
+      "commit": "57f6e7e4fbbbb759cb8d236073059580a70c70bd",
+      "test": "tests/godot/ending_checkpoint.gd",
+      "exit": 0
+    }
+  ],
+  "source_recording": {
+    "state": "complete",
+    "pid": 3391534,
+    "source_commit": "590cfae852eef3beb5f7116ac2a97c48c9e17966",
+    "verified_at": 1796507959.2233784,
+    "sha256": "921e2bf037f7fc49d7bb052e6786d4f4ca3c18ed85567b7f46e00c1be6be542b",
+    "bytes": 24234814,
+    "review_url": "https://49.0.203.127/geng-preview/resident-abcd-20261206/",
+    "video_seconds": 83.0506875,
+    "measured_peak_dbfs": -5.79,
+    "qa_driver": "tests/godot/resident_capture.gd",
+    "scope": "Actual source-engine rendering and mix; controlled QA events with authored offline dialogue, distinct from provider probes and seven full-state routes."
+  },
+  "github_prs": [
+    {
+      "head": "docs/abcd-execution",
+      "base": "main",
+      "url": "https://github.com/yangyi626/geng-watch/pull/21",
+      "title": "明确 A–D 任务单的修订依据与统一执行契约"
+    },
+    {
+      "head": "fix/abcd-ending-epigraphs",
+      "base": "docs/abcd-execution",
+      "url": "https://github.com/yangyi626/geng-watch/pull/22",
+      "title": "按结局分流题记与尾页，缩短提前离场收尾"
+    },
+    {
+      "head": "fix/abcd-morning-prose",
+      "base": "fix/abcd-ending-epigraphs",
+      "url": "https://github.com/yangyi626/geng-watch/pull/23",
+      "title": "让清晨结算文案符合报警、救人与实际伤亡"
+    },
+    {
+      "head": "fix/abcd-morning-scenes",
+      "base": "fix/abcd-morning-prose",
+      "url": "https://github.com/yangyi626/geng-watch/pull/24",
+      "title": "补足晨间反应与离线文本池，保留对白后的空拍"
+    },
+    {
+      "head": "fix/abcd-idle-thoughts",
+      "base": "fix/abcd-morning-scenes",
+      "url": "https://github.com/yangyi626/geng-watch/pull/25",
+      "title": "按夜次安排独白，静心聆听不依赖困倦挑战"
+    },
+    {
+      "head": "fix/abcd-final-night",
+      "base": "fix/abcd-idle-thoughts",
+      "url": "https://github.com/yangyi626/geng-watch/pull/26",
+      "title": "用四档固定分镜替换终夜随机声源与随机方位"
+    },
+    {
+      "head": "fix/abcd-night-entry",
+      "base": "fix/abcd-final-night",
+      "url": "https://github.com/yangyi626/geng-watch/pull/27",
+      "title": "给入夜引言完整的淡入与停留，避免与人声抢读"
+    },
+    {
+      "head": "fix/abcd-finished-checkpoint",
+      "base": "fix/abcd-night-entry",
+      "url": "https://github.com/yangyi626/geng-watch/pull/28",
+      "title": "通关时同时清理主存档和备份，避免旧进度重现"
+    },
+    {
+      "head": "feat/resident-experience-abcd",
+      "base": "fix/abcd-finished-checkpoint",
+      "url": "https://github.com/yangyi626/geng-watch/pull/29",
+      "title": "完整实现 A–D：五街二十人、透明动作、居民 Agent 与音频演出"
+    }
+  ]
 }
