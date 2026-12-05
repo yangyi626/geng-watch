@@ -172,6 +172,33 @@ func show_collection():
 		game._text(game.overlay_body,DirectorRules.ENDINGS[id] if id in found else "尚未点亮",27,game.GOLD if id in found else game.MUTED)
 		if id in found: game._text(game.overlay_body,"这是你的结局。",19,game.MUTED)
 
+func settings():
+	game._modal("settings","声音与画面")
+	for pair in [["volume","总音量"],["ambience","海风与潮声"],["effects","声音线索"],["dialogue","人物说话"],["music","晨间音乐"]]:
+		var setting = str(pair[0])
+		game._text(game.overlay_body,pair[1],20,game.GOLD)
+		var slider = HSlider.new()
+		slider.min_value = 0
+		slider.max_value = 1
+		slider.step = .01
+		slider.value = game.settings[setting]
+		slider.custom_minimum_size.y = 32
+		slider.value_changed.connect(func(value): game.settings[setting]=value; game._apply_settings())
+		game.overlay_body.add_child(slider)
+	for pair in [["subtitles","字幕"],["pure_audio","纯粹听觉模式"],["mute","静音（M）"],["reduced_motion","减少镜头移动与闪烁"]]:
+		var setting = str(pair[0])
+		var toggle = CheckButton.new()
+		toggle.text = pair[1]
+		for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
+			toggle.add_theme_color_override(state,Color("493626"))
+		toggle.button_pressed = game.settings[setting]
+		toggle.custom_minimum_size.y = 44
+		toggle.toggled.connect(func(value): game.settings[setting]=value; game._apply_settings())
+		game.overlay_body.add_child(toggle)
+	game._button(game.overlay_body,"试听当前海浪",ds.preview_sea)
+	game._button(game.overlay_body,"导入V7存档备份",game._import_panel)
+	game._text(game.overlay_body,"试听使用当前海浪的音源、声层音量和遮挡。聆听阶段不播放背景音乐。",18,game.MUTED)
+
 func new_opening():
 	journal.clear()
 	ending_done = false

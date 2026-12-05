@@ -7,6 +7,26 @@ var strike_delay = -1.0
 var director_events: Array = []
 var drowsy_filter: AudioEffectLowPassFilter
 var focus_direction = ""
+var preview_player: AudioStreamPlayer
+
+func preview_sea():
+	stop_preview()
+	preview_player = player("ocean_waves_bed","OpeningSea")
+	preview_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	preview_player.stream = beds.sea.stream.duplicate()
+	preview_player.stream.loop = false
+	preview_player.volume_db = sea_level
+	preview_player.play()
+	var audition = preview_player
+	get_tree().create_timer(4,true).timeout.connect(func():
+		if is_instance_valid(audition) and audition == preview_player: stop_preview())
+
+func stop_preview():
+	if is_instance_valid(preview_player):
+		preview_player.stop()
+		preview_player.stream = null
+		preview_player.queue_free()
+	preview_player = null
 
 func _start_voice(id: String):
 	super._start_voice(id)
@@ -157,6 +177,7 @@ func tick(delta: float):
 			t.p.play()
 
 func shutdown():
+	stop_preview()
 	stop_tracks(.01)
 	super.shutdown()
 	for bus in ["OpeningSea","OpeningClue","OpeningSteps","OpeningDrumFar","OpeningDrumMid","DirectorLeft","DirectorCenter","DirectorRight","DirectorTown","DirectorDoze"]:
