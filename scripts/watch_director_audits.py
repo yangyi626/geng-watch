@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import time
+import hashlib
 
 root=Path(__file__).resolve().parent
 public=Path('/var/www/geng-previews')/root.name
@@ -29,6 +30,15 @@ while routes:
         continue
     for route in available:
         out=review/route
+        summary_file=out/'summary.json'
+        alignment_file=out/'alignment.json'
+        if summary_file.exists() and alignment_file.exists():
+            prior=json.loads(summary_file.read_text())
+            if hashlib.file_digest((public/(route+'.mp4')).open('rb'),'sha256').hexdigest()==prior['sha256']:
+                status['routes'][route]=dict(status='measured',seconds=prior['every_second_count'],findings=len(prior['findings']),sha256=prior['sha256'],reused_verified_evidence=True)
+                routes.remove(route)
+                checkpoint()
+                continue
         status['routes'][route]=dict(status='measuring')
         checkpoint()
         try:

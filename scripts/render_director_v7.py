@@ -18,11 +18,19 @@ def main():
     parser.add_argument('--public', type=Path, required=True)
     parser.add_argument('--pilot', action='store_true')
     parser.add_argument('--routes', nargs='*', default=['legacy','hearth','unfinished','mute','empty','abandoned','refused'])
+    parser.add_argument('--resume',action='store_true')
+    parser.add_argument('--jobs',type=int,default=3)
     args = parser.parse_args()
     root, public = args.root.resolve(), args.public.resolve()
     public.mkdir(parents=True, exist_ok=True)
     status_file = root/('pilot-status.json' if args.pilot else 'status.json')
-    status = dict(status='running', started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(), pid=os.getpid(), binary_sha256=hashlib.file_digest((root/'Geng-Watch.x86_64').open('rb'),'sha256').hexdigest(), routes={})
+    binary_sha=hashlib.file_digest((root/'Geng-Watch.x86_64').open('rb'),'sha256').hexdigest()
+    status = dict(status='running', started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(), pid=os.getpid(), binary_sha256=binary_sha, routes={})
+    if args.resume and status_file.exists():
+        previous=json.loads(status_file.read_text())
+        if previous['binary_sha256']!=binary_sha:raise RuntimeError('Resume requires the same game binary')
+        status.update(previous)
+        status.update(status='running',pid=os.getpid(),resumed_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
     status_lock = threading.Lock()
 
     def checkpoint():
@@ -40,6 +48,17 @@ def main():
         meta = root/(variant+'.json')
         raw = root/(variant+'.avi')
         movie = public/(variant+'.mp4')
+        old=status['routes'].get(variant,{})
+        if args.resume and old.get('status')=='recorded' and movie.exists() and meta.exists():
+            assert hashlib.file_digest(movie.open('rb'),'sha256').hexdigest()==old['sha256']
+            return old
+        if args.resume and raw.exists():
+            history=root/'interrupted-captures'
+            history.mkdir(exist_ok=True)
+            label=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')
+            for evidence in [raw,meta,root/(variant+'-render.log')]:
+                if evidence.exists():evidence.replace(history/(label+'-'+evidence.name))
+            status.setdefault('interruptions',[]).append(dict(route=variant,observed_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),reason='Prior capture process no longer exists; no successful completion metadata. Keep partial evidence and restart full route.'))
         info = dict(status='rendering', started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
         status['routes'][variant] = info
         checkpoint()
@@ -70,7 +89,7 @@ def main():
         else:
             # Three independent captures fit the user's8-core/16GB host. Every
             # output frame is saved even when wall-clock capture slows down.
-            with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1,min(3,args.jobs))) as pool:
                 futures = {pool.submit(record, route):route for route in args.routes}
                 for future in concurrent.futures.as_completed(futures):
                     route = futures[future]
