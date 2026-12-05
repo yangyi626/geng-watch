@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,json
 
-NAMES={'legacy':'传灯','hearth':'万家灯火','unfinished':'长夜未尽','mute':'哑鼓','empty':'空巷','abandoned':'你放下了鼓','refused':'那人不是我','quiet':'等待天亮','alarm':'敲鼓','refuse':'拒绝','return':'拒绝后回归','full':'完整开场','skip':'跳过路径','opening':'开场短检','transition':'转场短检','pilot':'早期试录'}
+NAMES={'legacy':'传灯','hearth':'万家灯火','unfinished':'长夜未尽','mute':'哑鼓','empty':'空巷','abandoned':'你放下了鼓','refused':'那人不是我','quiet':'等待天亮','alarm':'敲鼓','refuse':'拒绝','return':'拒绝后回归','full':'完整开场','skip':'跳过路径','opening':'开场短检','transition':'转场短检','pilot':'早期试录','prologue':'开场演示','drum':'鼓面片段','sea':'听海片段','oar':'听橹片段','living-scenes':'场景微动','preface-and-handover':'黑屏序幕与交接'}
 NOTES={
  'director-v7-motion-20261205':'v7 · 镜头缓移版。49秒与93秒两次重构图改为6秒缓入缓出；同一幅原插画、同一最终构图。七条全流程重新录制，保留重听、选择及尾声。',
  'director-v7-camera-qa-20261205':'v7 · 镜头缓移短检。111.6秒，只到接更选项出现，用来核对运动；不是完整结局视频。',
@@ -16,6 +16,7 @@ NOTES={
  'opening-v3-release-20261204':'v3 · 开幕至第一夜录制，含等待、敲鼓及拒绝路径。',
  'opening-2d-20261204':'2D开篇版本 · 等待、敲鼓、拒绝及回归路径。',
  'opening-v1-20261204':'v1开篇版本 · 等待、敲鼓及拒绝路径。'}
+NOTES.update({'illustrated-v2.2':'v2.2 · 早期原插画开场演示，保留原始视频。','illustrated-v2.3':'v2.3 · 原插画场景微动与听海、听橹、鼓面片段。','black-screen-preface-v2.4':'v2.4 · feat/black-screen-preface 分支的黑屏序幕与交接演示。'})
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('--manifest',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
