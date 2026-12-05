@@ -1,0 +1,3297 @@
+{
+  "version": "4.0-design-review",
+  "base_commit": "5d5f34f0c7779b449db87ef99477866a83ee29ee",
+  "status": "完整体验与执行设计，待用户审批；声画样机是本地设计验证，不是实时Agent成品",
+  "source_of_truth": [
+    "用户V7全剧本",
+    "当前Godot4.7 main",
+    "用户20居民系统v2举例与最新原话"
+  ],
+  "north_star": "夜里辨声音，白天认识声音背后的人；他们记住你的选择，也会把自己的日子继续过下去。",
+  "boundaries": {
+    "engine": "Godot 4.7 stable Standard",
+    "dimension": "2D",
+    "code_license": "AGPL-3.0-only",
+    "team_assets": "CC-BY-4.0",
+    "main_change": "设计未批前不合入main",
+    "video_generation": "每段先列上下文、目的与预算，经具体批准再生成",
+    "non_video": "图片/声音/音乐/音效直接制作，无需再次审批；本轮复用样本，无新付费请求"
+  },
+  "streets": [
+    {
+      "id": "bridge",
+      "name": "石桥街",
+      "people": [
+        "chen",
+        "a-qing",
+        "luo",
+        "yue",
+        "tian"
+      ],
+      "composition": "石桥引向药铺与私塾，中央留通路；晨光落在纸窗与石栏。",
+      "anchors": [
+        {
+          "id": "clinic",
+          "people": [
+            "a-qing",
+            "yue"
+          ],
+          "position": [
+            0.66,
+            0.55
+          ]
+        },
+        {
+          "id": "school",
+          "people": [
+            "luo",
+            "tian"
+          ],
+          "position": [
+            0.34,
+            0.45
+          ]
+        },
+        {
+          "id": "bridge_lamp",
+          "people": [
+            "chen"
+          ],
+          "position": [
+            0.5,
+            0.7
+          ]
+        }
+      ],
+      "sound": "药抽屉、纸包、远处读书、轻扫纸；水声为远景。",
+      "change": "药窗开合、欠账页、药包、私塾开闭、空凳与烛火。",
+      "mood": "温和的秩序，可以迟开、停课，也可以一点点恢复。",
+      "asset_prefix": "bridge"
+    },
+    {
+      "id": "harbor",
+      "name": "西埠街",
+      "people": [
+        "lin",
+        "lin-cheng",
+        "he",
+        "yan"
+      ],
+      "composition": "水面在左，摊位近右，系舟点与晒架向深处退；船影不会越过屋檐。",
+      "anchors": [
+        {
+          "id": "tofu",
+          "people": [
+            "lin"
+          ],
+          "position": [
+            0.7,
+            0.66
+          ]
+        },
+        {
+          "id": "berth",
+          "people": [
+            "lin-cheng",
+            "he"
+          ],
+          "position": [
+            0.3,
+            0.64
+          ]
+        },
+        {
+          "id": "drying",
+          "people": [
+            "yan"
+          ],
+          "position": [
+            0.52,
+            0.48
+          ]
+        }
+      ],
+      "sound": "水拍木船、缆绳、木勺、竹架；不叠整片喧闹人群。",
+      "change": "摊是否开、汤碗份量、红布、橹、空泊位、晒鱼架。",
+      "mood": "等待与归来。先建立橹属于生活，夜里才有辨别的重量。",
+      "asset_prefix": "harbor"
+    },
+    {
+      "id": "well",
+      "name": "古井巷",
+      "people": [
+        "granny",
+        "qiu",
+        "deng",
+        "fu"
+      ],
+      "composition": "近中景井台；一侧婆婆的门，一侧秋娘的窗，视线能同时读出两户关系。",
+      "anchors": [
+        {
+          "id": "well",
+          "people": [
+            "granny",
+            "fu"
+          ],
+          "position": [
+            0.34,
+            0.7
+          ]
+        },
+        {
+          "id": "weaving",
+          "people": [
+            "qiu"
+          ],
+          "position": [
+            0.82,
+            0.43
+          ]
+        },
+        {
+          "id": "charcoal",
+          "people": [
+            "deng"
+          ],
+          "position": [
+            0.23,
+            0.48
+          ]
+        }
+      ],
+      "sound": "织机、桶绳、水滴、补网；每个声源独立开关与遮挡。",
+      "change": "窗、门、水碗、网具、炭、湿绳、织机是否在工作。",
+      "mood": "熟悉的日常因缺一声而改变；第六夜的后果必须落在这里。",
+      "asset_prefix": "well"
+    },
+    {
+      "id": "tower_lane",
+      "name": "鼓楼巷",
+      "people": [
+        "stone",
+        "hong",
+        "song"
+      ],
+      "composition": "城墙影落在巷中，花摊与针线在近景，鼓楼只留远景关系。",
+      "anchors": [
+        {
+          "id": "practice",
+          "people": [
+            "stone"
+          ],
+          "position": [
+            0.54,
+            0.56
+          ]
+        },
+        {
+          "id": "flower",
+          "people": [
+            "hong"
+          ],
+          "position": [
+            0.28,
+            0.72
+          ]
+        },
+        {
+          "id": "sewing",
+          "people": [
+            "song"
+          ],
+          "position": [
+            0.76,
+            0.5
+          ]
+        }
+      ],
+      "sound": "指节轻敲、剪线、花纸；鼓沿仅在获准试鼓时响。",
+      "change": "小木槌、补丁、花篮、是否有人等在同一处。",
+      "mood": "手上的小节奏逐渐学会留白，为传灯做铺垫。",
+      "asset_prefix": "tower_lane"
+    },
+    {
+      "id": "east",
+      "name": "东关街",
+      "people": [
+        "xu",
+        "zhou",
+        "bao",
+        "yuan"
+      ],
+      "composition": "炉火在侧，木作与磨刀摊沿巷排布，城门向远处收拢。",
+      "anchors": [
+        {
+          "id": "woodwork",
+          "people": [
+            "xu",
+            "zhou"
+          ],
+          "position": [
+            0.3,
+            0.57
+          ]
+        },
+        {
+          "id": "bakery",
+          "people": [
+            "bao"
+          ],
+          "position": [
+            0.65,
+            0.62
+          ]
+        },
+        {
+          "id": "gate",
+          "people": [
+            "yuan"
+          ],
+          "position": [
+            0.53,
+            0.3
+          ]
+        }
+      ],
+      "sound": "刨木、磨石、炉火、远处交班脚步；相邻工声错开而非齐响。",
+      "change": "木楔、磨石水碟、焦饼、炉门光、刀鞘和半掩铺门。",
+      "mood": "手艺撑住生活。疲倦表现为节奏与开门时间变化。",
+      "asset_prefix": "east"
+    }
+  ],
+  "residents": [
+    {
+      "id": "chen",
+      "name": "陈伯",
+      "role": "里正",
+      "street": "石桥街",
+      "detail": "总把灯笼提得很低，说油要省着用。",
+      "goal": "让镇子续守，也学会把判断交给你",
+      "expression": "短句、下沉的尾音；允许长停顿",
+      "friction": "总想替别人承担，可能过度干预",
+      "knowledge": "镇务、交班、自己看到的晨间结果；不知你的内心与未公开敌情",
+      "actions": [
+        {
+          "id": "add_oil",
+          "label": "添一勺油",
+          "visual": "灯芯局部暖光扩大、油壶放下",
+          "audio": "油壶与灯座轻碰"
+        },
+        {
+          "id": "lower_lamp",
+          "label": "把灯提低",
+          "visual": "灯位缓降、照亮范围下移",
+          "audio": "衣袖轻擦"
+        },
+        {
+          "id": "pass_notice",
+          "label": "递一条已知消息",
+          "visual": "纸条留在桌边、关系页新增来源",
+          "audio": "一次纸声"
+        }
+      ],
+      "daily_dilemma": "油少时添油还是留给下一更；是否打断你的独处",
+      "guardrail": "不因每次拜访就再说一次“灯要亮着”",
+      "initial_personal_trust": 7
+    },
+    {
+      "id": "lin",
+      "name": "林嫂",
+      "role": "豆腐摊主",
+      "street": "西埠街",
+      "detail": "丈夫在海上。每夜收摊后，她还会去码头站一会儿。",
+      "goal": "等丈夫回来，把摊子经营下去",
+      "expression": "围绕碗、勺和份量表达；常把关心藏在动作里",
+      "friction": "担心会使开摊变迟；感谢也可能说不出口",
+      "knowledge": "摊前与码头的亲历、丈夫实际告诉她的事",
+      "actions": [
+        {
+          "id": "open_stall",
+          "label": "开摊",
+          "visual": "摊布与锅盖移开、薄汽出现",
+          "audio": "锅盖、木桌轻响"
+        },
+        {
+          "id": "serve_extra",
+          "label": "多盛半勺",
+          "visual": "碗里份量改变、碗被推近",
+          "audio": "勺碰碗与液体声"
+        },
+        {
+          "id": "clear_bowl",
+          "label": "收回空碗",
+          "visual": "碗的位置移回摊内",
+          "audio": "陶碗轻擦木面"
+        }
+      ],
+      "daily_dilemma": "留一份热的等归船，还是先照顾眼前的人",
+      "guardrail": "与林成的关系不被写成对玩家的好感",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "granny",
+      "name": "井边婆婆",
+      "role": "补网人",
+      "street": "古井巷",
+      "detail": "你当更夫第一天，她给你端了一碗水。",
+      "goal": "不欠人照顾，仍想照应年轻人",
+      "expression": "朴素、会转话题；不用每句都表现年老",
+      "friction": "不愿承认自己累；可能婉拒帮助",
+      "knowledge": "井边亲历、邻居明确转告的事；不知海面真相",
+      "actions": [
+        {
+          "id": "mend_net",
+          "label": "补几针网",
+          "visual": "网具展开、手影可选但独立成层",
+          "audio": "细绳与针穿网声"
+        },
+        {
+          "id": "offer_water",
+          "label": "留一碗水",
+          "visual": "碗从门旁移到井台固定锚点",
+          "audio": "盛水与碗落台"
+        },
+        {
+          "id": "rest_inside",
+          "label": "回屋歇息",
+          "visual": "门半合、网具收住、本人接近点暂不可谈",
+          "audio": "衣料与门轴尾音"
+        }
+      ],
+      "daily_dilemma": "先补完一角网，还是让人帮忙提桶",
+      "guardrail": "死亡后永不作为发言者；获救不等于次晨身体无恙",
+      "initial_personal_trust": 6
+    },
+    {
+      "id": "stone",
+      "name": "石头",
+      "role": "学鼓的少年",
+      "street": "鼓楼巷",
+      "detail": "路过城墙时，他的手指总在衣角上敲。",
+      "goal": "学会守望，证明自己不是添乱",
+      "expression": "句子短，节奏会模仿鼓点；不装小大人",
+      "friction": "会逞强、急着证明自己",
+      "knowledge": "跟人学到的、自己听见的；不懂敌情统计",
+      "actions": [
+        {
+          "id": "tap_sleeve",
+          "label": "在衣角练节拍",
+          "visual": "袖口或木槌轻摆",
+          "audio": "极轻指节布声"
+        },
+        {
+          "id": "practice_rim",
+          "label": "在获准后试鼓",
+          "visual": "小木槌停半拍后轻触鼓沿",
+          "audio": "与接触点同步的轻鼓沿"
+        },
+        {
+          "id": "set_mallet_down",
+          "label": "把小槌摆正",
+          "visual": "木槌沿鼓架停稳",
+          "audio": "一次轻木声"
+        }
+      ],
+      "daily_dilemma": "练快一点还是把空白留出来；继续等你还是回家",
+      "guardrail": "第一、五、八夜传承选择沿用V7；模型不能自动推进或关闭传承",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "lin-cheng",
+      "name": "林成",
+      "role": "渔夫",
+      "street": "西埠街",
+      "detail": "林嫂的丈夫。船头系着一条褪色的红布。",
+      "goal": "保住船和伙伴，也把自己带回家",
+      "expression": "用潮、风、船讲事；少作保证",
+      "friction": "为了养家会冒一点风险，也会回避妻子的担心",
+      "knowledge": "亲历航程和搭档的转述；不知全海域",
+      "actions": [
+        {
+          "id": "tie_red_strip",
+          "label": "重新系好红布",
+          "visual": "船头红布位置与松紧改变",
+          "audio": "布与木轻擦"
+        },
+        {
+          "id": "repair_oar",
+          "label": "修橹柄",
+          "visual": "橹移上工作位、刨屑留下",
+          "audio": "短木工声"
+        },
+        {
+          "id": "moor_boat",
+          "label": "把船移靠岸",
+          "visual": "只在预留泊位间移动，缆绳重置",
+          "audio": "水拍船身、绳声"
+        }
+      ],
+      "daily_dilemma": "先回摊前报平安，还是把橹修好再去",
+      "guardrail": "不能因玩家一句话凭空制造归航或离港",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "a-qing",
+      "name": "阿青",
+      "role": "药铺学徒",
+      "street": "石桥街",
+      "detail": "药名还没背熟，先记住了街坊各自的旧病。",
+      "goal": "记住街坊的病，也把药名学准确",
+      "expression": "认真，会核对，也会坦白不知道",
+      "friction": "容易急着帮忙；尚不能独立作所有判断",
+      "knowledge": "药铺接待、自己的送药与小月授权的信息",
+      "actions": [
+        {
+          "id": "sort_medicine",
+          "label": "分一包药",
+          "visual": "药包与抽屉标签位置改变",
+          "audio": "纸包与药抽屉"
+        },
+        {
+          "id": "deliver_medicine",
+          "label": "递出已备药包",
+          "visual": "药包在柜台出现、送达写入记录",
+          "audio": "纸绳轻响"
+        },
+        {
+          "id": "close_medicine_window",
+          "label": "合药窗",
+          "visual": "共用药铺窗层与光缝改变",
+          "audio": "木窗、室内声变闷"
+        }
+      ],
+      "daily_dilemma": "先核对一味药，还是先把已备好的送出去",
+      "guardrail": "不现场诊断陌生疾病；共享药窗遵守小月的店铺状态版本",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "xu",
+      "name": "许木匠",
+      "role": "木匠",
+      "street": "东关街",
+      "detail": "你的鼓架松了，是他用一枚木楔修好的。",
+      "goal": "把还能修的东西修好",
+      "expression": "谈榫、楔、松紧；手上忙时话更少",
+      "friction": "修物很耐心，谈人却可能笨拙",
+      "knowledge": "木作、眼前损坏、周阿爹等人转告的事实",
+      "actions": [
+        {
+          "id": "fit_wedge",
+          "label": "换一枚木楔",
+          "visual": "鼓架或凳脚楔子出现",
+          "audio": "两下克制的木敲"
+        },
+        {
+          "id": "plane_wood",
+          "label": "刨一段木",
+          "visual": "刨屑慢增、工具在台上",
+          "audio": "短促成组的刨木声"
+        },
+        {
+          "id": "half_close_workshop",
+          "label": "把铺门半掩",
+          "visual": "门层半开、内光变窄",
+          "audio": "门轴及室内工具低通"
+        }
+      ],
+      "daily_dilemma": "接着修旧架，还是先给邻居补一张凳",
+      "guardrail": "木楔不偷偷提高守城成功率；首版只改变生活与关系",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "he",
+      "name": "何三",
+      "role": "船工",
+      "street": "西埠街",
+      "detail": "右手缺一截小指，打的绳结却最牢。",
+      "goal": "让同船的人安全靠岸",
+      "expression": "粗短，话说一半；用绳结表达可靠",
+      "friction": "不爱解释，容易显得冷淡",
+      "knowledge": "自己船上见到的、搭档明确转述的",
+      "actions": [
+        {
+          "id": "retie_rope",
+          "label": "重系缆绳",
+          "visual": "绳结改到安全锚点",
+          "audio": "一次低缆绳绷响"
+        },
+        {
+          "id": "stow_oar",
+          "label": "把闲橹收起",
+          "visual": "一只橹从岸边移进棚内",
+          "audio": "木头碰棚"
+        },
+        {
+          "id": "reserve_berth",
+          "label": "留一处泊位",
+          "visual": "系舟点空出、障碍物挪开",
+          "audio": "脚步与绳索拖动"
+        }
+      ],
+      "daily_dilemma": "先稳住船，还是腾地方让另一只船靠岸",
+      "guardrail": "不能根据系统随机种子分辨来船身份",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "qiu",
+      "name": "秋娘",
+      "role": "织布人",
+      "street": "古井巷",
+      "detail": "织机声每天都比鸡叫早。",
+      "goal": "维持织布，也照看巷里熟悉的人",
+      "expression": "谈布、梭、风隙；不把情绪全部说透",
+      "friction": "忙起来不愿停，受惊时又会迟迟不开工",
+      "knowledge": "窗内听到的井边声、邻居消息；听见不等于目击",
+      "actions": [
+        {
+          "id": "close_window",
+          "label": "合窗",
+          "visual": "窗叶缓合、内光缩小",
+          "audio": "木窗轻响，织机低通与衰减"
+        },
+        {
+          "id": "pause_loom",
+          "label": "停下织机",
+          "visual": "梭子停在拍尾、工作姿态退出",
+          "audio": "节拍自然收束，房间底声保留"
+        },
+        {
+          "id": "bring_cloth_inside",
+          "label": "把布收进来",
+          "visual": "晾布层移入，窗可以仍开着",
+          "audio": "布料轻摩擦"
+        }
+      ],
+      "daily_dilemma": "风大时关窗还是先收布；听到井边动静后是否停织",
+      "guardrail": "关过的窗不因再次点她而复位；无关窗条件时不能再讲风太大",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "luo",
+      "name": "罗先生",
+      "role": "私塾先生",
+      "street": "石桥街",
+      "detail": "他教孩子写「家」，说屋顶下面要留得宽些。",
+      "goal": "让孩子明天仍能来读书",
+      "expression": "借字、纸、烛火表达；不每句都说教",
+      "friction": "会用道理遮住自己的无力",
+      "knowledge": "私塾、孩子与街坊转述；不知道整场守城全貌",
+      "actions": [
+        {
+          "id": "open_school",
+          "label": "把学堂门打开",
+          "visual": "门开、空凳摆好",
+          "audio": "门闩与远处轻读书声"
+        },
+        {
+          "id": "cover_slate",
+          "label": "盖住未写完的字",
+          "visual": "石板被布覆住、粉末轻落",
+          "audio": "布与石板摩擦"
+        },
+        {
+          "id": "leave_candle",
+          "label": "留一截烛火",
+          "visual": "私塾局部暖光保留",
+          "audio": "灯芯极轻声"
+        }
+      ],
+      "daily_dilemma": "先上课，还是陪一个没来上课的孩子家人坐会儿",
+      "guardrail": "停课不代表全镇孩子已死亡；在场与失序按实际名单",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "hong",
+      "name": "阿红",
+      "role": "卖花姑娘",
+      "street": "鼓楼巷",
+      "detail": "卖剩的栀子花，她会放在井台上。",
+      "goal": "把花送到有人回应也送到无人回应的地方",
+      "expression": "围绕花香、等候和水气；轻而不甜腻",
+      "friction": "怕打扰，可能把想问的话咽下去",
+      "knowledge": "花摊与井台亲历、宋婶等人明说的消息",
+      "actions": [
+        {
+          "id": "arrange_flowers",
+          "label": "理一束花",
+          "visual": "花束角度与摊位摆放改变",
+          "audio": "纸包与花梗轻声"
+        },
+        {
+          "id": "leave_flower",
+          "label": "留一枝花",
+          "visual": "井台或门边出现一枝花",
+          "audio": "纸离手后保留安静"
+        },
+        {
+          "id": "bring_basket_in",
+          "label": "把花篮收进门",
+          "visual": "花篮移入、摊位空出",
+          "audio": "提篮、门边衣料"
+        }
+      ],
+      "daily_dilemma": "把卖剩的花收起来，还是送去熟悉的门口",
+      "guardrail": "花是行为痕迹，不是玩家选择的善恶打分标记",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "zhou",
+      "name": "周阿爹",
+      "role": "磨刀人",
+      "street": "东关街",
+      "detail": "磨刀石磨薄了，挑担的吆喝声没有。",
+      "goal": "年老仍能靠手艺被需要",
+      "expression": "谈刀口、担子和手劲；有时嘴硬",
+      "friction": "不愿被当成需要照顾的人",
+      "knowledge": "摊前亲历、木匠与守门人的转述",
+      "actions": [
+        {
+          "id": "sharpen_blade",
+          "label": "磨一会儿刀",
+          "visual": "磨石与水碟就位",
+          "audio": "有间歇的磨石声"
+        },
+        {
+          "id": "pack_stone",
+          "label": "把磨石收起",
+          "visual": "水碟收走、台面空一角",
+          "audio": "石与布轻擦"
+        },
+        {
+          "id": "offer_seat",
+          "label": "把凳子挪给你",
+          "visual": "凳位向外移一点",
+          "audio": "木凳蹭地"
+        }
+      ],
+      "daily_dilemma": "继续撑着开摊，还是承认今天手有些抖",
+      "guardrail": "刀具用于生活物件表现；不为夜间战斗新增操作",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "yue",
+      "name": "小月",
+      "role": "药铺掌柜",
+      "street": "石桥街",
+      "detail": "抽屉底下放着街坊没付清的药钱账。",
+      "goal": "让药铺撑下去，也让街坊拿得到药",
+      "expression": "精确、克制；提到账页会停一下",
+      "friction": "愿意赊欠，却也担心抽屉见底",
+      "knowledge": "账册、药铺来访与阿青的实际送药记录",
+      "actions": [
+        {
+          "id": "open_drawer",
+          "label": "开一个药抽屉",
+          "visual": "抽屉层移开、柜内物件露出",
+          "audio": "木抽屉与纸包"
+        },
+        {
+          "id": "mark_credit",
+          "label": "压住一页欠账",
+          "visual": "账页位置改变、欠账记录可回看",
+          "audio": "笔与纸轻声"
+        },
+        {
+          "id": "close_cabinet",
+          "label": "合药柜",
+          "visual": "柜门与店内暖光一起收窄",
+          "audio": "柜门声，店内声受遮挡"
+        }
+      ],
+      "daily_dilemma": "先催一笔欠款，还是让已知需要的人先把药带走",
+      "guardrail": "不把慈善行为固定写成玩家奖励；不向玩家暴露他人的全部私事",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "deng",
+      "name": "邓伯",
+      "role": "卖炭人",
+      "street": "古井巷",
+      "detail": "入冬时，他总多给井边那户一块炭。",
+      "goal": "留住老邻居，也留点过冬的余地",
+      "expression": "少说，常谈剩多少；算过才给",
+      "friction": "给得慷慨时会装作不在意",
+      "knowledge": "井巷与送炭亲历、婆婆阿福等人的消息",
+      "actions": [
+        {
+          "id": "leave_charcoal",
+          "label": "多留一块炭",
+          "visual": "门边炭篮多一块",
+          "audio": "炭落篮、纸布轻声"
+        },
+        {
+          "id": "carry_charcoal_home",
+          "label": "把没送出的炭提回",
+          "visual": "门口炭篮离开",
+          "audio": "提篮与脚步尾音"
+        },
+        {
+          "id": "move_unclaimed_bowl",
+          "label": "收起无人领的碗",
+          "visual": "共享碗锚点更新",
+          "audio": "一次陶碗轻碰"
+        }
+      ],
+      "daily_dilemma": "留炭给谁，消息没确认时是否先去敲门",
+      "guardrail": "只有确认无人领取且有物件权限才能移动共享碗，不因传闻立即清空邻居家",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "song",
+      "name": "宋婶",
+      "role": "缝衣人",
+      "street": "鼓楼巷",
+      "detail": "石头的袖口破了，她补了两层。",
+      "goal": "让石头安全，也不折断他的心气",
+      "expression": "关心落在针脚和袖口，不轻易许诺",
+      "friction": "担忧时会想管得更多",
+      "knowledge": "针线摊、石头来往、阿红所说的事",
+      "actions": [
+        {
+          "id": "mend_sleeve",
+          "label": "补一截袖口",
+          "visual": "衣袖补丁的阶段改变",
+          "audio": "针穿布与剪线"
+        },
+        {
+          "id": "set_needle_down",
+          "label": "把针收进包",
+          "visual": "针线包合上、工作停止",
+          "audio": "布包轻扣"
+        },
+        {
+          "id": "fold_cloth",
+          "label": "把衣料叠好",
+          "visual": "布层收叠、门口空出",
+          "audio": "短布料声"
+        }
+      ],
+      "daily_dilemma": "再补一层，还是让少年带着新补的袖口出门",
+      "guardrail": "只表达担忧，不替玩家选掉V7传承线",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "bao",
+      "name": "包师傅",
+      "role": "烧饼铺主",
+      "street": "东关街",
+      "detail": "天没亮就生火，第一炉饼总有些焦。",
+      "goal": "每天还能点起第一炉火",
+      "expression": "用焦饼与炉温掩饰在意，偶尔自嘲",
+      "friction": "失眠会误了火候，仍想装作寻常",
+      "knowledge": "铺前亲历、来买饼与交班的人",
+      "actions": [
+        {
+          "id": "light_oven",
+          "label": "生起小炉",
+          "visual": "炉门内光先亮、薄汽慢起",
+          "audio": "炭火与一声炉门"
+        },
+        {
+          "id": "keep_burnt_bread",
+          "label": "留一张焦饼",
+          "visual": "单独一张饼放到边上",
+          "audio": "纸与木盘"
+        },
+        {
+          "id": "open_door_late",
+          "label": "晚一点开门",
+          "visual": "门先闭着，明确动作后缓开",
+          "audio": "门闩与炉内声由闷变清"
+        }
+      ],
+      "daily_dilemma": "照常开炉，还是先补一小觉再开门",
+      "guardrail": "晚开门是可观察状态，不让玩家被迫等一分钟才知道有没有内容",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "fu",
+      "name": "阿福",
+      "role": "挑水人",
+      "street": "古井巷",
+      "detail": "扁担压弯了，桶里的水仍不洒。",
+      "goal": "每天有人用得上水，自己也不添乱",
+      "expression": "直白，敏感时会绕开一句",
+      "friction": "把忙碌当成不去想事的办法",
+      "knowledge": "井边亲历、给哪家送过水、邻居转述",
+      "actions": [
+        {
+          "id": "set_buckets",
+          "label": "放下两只桶",
+          "visual": "扁担与桶出现、桶间距固定",
+          "audio": "桶落地、水晃"
+        },
+        {
+          "id": "hang_wet_rope",
+          "label": "把湿绳搭好",
+          "visual": "湿绳出现在井边锚点",
+          "audio": "绳纤维与少量水滴"
+        },
+        {
+          "id": "collect_water_bowl",
+          "label": "收回水碗",
+          "visual": "共享碗移到门边或室内",
+          "audio": "碗与水声"
+        }
+      ],
+      "daily_dilemma": "替人把碗收好，还是先送完自己这一担",
+      "guardrail": "湿绳只在实际使用/获救事件后出现；不是所有平安晨都有",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "yan",
+      "name": "燕娘",
+      "role": "晒鱼人",
+      "street": "西埠街",
+      "detail": "凭风里的咸味，就知道该不该收鱼。",
+      "goal": "靠风和手上的活把日子接下去",
+      "expression": "以盐味、湿度、鱼架讲判断",
+      "friction": "对天气有把握，对人的承诺没把握",
+      "knowledge": "晒场与归船亲历、林嫂何三的转述",
+      "actions": [
+        {
+          "id": "turn_fish_rack",
+          "label": "转一下鱼架",
+          "visual": "鱼架局部朝向改变",
+          "audio": "竹架与麻绳"
+        },
+        {
+          "id": "cover_fish",
+          "label": "给鱼架盖布",
+          "visual": "遮布层落下",
+          "audio": "布被风托起又落下"
+        },
+        {
+          "id": "bring_rack_inside",
+          "label": "把架子收进棚",
+          "visual": "架从晒场移到棚内",
+          "audio": "竹木与短脚步"
+        }
+      ],
+      "daily_dilemma": "天色变了先收鱼，还是等伙伴来帮忙",
+      "guardrail": "能看天气不能识别所有船；不把她的经验变成夜间正确答案按钮",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "yuan",
+      "name": "袁七",
+      "role": "守门兵",
+      "street": "东关街",
+      "detail": "刀鞘旧了。每次换更，他都多站一刻。",
+      "goal": "守好门，也不让人被恐惧推着走",
+      "expression": "简短，岗位上少谈害怕",
+      "friction": "会逞强；责任与疲倦拉扯",
+      "knowledge": "本岗看到的、交班簿公开的，不知玩家离楼时全部情形",
+      "actions": [
+        {
+          "id": "stand_extra_watch",
+          "label": "多站一刻",
+          "visual": "守门锚点延续、休息位空着",
+          "audio": "甲片衣料与轻脚步"
+        },
+        {
+          "id": "set_scabbard_aside",
+          "label": "把刀鞘挪开",
+          "visual": "刀鞘移到不挡人的位置",
+          "audio": "皮革与木声"
+        },
+        {
+          "id": "end_conversation",
+          "label": "回到岗位",
+          "visual": "接近点降亮、无新长对白",
+          "audio": "脚步退远"
+        }
+      ],
+      "daily_dilemma": "接着聊一句，还是先去接班",
+      "guardrail": "回岗不代表厌恶；不给玩家隐藏威胁数或次夜答案",
+      "initial_personal_trust": 5
+    },
+    {
+      "id": "tian",
+      "name": "田婶",
+      "role": "卖米人",
+      "street": "石桥街",
+      "detail": "量米的竹筒有个缺口，她总往上补一撮。",
+      "goal": "让街坊互相撑住，也顾住自己的米缸",
+      "expression": "以份量和来回路途谈情分",
+      "friction": "消息听得多，也会担心传错",
+      "knowledge": "亲历送米、明确来源的转述；未知就承认未知",
+      "actions": [
+        {
+          "id": "share_rice",
+          "label": "分一小撮米",
+          "visual": "米袋与量器状态改变",
+          "audio": "米粒落碗"
+        },
+        {
+          "id": "deliver_note",
+          "label": "带去一张口信",
+          "visual": "信件由一处锚点移到另一处",
+          "audio": "纸与提篮声"
+        },
+        {
+          "id": "check_message",
+          "label": "先核对一条消息",
+          "visual": "关系页消息由未证实变为有来源",
+          "audio": "无额外提示音，动作后再说话"
+        }
+      ],
+      "daily_dilemma": "先把米送去，还是先确认门里的人是否需要",
+      "guardrail": "每条消息保留来源与时点，不把别人的猜测升级成事实",
+      "initial_personal_trust": 5
+    }
+  ],
+  "relationships": [
+    {
+      "a": "chen",
+      "b": "lin",
+      "kind": "镇务与互相照应"
+    },
+    {
+      "a": "chen",
+      "b": "yuan",
+      "kind": "交班"
+    },
+    {
+      "a": "chen",
+      "b": "luo",
+      "kind": "镇务与私塾"
+    },
+    {
+      "a": "chen",
+      "b": "tian",
+      "kind": "消息与互助"
+    },
+    {
+      "a": "lin",
+      "b": "lin-cheng",
+      "kind": "夫妻"
+    },
+    {
+      "a": "lin",
+      "b": "yan",
+      "kind": "摊前日常"
+    },
+    {
+      "a": "lin-cheng",
+      "b": "he",
+      "kind": "同船搭档"
+    },
+    {
+      "a": "he",
+      "b": "yan",
+      "kind": "码头互助"
+    },
+    {
+      "a": "qiu",
+      "b": "granny",
+      "kind": "邻居"
+    },
+    {
+      "a": "qiu",
+      "b": "deng",
+      "kind": "井巷日常"
+    },
+    {
+      "a": "granny",
+      "b": "fu",
+      "kind": "送水"
+    },
+    {
+      "a": "granny",
+      "b": "hong",
+      "kind": "井台留花"
+    },
+    {
+      "a": "granny",
+      "b": "deng",
+      "kind": "送炭"
+    },
+    {
+      "a": "stone",
+      "b": "song",
+      "kind": "照顾与补袖"
+    },
+    {
+      "a": "stone",
+      "b": "hong",
+      "kind": "巷中玩伴"
+    },
+    {
+      "a": "stone",
+      "b": "luo",
+      "kind": "师生"
+    },
+    {
+      "a": "a-qing",
+      "b": "yue",
+      "kind": "师徒与药铺"
+    },
+    {
+      "a": "a-qing",
+      "b": "luo",
+      "kind": "送药与识字"
+    },
+    {
+      "a": "xu",
+      "b": "zhou",
+      "kind": "手艺相助"
+    },
+    {
+      "a": "xu",
+      "b": "yuan",
+      "kind": "修门与鼓架"
+    },
+    {
+      "a": "zhou",
+      "b": "bao",
+      "kind": "早摊"
+    },
+    {
+      "a": "bao",
+      "b": "yuan",
+      "kind": "交班与头炉饼"
+    },
+    {
+      "a": "yue",
+      "b": "tian",
+      "kind": "药账与送米"
+    },
+    {
+      "a": "hong",
+      "b": "song",
+      "kind": "街坊照应"
+    },
+    {
+      "a": "fu",
+      "b": "deng",
+      "kind": "井巷互助"
+    }
+  ],
+  "nights": [
+    {
+      "night": 1,
+      "name": "初更",
+      "duration": 70,
+      "experience": "建立三个熟悉声源：织机、勺碗、衣角节拍；只要求玩家发现一处",
+      "integration": "空敲/克制的V7结算先完成，陈伯固定教学结束，再开放街道；石头第一次选择保留",
+      "guardrail": "第一次探索不要求走全五街；陌生居民先围绕正在做的事，不轮流点评更夫"
+    },
+    {
+      "night": 2,
+      "name": "海面有声",
+      "duration": 90,
+      "experience": "让第二次来访与第一次不同：目标进度与已完成动作延续",
+      "integration": "平安未敲时林嫂可多盛半勺；是否已经给过、林成是否归来需查当前状态",
+      "guardrail": "已经收过的碗不复位，关过的窗不为制造内容自动打开"
+    },
+    {
+      "night": 3,
+      "name": "婴啼",
+      "duration": 70,
+      "experience": "极普通的日子也有人自己的事：药、布、欠账、课",
+      "integration": "婴啼仍是夜间生活线索；晨间不强迫所有人谈婴儿；免费月光教学保持",
+      "guardrail": "至少一半可聊内容围绕个人日常，避免20人都重复同一句全局新闻"
+    },
+    {
+      "night": 4,
+      "name": "初敌",
+      "duration": 110,
+      "experience": "第一次明显后果：修理、开摊变迟、有人缺席",
+      "integration": "守住与失守由V7先算；受损/伤亡按个人图层与声源应用；修补不改夜间防御数值",
+      "guardrail": "若有人死亡，先有具体空位和缺声，再由知情者表达其中一部分"
+    },
+    {
+      "night": 5,
+      "name": "潮落",
+      "duration": 60,
+      "experience": "喘息中继续生活，顺带感到上几夜留下的东西",
+      "integration": "石头第二次选择保留；幸存者恢复或疲倦不统一重置，陈伯条件台词先说完",
+      "guardrail": "连续空敲只影响被实际惊醒的人与相关关系，不让全镇整齐同一情绪"
+    },
+    {
+      "night": 6,
+      "name": "井边",
+      "duration": 100,
+      "experience": "核心两难：救人与守楼会留下不同的物理痕迹",
+      "integration": "救人过程保留黑屏声景；次晨四组合分别应用婆婆生死、其他伤亡、湿绳、碗与网具",
+      "guardrail": "救了婆婆仍可能失去别人；音乐不能把这个分支包装成统一胜利"
+    },
+    {
+      "night": 7,
+      "name": "众声",
+      "duration": 120,
+      "experience": "多人受影响仍各自生活：互助、疲惫、沉默可以共存",
+      "integration": "大举后的名单先确认，多个死者组合按图层和声源分别处理；一次伤亡不清空整条街",
+      "guardrail": "说话的人只引用自己已知道的部分，不让每人复述最终账本"
+    },
+    {
+      "night": 8,
+      "name": "静潮",
+      "duration": 50,
+      "experience": "极静时观察这几日的变化：有人重新开工，有人仍没开门",
+      "integration": "石头第三次选择保留；缺席不因平安而恢复；留给玩家主动回访的空白",
+      "guardrail": "主旋律保持稀疏，熟悉物件的状态比一句强行煽情的话更重要"
+    },
+    {
+      "night": 9,
+      "name": "总账",
+      "duration": 100,
+      "experience": "总账落在二十份具体的人生痕迹上",
+      "integration": "第九夜前放手、信任归零与最终七结局沿用V7；结束后打开关系终图与个人后记",
+      "guardrail": "不让最终后记推翻主结局，也不让死者知道身后之事"
+    }
+  ],
+  "endings": [
+    {
+      "id": "legacy",
+      "name": "传灯",
+      "presentation": "手与灯回应开场；二十份后记显示各自延续或终止"
+    },
+    {
+      "id": "hearth",
+      "name": "万家灯火",
+      "presentation": "公共巷灯维持生活，仍保留实际逝者与空位"
+    },
+    {
+      "id": "unfinished",
+      "name": "长夜未尽",
+      "presentation": "油灯未熄、生活未全恢复，不装成大团圆"
+    },
+    {
+      "id": "mute",
+      "name": "哑鼓",
+      "presentation": "鼓在，支援与信任不在；没有额外惩罚性的居民羞辱轮播"
+    },
+    {
+      "id": "empty",
+      "name": "空巷",
+      "presentation": "同构熟悉街道失去生活痕迹；幸存者仍有个人后记"
+    },
+    {
+      "id": "abandoned",
+      "name": "你放下了鼓",
+      "presentation": "放下动作与安静收束；只记录实际经历过的夜次"
+    },
+    {
+      "id": "refused",
+      "name": "那人不是我",
+      "presentation": "保留完整拒绝路径；未接触居民不生成虚构九夜日记"
+    }
+  ],
+  "assets": [
+    {
+      "id": "bridge_empty_base",
+      "street": "石桥街",
+      "type": "base",
+      "file": "assets/art/residents/bridge/base.jpg",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_clinic_window_open",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_clinic_window_open.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_clinic_window_half",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_clinic_window_half.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_clinic_window_closed",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_clinic_window_closed.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_medicine_package",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_medicine_package.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_drawer_open",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_drawer_open.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_account_sheet",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_account_sheet.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_school_door_open",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_school_door_open.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_school_door_closed",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_school_door_closed.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_school_bench",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_school_bench.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_candle_mask",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_candle_mask.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "bridge_foreground",
+      "street": "石桥街",
+      "type": "foreground",
+      "file": "assets/art/residents/bridge/bridge_foreground.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_empty_base",
+      "street": "西埠街",
+      "type": "base",
+      "file": "assets/art/residents/harbor/base.jpg",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_stall_open",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_stall_open.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_stall_closed",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_stall_closed.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_bowl_served",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_bowl_served.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_bowl_extra",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_bowl_extra.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_red_strip",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_red_strip.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_oar_on_bench",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_oar_on_bench.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_rope_tied",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_rope_tied.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_berth_marker",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_berth_marker.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_fish_rack",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_fish_rack.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_rack_cover",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_rack_cover.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "harbor_foreground",
+      "street": "西埠街",
+      "type": "foreground",
+      "file": "assets/art/residents/harbor/harbor_foreground.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_empty_base",
+      "street": "古井巷",
+      "type": "base",
+      "file": "assets/art/residents/well/base.jpg",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_qiu_window_open",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_qiu_window_open.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_qiu_window_half",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_qiu_window_half.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_qiu_window_closed",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_qiu_window_closed.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_granny_door_half",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_granny_door_half.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_granny_door_closed",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_granny_door_closed.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_water_bowl",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_water_bowl.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_net_work",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_net_work.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_charcoal_basket",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_charcoal_basket.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_wet_rope",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_wet_rope.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_room_light_mask",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_room_light_mask.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "well_foreground",
+      "street": "古井巷",
+      "type": "foreground",
+      "file": "assets/art/residents/well/well_foreground.png",
+      "status": "计划制作；古井巷已有待验收样稿",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_empty_base",
+      "street": "鼓楼巷",
+      "type": "base",
+      "file": "assets/art/residents/tower_lane/base.jpg",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_small_mallet",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_small_mallet.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_practice_sleeve",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_practice_sleeve.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_flower_basket",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_flower_basket.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_single_flower",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_single_flower.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_sewing_cloth",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_sewing_cloth.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_patched_sleeve",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_patched_sleeve.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_needle_case",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_needle_case.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_door_half",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_door_half.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_door_closed",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_door_closed.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_window_light_mask",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_window_light_mask.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "tower_lane_foreground",
+      "street": "鼓楼巷",
+      "type": "foreground",
+      "file": "assets/art/residents/tower_lane/tower_lane_foreground.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_empty_base",
+      "street": "东关街",
+      "type": "base",
+      "file": "assets/art/residents/east/base.jpg",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_wedge",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_wedge.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_wood_shavings",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_wood_shavings.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_grindstone",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_grindstone.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_water_dish",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_water_dish.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_bread_burnt",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_bread_burnt.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_oven_door_open",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_oven_door_open.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_oven_door_closed",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_oven_door_closed.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_scabbard",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_scabbard.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_workshop_half",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_workshop_half.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_oven_light_mask",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_oven_light_mask.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "east_foreground",
+      "street": "东关街",
+      "type": "foreground",
+      "file": "assets/art/residents/east/east_foreground.png",
+      "status": "计划制作",
+      "acceptance": "同一全画布坐标与光向，画面完整、无固定活人烘焙，状态可组合"
+    },
+    {
+      "id": "loom",
+      "street": "古井巷",
+      "type": "sfx",
+      "file": "assets/audio/residents/loom.ogg",
+      "status": "已有可复用样本",
+      "acceptance": "织机慢节拍与自然停拍；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "shutter_close",
+      "street": "共用",
+      "type": "sfx",
+      "file": "assets/audio/residents/shutter_close.ogg",
+      "status": "已有可复用样本",
+      "acceptance": "木窗缓合与短尾音；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "net_mending",
+      "street": "古井巷",
+      "type": "sfx",
+      "file": "assets/audio/residents/net_mending.ogg",
+      "status": "计划制作",
+      "acceptance": "补网细绳穿针；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "bucket_set",
+      "street": "古井巷",
+      "type": "sfx",
+      "file": "assets/audio/residents/bucket_set.ogg",
+      "status": "计划制作",
+      "acceptance": "木桶落地带水晃；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "bucket_rope",
+      "street": "古井巷",
+      "type": "sfx",
+      "file": "assets/audio/residents/bucket_rope.ogg",
+      "status": "计划制作",
+      "acceptance": "桶绳缓放收紧；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "wet_rope_drip",
+      "street": "古井巷",
+      "type": "sfx",
+      "file": "assets/audio/residents/wet_rope_drip.ogg",
+      "status": "计划制作",
+      "acceptance": "湿绳与稀疏水滴；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "bowl_set",
+      "street": "共用",
+      "type": "sfx",
+      "file": "assets/audio/residents/bowl_set.ogg",
+      "status": "计划制作",
+      "acceptance": "陶碗轻放石/木两种；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "soup_scoop",
+      "street": "西埠街",
+      "type": "sfx",
+      "file": "assets/audio/residents/soup_scoop.ogg",
+      "status": "计划制作",
+      "acceptance": "木勺添一勺汤；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "cloth_rustle",
+      "street": "共用",
+      "type": "sfx",
+      "file": "assets/audio/residents/cloth_rustle.ogg",
+      "status": "计划制作",
+      "acceptance": "衣料/收布短长两种；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "paper_package",
+      "street": "石桥街",
+      "type": "sfx",
+      "file": "assets/audio/residents/paper_package.ogg",
+      "status": "计划制作",
+      "acceptance": "药包纸与细绳；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "drawer",
+      "street": "石桥街",
+      "type": "sfx",
+      "file": "assets/audio/residents/drawer.ogg",
+      "status": "计划制作",
+      "acceptance": "旧木抽屉一次开合；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "chalk_slate",
+      "street": "石桥街",
+      "type": "sfx",
+      "file": "assets/audio/residents/chalk_slate.ogg",
+      "status": "计划制作",
+      "acceptance": "石板与粉笔短划；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "school_air",
+      "street": "石桥街",
+      "type": "sfx",
+      "file": "assets/audio/residents/school_air.ogg",
+      "status": "计划制作",
+      "acceptance": "少量远读书声的无字声景；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "sleeve_tap",
+      "street": "鼓楼巷",
+      "type": "sfx",
+      "file": "assets/audio/residents/sleeve_tap.ogg",
+      "status": "计划制作",
+      "acceptance": "指节隔衣轻敲；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "needle_thread",
+      "street": "鼓楼巷",
+      "type": "sfx",
+      "file": "assets/audio/residents/needle_thread.ogg",
+      "status": "计划制作",
+      "acceptance": "针线与剪线；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "flower_paper",
+      "street": "鼓楼巷",
+      "type": "sfx",
+      "file": "assets/audio/residents/flower_paper.ogg",
+      "status": "计划制作",
+      "acceptance": "包花纸与梗；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "wood_plane",
+      "street": "东关街",
+      "type": "sfx",
+      "file": "assets/audio/residents/wood_plane.ogg",
+      "status": "计划制作",
+      "acceptance": "木刨短成组；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "wood_wedge",
+      "street": "东关街",
+      "type": "sfx",
+      "file": "assets/audio/residents/wood_wedge.ogg",
+      "status": "计划制作",
+      "acceptance": "克制木楔敲击；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "grindstone",
+      "street": "东关街",
+      "type": "sfx",
+      "file": "assets/audio/residents/grindstone.ogg",
+      "status": "计划制作",
+      "acceptance": "湿磨石有间歇；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "oven_ember",
+      "street": "东关街",
+      "type": "sfx",
+      "file": "assets/audio/residents/oven_ember.ogg",
+      "status": "计划制作",
+      "acceptance": "小炉炭火无巨大爆裂；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "bread_tray",
+      "street": "东关街",
+      "type": "sfx",
+      "file": "assets/audio/residents/bread_tray.ogg",
+      "status": "计划制作",
+      "acceptance": "饼盘与纸；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "rice_pour",
+      "street": "石桥街",
+      "type": "sfx",
+      "file": "assets/audio/residents/rice_pour.ogg",
+      "status": "计划制作",
+      "acceptance": "少量米落碗；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "leather_scabbard",
+      "street": "东关街",
+      "type": "sfx",
+      "file": "assets/audio/residents/leather_scabbard.ogg",
+      "status": "计划制作",
+      "acceptance": "旧皮刀鞘轻挪；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "footsteps_day",
+      "street": "共用",
+      "type": "sfx",
+      "file": "assets/audio/residents/footsteps_day.ogg",
+      "status": "计划制作",
+      "acceptance": "石巷慢脚步近远；无额外对白或配乐，分轨干净，裁掉无意尾噪但保留自然尾音"
+    },
+    {
+      "id": "morning_work",
+      "street": "共用",
+      "type": "music",
+      "file": "assets/audio/music/morning_work.ogg",
+      "status": "先审听V7已有晨间平安/失去/结局配乐，匹配时直接复用",
+      "acceptance": "平常开工；古琴极疏的中低音，不用欢乐的市集大合奏；独立淡入段/稳定段/尾音，不在每次点击重新起前奏"
+    },
+    {
+      "id": "morning_aftermath",
+      "street": "共用",
+      "type": "music",
+      "file": "assets/audio/music/morning_aftermath.ogg",
+      "status": "先审听V7已有晨间平安/失去/结局配乐，匹配时直接复用",
+      "acceptance": "复杂后果；未解决的低音与较长空白，不预设胜利或彻底悲伤；独立淡入段/稳定段/尾音，不在每次点击重新起前奏"
+    },
+    {
+      "id": "morning_absence",
+      "street": "共用",
+      "type": "music",
+      "file": "assets/audio/music/morning_absence.ogg",
+      "status": "先审听V7已有晨间平安/失去/结局配乐，匹配时直接复用",
+      "acceptance": "缺席；优先无配乐，确需音乐时只留极淡尾音；独立淡入段/稳定段/尾音，不在每次点击重新起前奏"
+    },
+    {
+      "id": "diary_chen",
+      "street": "石桥街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/chen.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "陈伯的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_lin",
+      "street": "西埠街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/lin.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "林嫂的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_granny",
+      "street": "古井巷",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/granny.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "井边婆婆的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_stone",
+      "street": "鼓楼巷",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/stone.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "石头的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_lin-cheng",
+      "street": "西埠街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/lin-cheng.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "林成的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_a-qing",
+      "street": "石桥街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/a-qing.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "阿青的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_xu",
+      "street": "东关街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/xu.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "许木匠的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_he",
+      "street": "西埠街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/he.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "何三的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_qiu",
+      "street": "古井巷",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/qiu.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "秋娘的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_luo",
+      "street": "石桥街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/luo.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "罗先生的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_hong",
+      "street": "鼓楼巷",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/hong.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "阿红的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_zhou",
+      "street": "东关街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/zhou.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "周阿爹的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_yue",
+      "street": "石桥街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/yue.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "小月的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_deng",
+      "street": "古井巷",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/deng.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "邓伯的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_song",
+      "street": "鼓楼巷",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/song.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "宋婶的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_bao",
+      "street": "东关街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/bao.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "包师傅的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_fu",
+      "street": "古井巷",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/fu.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "阿福的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_yan",
+      "street": "西埠街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/yan.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "燕娘的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_yuan",
+      "street": "东关街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/yuan.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "袁七的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "diary_tian",
+      "street": "石桥街",
+      "type": "cover",
+      "file": "assets/art/residents/diaries/tian.jpg",
+      "status": "从对应生活物件的已验收构图派生；不另生20张人像",
+      "acceptance": "田婶的物件封面；不固定生死和结局，不把人名交给生成模型绘制"
+    },
+    {
+      "id": "bridge_public_lamp",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_public_lamp.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "公共灯与可移动灯位；与同街坐标与材质一致"
+    },
+    {
+      "id": "bridge_notice_note",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_notice_note.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "独立纸条，不复用药账充当口信；与同街坐标与材质一致"
+    },
+    {
+      "id": "bridge_school_slate",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_school_slate.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "石板及独立覆布状态；与同街坐标与材质一致"
+    },
+    {
+      "id": "bridge_clinic_cabinet_closed",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_clinic_cabinet_closed.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "完整柜门闭合状态；与同街坐标与材质一致"
+    },
+    {
+      "id": "bridge_rice_bag",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_rice_bag.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "米袋与量器；与同街坐标与材质一致"
+    },
+    {
+      "id": "bridge_rice_bowl",
+      "street": "石桥街",
+      "type": "layer",
+      "file": "assets/art/residents/bridge/bridge_rice_bowl.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "分米后的碗与份量；与同街坐标与材质一致"
+    },
+    {
+      "id": "harbor_boat",
+      "street": "西埠街",
+      "type": "layer",
+      "file": "assets/art/residents/harbor/harbor_boat.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "独立船体和泊位锚点；与同街坐标与材质一致"
+    },
+    {
+      "id": "well_loom_shuttle",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_loom_shuttle.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "梭子与停工可读状态；与同街坐标与材质一致"
+    },
+    {
+      "id": "well_cloth_hanging",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_cloth_hanging.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "窗外布料；与同街坐标与材质一致"
+    },
+    {
+      "id": "well_cloth_inside",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_cloth_inside.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "收回后的布料；与同街坐标与材质一致"
+    },
+    {
+      "id": "well_buckets",
+      "street": "古井巷",
+      "type": "layer",
+      "file": "assets/art/residents/well/well_buckets.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "木桶与扁担；与同街坐标与材质一致"
+    },
+    {
+      "id": "east_seat",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_seat.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "能缓缓移出的独立木凳；与同街坐标与材质一致"
+    },
+    {
+      "id": "east_shop_door_open",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_shop_door_open.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "饼铺店门打开，区别于炉门；与同街坐标与材质一致"
+    },
+    {
+      "id": "east_shop_door_closed",
+      "street": "东关街",
+      "type": "layer",
+      "file": "assets/art/residents/east/east_shop_door_closed.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "饼铺店门闭合，区别于炉门；与同街坐标与材质一致"
+    },
+    {
+      "id": "tower_lane_mallet_poses",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_mallet_poses.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "鼓槌/手部姿态页，用于未批准视频时的二维替代；与同街坐标与材质一致"
+    },
+    {
+      "id": "tower_lane_lamp_hands",
+      "street": "鼓楼巷",
+      "type": "layer",
+      "file": "assets/art/residents/tower_lane/tower_lane_lamp_hands.png",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "两双手与灯的三姿态页，用于二维交灯替代；与同街坐标与材质一致"
+    },
+    {
+      "id": "charcoal_shift",
+      "street": "共用",
+      "type": "sfx",
+      "file": "assets/audio/residents/charcoal_shift.ogg",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "少量炭轻碰篮，区别于炉火声；与同街坐标与材质一致"
+    },
+    {
+      "id": "wood_object_set",
+      "street": "共用",
+      "type": "sfx",
+      "file": "assets/audio/residents/wood_object_set.ogg",
+      "status": "计划制作；非视频无需另批",
+      "acceptance": "轻木物落置，区别于敲木楔的冲击；与同街坐标与材质一致"
+    }
+  ],
+  "video_candidates": [
+    {
+      "id": "V01",
+      "name": "晨港开张",
+      "asset": "v01_morning_life.mp4",
+      "seconds": 6,
+      "priority": "先做：建立画风与生活基准",
+      "location": "第一夜早晨：天亮过渡结束，结算账本出现之前。",
+      "condition": "第一夜结束；只播放一次。以已接受的 village_dawn.jpg 为构图与画风基准。",
+      "before": "鼓楼夜景渐亮；敲鼓分支的鼓声已自然收尾，或不敲分支的海浪已恢复。",
+      "expression": "以现有村港插画的同一构图，见小船随水轻浮、倒影缓移、缆绳微绷、炊烟缓升；岸边门帘轻动一次。让人先感到守住了生活，再看20/20的数字。保持远景，不增加可辨认的人脸。",
+      "after": "停在同构的晨港定帧，出现第一夜账本；随后进入石头第一次相遇。",
+      "sound": "夜海提前1.2秒向晨间空气与近处开门声过渡；门帘动时才有一次布木轻响。古琴留一个温和尾音，账本与对白出现前退后。",
+      "beats": [
+        "0–1秒：同构晨港接住天亮画面。",
+        "1–4秒：船、倒影、缆绳和炊烟协调缓动；固定机位。",
+        "4–6秒：门帘停下，船的运动收缓，接回晨光插画。"
+      ],
+      "state": "首次教学夜无伤亡，允许建立完整生活基准；不画具体姓名、人数、店招与固定人脸。结算文字由游戏绘制。",
+      "trailer": "00:18–00:24，使用完整6秒。前接陈伯留灯，后接夜间聆听实录。",
+      "reference": "assets/art/village_dawn.jpg",
+      "method": "付费生成视频",
+      "method_reason": "小船随水面轻浮、倒影、缆绳与薄烟需要协调的自然运动；适合图生视频。",
+      "paid_generation": true,
+      "approval": "待本镜头单独批准；禁止提交生成",
+      "cost_estimate": 4.8
+    },
+    {
+      "id": "V02",
+      "name": "多盛半勺",
+      "asset": "v02_extra_scoop.mp4",
+      "seconds": 6,
+      "priority": "先做：验证细微动作是否有感染力",
+      "location": "第二夜平安且未敲鼓后的早晨，西埠街首次靠近林嫂摊位。",
+      "condition": "林嫂存活、在场；本次剧情或Agent已确定执行加份/递碗行为。其他行为走对应图层表现，不强行播放。",
+      "before": "账本读完；镜头靠近摊位，碗在桌边。若有居民回应，先读完，动作开始时不叠另一段对白。",
+      "expression": "感谢不用一段解释说出来：木勺停半拍，额外添半勺，碗被轻轻推近。只画手、碗和薄汽，保持原有二维水墨质感。",
+      "after": "接回同机位摊位插画；碗留在递出后的位置，食物与行为状态已更新，再开放下一次交谈或离开。",
+      "sound": "勺与陶碗的轻碰、液体落碗、碗在木面缓移，一一对应动作。近处声音前置，远海连续；此镜不加煽情旋律。",
+      "beats": [
+        "0–1秒：碗和勺稳定入画。",
+        "1–3.5秒：多添半勺，动作从慢到停。",
+        "3.5–6秒：碗缓缓推近，停留；不把同一个动作循环。"
+      ],
+      "state": "模型先给出行为意图，游戏校验后才播放。完整播放或跳过都只提交一次递碗结果；当天重访不重复触发。",
+      "trailer": "00:52–00:58，使用完整6秒。前接玩家选择实录，后接真实Agent交谈与关窗联动实录。",
+      "reference": "西埠街摊位的同构首尾定帧，待制作验收",
+      "method": "付费生成视频",
+      "method_reason": "添半勺与推碗的手部、液体连续动作是情绪本身，值得用视频。",
+      "paid_generation": true,
+      "approval": "待本镜头单独批准；禁止提交生成",
+      "cost_estimate": 4.8
+    },
+    {
+      "id": "V05",
+      "name": "石头学会停半拍",
+      "asset": "v05_stone_rhythm.mp4",
+      "seconds": 6,
+      "priority": "传承铺垫",
+      "location": "第八夜早晨，传承线第三次相遇，玩家允许石头试鼓之后。",
+      "condition": "石头在场，传承进度为2；本次允许试鼓。未开启传承或拒绝的路线不播放。",
+      "before": "第三次相遇的对话与选择结束；鼓沿和小木槌已经出现在可试鼓的场景里。",
+      "expression": "小手不再急着落槌，先停一下，再轻触鼓沿。成长通过节奏里的留白表现，不用旁白宣布他长大了。",
+      "after": "停回鼓沿插画，记录第三次相遇完成；返回正常晨间探索，再由玩家决定入夜。",
+      "sound": "衣角轻摩擦、短暂停顿、一次轻鼓沿声；鼓声与接触时刻严格对齐。只给一个很淡的古琴尾音，不覆盖那半拍安静。",
+      "beats": [
+        "0–1.5秒：小手握槌进入稳定姿态。",
+        "1.5–3秒：停半拍，再缓缓落下。",
+        "3–6秒：触沿一次，余韵结束，手停住。"
+      ],
+      "state": "只用局部手和物件，不固定石头人脸。传承完成仍由玩家的本次允许决定，视频本身不绕过选择。",
+      "trailer": "01:43–01:49，使用完整6秒。前接第六夜抉择的悬念，后接无姓名的交灯意象。",
+      "reference": "assets/art/tower_night.jpg、assets/art/drum_ui.png；需统一插画的鼓沿定帧",
+      "method": "付费生成视频",
+      "method_reason": "停顿、落槌、收手组成连贯的身体节奏；用视频保留细微动作。",
+      "paid_generation": true,
+      "approval": "待本镜头单独批准；禁止提交生成",
+      "cost_estimate": 4.8
+    },
+    {
+      "id": "V08",
+      "name": "灯递到下一双手里",
+      "asset": "v08_lamp_handover.mp4",
+      "seconds": 6,
+      "priority": "结局：回应开场那盏灯",
+      "location": "结局「传灯」已判定，十年后的时间信息出现后，结局收束文字之前。",
+      "condition": "九夜守完、信任≥70且传承线完成，仍由既有规则判定。其他结局不播放这个完整段落。",
+      "before": "最终账本与「十年后」时间信息已读完；先给观众理解时间变化的停顿。",
+      "expression": "只看两双手与同一盏灯：灯先停在交接之间，再被接稳。镜头呼应开场的留灯，但不是复制开场动作。",
+      "after": "灯在新守望者手中停稳，接陈伯既有台词「这孩子，比你当年稳。」；再进入传灯结局收束与个人后记。",
+      "sound": "灯座轻响、衣袖与持续远海。交接动作中不压一句新旁白；接稳后古琴与陈伯的声音接力进入，配乐给人声留空间。",
+      "beats": [
+        "0–1.5秒：灯在画面中稳定，另一双手靠近。",
+        "1.5–4秒：灯被缓缓递出、接稳；无突然推镜。",
+        "4–6秒：原来的手退出，新手持灯停住，亮度稳定。"
+      ],
+      "state": "不出现固定正脸，不把开场的陈伯画进画面；保持既定二维插画风格。手部形态和灯的结构必须逐秒验收。",
+      "trailer": "01:49–01:55，作为无姓名的交灯意象使用；不显示「十年后」、结局标题或揭示身份的台词。前接试鼓，后接万家灯火。",
+      "reference": "assets/art/tower_night.jpg中的油灯造型与暖光；需手部首尾定帧",
+      "method": "付费生成视频",
+      "method_reason": "两双手递灯、接稳、退出需要连续动作，且能回应开场，值得用视频。",
+      "paid_generation": true,
+      "approval": "待本镜头单独批准；禁止提交生成",
+      "cost_estimate": 4.8
+    }
+  ],
+  "baseline_gaps": [
+    {
+      "current": "晨间3–5条固定句轮播，接口仍可静默退回固定句池",
+      "target": "20个独立状态的Agent按当下事实和个人目标选择回应与行为；离线状态明确",
+      "evidence": "scripts/godot/watch_director.gd::_resident_reactions 与 director_residents.gd"
+    },
+    {
+      "current": "一张整图与总体调色不能表示某一户改变",
+      "target": "5街底图＋可组合门窗/物件/灯影层，单户改变不带动整条街",
+      "evidence": "watch_presentation.gd与现有3张主插画"
+    },
+    {
+      "current": "对话未绑定物件状态，关窗台词没有对应的声学结果",
+      "target": "回复、动作、物件、灯影、局部声源和记忆在同一次有效提交中成立",
+      "evidence": "V7晨间当前只显示resident_lines"
+    },
+    {
+      "current": "只保存全镇信任、个人存活，缺少个人记忆、已知事实与日常目标",
+      "target": "局部知情、来源、长期记忆、目标与个人信任独立；全局胜负仍用V7",
+      "evidence": "DirectorRules.create与旧HTTP请求内容"
+    },
+    {
+      "current": "源码和数值通过并不说明观感成立",
+      "target": "真实录屏逐秒画面＋音频检查，再按正常速度和旧版本比较",
+      "evidence": "用户对硬切、晃动与重复台词的原话"
+    }
+  ],
+  "source_protection": {
+    "unchanged_v7": [
+      "九夜时长与线索",
+      "倒计时与敲鼓规则",
+      "第六夜A/B与救人",
+      "第一/五/八夜传承选择",
+      "七主结局",
+      "开场纯黑与陈伯声音",
+      "原插画字节"
+    ],
+    "new_scope": [
+      "晨间五街探索",
+      "20个实时居民及可执行行为",
+      "局部知情关系网",
+      "个人日记与后记",
+      "声源遮挡与持久图层"
+    ]
+  },
+  "action_contracts": [
+    {
+      "id": "add_oil",
+      "actor": "chen",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "lamp_oil>0；灯在手边"
+      ],
+      "target": "bridge.public_lamp.oil",
+      "final_state": "supplied",
+      "visual_asset": "bridge_public_lamp",
+      "sfx_asset": "bowl_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "lower_lamp",
+      "actor": "chen",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "手中持灯且高度不是low"
+      ],
+      "target": "bridge.public_lamp.height",
+      "final_state": "low",
+      "visual_asset": "bridge_public_lamp",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "pass_notice",
+      "actor": "chen",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "已知可转述消息且本次尚未传达"
+      ],
+      "target": "bridge.public_notice",
+      "final_state": "delivered",
+      "visual_asset": "bridge_notice_note",
+      "sfx_asset": "paper_package",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "open_stall",
+      "actor": "lin",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "摊位closed且本人在摊前"
+      ],
+      "target": "harbor.lin.stall",
+      "final_state": "open",
+      "visual_asset": "harbor_stall_open",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "serve_extra",
+      "actor": "lin",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "已备碗；食物有余量；今日未加份"
+      ],
+      "target": "harbor.lin.bowl",
+      "final_state": "extra",
+      "visual_asset": "harbor_bowl_extra",
+      "sfx_asset": "soup_scoop",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "clear_bowl",
+      "actor": "lin",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "碗在外且已喝完或被明确收回"
+      ],
+      "target": "harbor.lin.bowl",
+      "final_state": "inside",
+      "visual_asset": "harbor_bowl_served",
+      "sfx_asset": "bowl_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "mend_net",
+      "actor": "granny",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "网具在工作位；身体允许且未死亡"
+      ],
+      "target": "well.granny.net",
+      "final_state": "working",
+      "visual_asset": "well_net_work",
+      "sfx_asset": "net_mending",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "offer_water",
+      "actor": "granny",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "有水与碗；当前未被别人持有"
+      ],
+      "target": "well.shared.bowl",
+      "final_state": "offered",
+      "visual_asset": "well_water_bowl",
+      "sfx_asset": "bowl_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "rest_inside",
+      "actor": "granny",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "本人在井边且允许回屋；停止本人补网声"
+      ],
+      "target": "well.granny.location",
+      "final_state": "inside",
+      "visual_asset": "well_granny_door_half",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "tap_sleeve",
+      "actor": "stone",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "少年在场且无主线台词占用"
+      ],
+      "target": "tower_lane.stone.practice",
+      "final_state": "sleeve",
+      "visual_asset": "tower_lane_practice_sleeve",
+      "sfx_asset": "sleeve_tap",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "practice_rim",
+      "actor": "stone",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "V7本次传承节点已获玩家允许；不得自动推进进度"
+      ],
+      "target": "tower_lane.stone.practice",
+      "final_state": "rim_done",
+      "visual_asset": "tower_lane_mallet_poses",
+      "sfx_asset": "V7:drum_trial",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "set_mallet_down",
+      "actor": "stone",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "手里有槌且鼓沿动作已完成"
+      ],
+      "target": "tower_lane.stone.mallet",
+      "final_state": "rest",
+      "visual_asset": "tower_lane_small_mallet",
+      "sfx_asset": "wood_object_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "tie_red_strip",
+      "actor": "lin-cheng",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "本人归船且船实际在泊位"
+      ],
+      "target": "harbor.boat.red_strip",
+      "final_state": "tied",
+      "visual_asset": "harbor_red_strip",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "repair_oar",
+      "actor": "lin-cheng",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "橹在工作台；无人在划此橹"
+      ],
+      "target": "harbor.boat.oar",
+      "final_state": "repairing",
+      "visual_asset": "harbor_oar_on_bench",
+      "sfx_asset": "wood_plane",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "moor_boat",
+      "actor": "lin-cheng",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "船在港内；目标泊位空且缆绳可用"
+      ],
+      "target": "harbor.boat.berth",
+      "final_state": "near",
+      "visual_asset": "harbor_boat",
+      "sfx_asset": "V7:harbor_water",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "sort_medicine",
+      "actor": "a-qing",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "药铺在场；药材已由事实库存提供"
+      ],
+      "target": "bridge.clinic.package",
+      "final_state": "sorted",
+      "visual_asset": "bridge_medicine_package",
+      "sfx_asset": "paper_package",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "deliver_medicine",
+      "actor": "a-qing",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "药已配好且接收者在场/可送；同包不可重复"
+      ],
+      "target": "bridge.clinic.package",
+      "final_state": "delivered",
+      "visual_asset": "bridge_medicine_package",
+      "sfx_asset": "paper_package",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "close_medicine_window",
+      "actor": "a-qing",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "药窗未闭；本人有店铺操作权限"
+      ],
+      "target": "bridge.clinic.window",
+      "final_state": "closed",
+      "visual_asset": "bridge_clinic_window_closed",
+      "sfx_asset": "shutter_close",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "fit_wedge",
+      "actor": "xu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "有待修物件与木楔；不改V7防御公式"
+      ],
+      "target": "east.xu.wedge",
+      "final_state": "fitted",
+      "visual_asset": "east_wedge",
+      "sfx_asset": "wood_wedge",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "plane_wood",
+      "actor": "xu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "木料与工具在位；无同位交谈占用"
+      ],
+      "target": "east.xu.wood",
+      "final_state": "planed",
+      "visual_asset": "east_wood_shavings",
+      "sfx_asset": "wood_plane",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "half_close_workshop",
+      "actor": "xu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "门非half；门口无人被遮挡"
+      ],
+      "target": "east.workshop.door",
+      "final_state": "half",
+      "visual_asset": "east_workshop_half",
+      "sfx_asset": "shutter_close",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "retie_rope",
+      "actor": "he",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "缆绳存在且无人正移动同船"
+      ],
+      "target": "harbor.boat.rope",
+      "final_state": "secure",
+      "visual_asset": "harbor_rope_tied",
+      "sfx_asset": "V7:harbor_rope",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "stow_oar",
+      "actor": "he",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "橹闲置且未被林成修理占用"
+      ],
+      "target": "harbor.boat.oar",
+      "final_state": "stored",
+      "visual_asset": "harbor_oar_on_bench",
+      "sfx_asset": "wood_object_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "reserve_berth",
+      "actor": "he",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "泊位可腾空；本人有港内操作权限"
+      ],
+      "target": "harbor.shared.berth",
+      "final_state": "reserved",
+      "visual_asset": "harbor_berth_marker",
+      "sfx_asset": "bucket_rope",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "close_window",
+      "actor": "qiu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "窗未闭且本人在家；当日未执行同一次关窗"
+      ],
+      "target": "well.qiu.window",
+      "final_state": "closed",
+      "visual_asset": "well_qiu_window_closed",
+      "sfx_asset": "shutter_close",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "pause_loom",
+      "actor": "qiu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "织机working；停到节拍尾；不等于本人死亡"
+      ],
+      "target": "well.qiu.loom",
+      "final_state": "paused",
+      "visual_asset": "well_loom_shuttle",
+      "sfx_asset": "loom",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "bring_cloth_inside",
+      "actor": "qiu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "布在外且无人持有；窗状态不自动改变"
+      ],
+      "target": "well.qiu.cloth",
+      "final_state": "inside",
+      "visual_asset": "well_cloth_inside",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "open_school",
+      "actor": "luo",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "本人在场且当日决定开课；V7无伤亡复活"
+      ],
+      "target": "bridge.school.door",
+      "final_state": "open",
+      "visual_asset": "bridge_school_door_open",
+      "sfx_asset": "shutter_close",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "cover_slate",
+      "actor": "luo",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "石板在位且尚未覆盖"
+      ],
+      "target": "bridge.school.slate",
+      "final_state": "covered",
+      "visual_asset": "bridge_school_slate",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "leave_candle",
+      "actor": "luo",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "有可用蜡烛；未处于禁火状态"
+      ],
+      "target": "bridge.school.candle",
+      "final_state": "left_lit",
+      "visual_asset": "bridge_candle_mask",
+      "sfx_asset": "V7:tower_flame",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "arrange_flowers",
+      "actor": "hong",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "花篮在摊；花确实有余量"
+      ],
+      "target": "tower_lane.hong.flowers",
+      "final_state": "arranged",
+      "visual_asset": "tower_lane_flower_basket",
+      "sfx_asset": "flower_paper",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "leave_flower",
+      "actor": "hong",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "有一枝花且锚点空；本晨尚未送出"
+      ],
+      "target": "tower_lane.shared.flower",
+      "final_state": "left",
+      "visual_asset": "tower_lane_single_flower",
+      "sfx_asset": "flower_paper",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "bring_basket_in",
+      "actor": "hong",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "篮在外且无人持有"
+      ],
+      "target": "tower_lane.hong.basket",
+      "final_state": "inside",
+      "visual_asset": "tower_lane_flower_basket",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "sharpen_blade",
+      "actor": "zhou",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "磨石/水在位；本人手部允许"
+      ],
+      "target": "east.zhou.grindstone",
+      "final_state": "working",
+      "visual_asset": "east_grindstone",
+      "sfx_asset": "grindstone",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "pack_stone",
+      "actor": "zhou",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "磨石未被使用；水碟同步收回"
+      ],
+      "target": "east.zhou.grindstone",
+      "final_state": "stored",
+      "visual_asset": "east_grindstone",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "offer_seat",
+      "actor": "zhou",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "凳空且目标位不挡路"
+      ],
+      "target": "east.shared.seat",
+      "final_state": "offered",
+      "visual_asset": "east_seat",
+      "sfx_asset": "wood_object_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "open_drawer",
+      "actor": "yue",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "抽屉未开且本次无人占用"
+      ],
+      "target": "bridge.clinic.drawer",
+      "final_state": "open",
+      "visual_asset": "bridge_drawer_open",
+      "sfx_asset": "drawer",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "mark_credit",
+      "actor": "yue",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "已发生赊药；不得凭空创建病情与债务"
+      ],
+      "target": "bridge.clinic.ledger",
+      "final_state": "marked",
+      "visual_asset": "bridge_account_sheet",
+      "sfx_asset": "paper_package",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "close_cabinet",
+      "actor": "yue",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "药柜未闭；不干扰正在递出的药包"
+      ],
+      "target": "bridge.clinic.cabinet",
+      "final_state": "closed",
+      "visual_asset": "bridge_clinic_cabinet_closed",
+      "sfx_asset": "drawer",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "leave_charcoal",
+      "actor": "deng",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "炭有余量；门边锚点空；收受者状态已核对"
+      ],
+      "target": "well.granny.charcoal",
+      "final_state": "left",
+      "visual_asset": "well_charcoal_basket",
+      "sfx_asset": "charcoal_shift",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "carry_charcoal_home",
+      "actor": "deng",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "本晨未送出或无人领取；不偷回已赠出的炭"
+      ],
+      "target": "well.deng.basket",
+      "final_state": "home",
+      "visual_asset": "well_charcoal_basket",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "move_unclaimed_bowl",
+      "actor": "deng",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "碗无人持有且已有收回权限；消息已核对"
+      ],
+      "target": "well.shared.bowl",
+      "final_state": "stored",
+      "visual_asset": "well_water_bowl",
+      "sfx_asset": "bowl_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "mend_sleeve",
+      "actor": "song",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "衣料交给她且本次尚未补完"
+      ],
+      "target": "tower_lane.song.sleeve",
+      "final_state": "patched",
+      "visual_asset": "tower_lane_patched_sleeve",
+      "sfx_asset": "needle_thread",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "set_needle_down",
+      "actor": "song",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "针在手中；结束当前针脚"
+      ],
+      "target": "tower_lane.song.needle",
+      "final_state": "stored",
+      "visual_asset": "tower_lane_needle_case",
+      "sfx_asset": "needle_thread",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "fold_cloth",
+      "actor": "song",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "衣料在台面且针已收稳"
+      ],
+      "target": "tower_lane.song.cloth",
+      "final_state": "folded",
+      "visual_asset": "tower_lane_sewing_cloth",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "light_oven",
+      "actor": "bao",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "炉有炭；炉未点着；不生成巨大火焰"
+      ],
+      "target": "east.bao.oven",
+      "final_state": "lit",
+      "visual_asset": "east_oven_light_mask",
+      "sfx_asset": "oven_ember",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "keep_burnt_bread",
+      "actor": "bao",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "真实炉次已有一张饼；不是无中生有"
+      ],
+      "target": "east.bao.bread",
+      "final_state": "reserved",
+      "visual_asset": "east_bread_burnt",
+      "sfx_asset": "bread_tray",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "open_door_late",
+      "actor": "bao",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "铺门闭着；开门动作不会锁住玩家继续探索"
+      ],
+      "target": "east.bao.door",
+      "final_state": "open_late",
+      "visual_asset": "east_shop_door_open",
+      "sfx_asset": "shutter_close",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "set_buckets",
+      "actor": "fu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "有实物桶且可放置在空锚点"
+      ],
+      "target": "well.fu.buckets",
+      "final_state": "rest",
+      "visual_asset": "well_buckets",
+      "sfx_asset": "bucket_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "hang_wet_rope",
+      "actor": "fu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "实际救援/用绳事件成立；有湿绳物件"
+      ],
+      "target": "well.shared.rope",
+      "final_state": "hanging",
+      "visual_asset": "well_wet_rope",
+      "sfx_asset": "wet_rope_drip",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "collect_water_bowl",
+      "actor": "fu",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "碗无人持有且主人允许或确认可收回"
+      ],
+      "target": "well.shared.bowl",
+      "final_state": "doorstep",
+      "visual_asset": "well_water_bowl",
+      "sfx_asset": "bowl_set",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "turn_fish_rack",
+      "actor": "yan",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "架在场且不被盖布占用"
+      ],
+      "target": "harbor.yan.rack",
+      "final_state": "turned",
+      "visual_asset": "harbor_fish_rack",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "cover_fish",
+      "actor": "yan",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "鱼在架上且布可用"
+      ],
+      "target": "harbor.yan.rack",
+      "final_state": "covered",
+      "visual_asset": "harbor_rack_cover",
+      "sfx_asset": "cloth_rustle",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "bring_rack_inside",
+      "actor": "yan",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "架可搬且棚位空"
+      ],
+      "target": "harbor.yan.rack",
+      "final_state": "inside",
+      "visual_asset": "harbor_fish_rack",
+      "sfx_asset": "footsteps_day",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "stand_extra_watch",
+      "actor": "yuan",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "当前确在城门且允许延长当日岗位；不修改支援数"
+      ],
+      "target": "east.yuan.post",
+      "final_state": "extended",
+      "visual_asset": "east_scabbard",
+      "sfx_asset": "footsteps_day",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "set_scabbard_aside",
+      "actor": "yuan",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "刀鞘在手边且新位不挡行人"
+      ],
+      "target": "east.yuan.scabbard",
+      "final_state": "aside",
+      "visual_asset": "east_scabbard",
+      "sfx_asset": "leather_scabbard",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "end_conversation",
+      "actor": "yuan",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "交谈已经结束；返回实际岗位"
+      ],
+      "target": "east.yuan.available",
+      "final_state": "busy",
+      "visual_asset": "east_scabbard",
+      "sfx_asset": "footsteps_day",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "share_rice",
+      "actor": "tian",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "米有余量且这次未分过；接收对象明确"
+      ],
+      "target": "bridge.tian.rice",
+      "final_state": "shared",
+      "visual_asset": "bridge_rice_bowl",
+      "sfx_asset": "rice_pour",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "deliver_note",
+      "actor": "tian",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "有可转述消息及可达对象，保留来源"
+      ],
+      "target": "bridge.tian.note",
+      "final_state": "delivered",
+      "visual_asset": "bridge_notice_note",
+      "sfx_asset": "paper_package",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    },
+    {
+      "id": "check_message",
+      "actor": "tian",
+      "requires": [
+        "actor.alive",
+        "actor.at_current_location",
+        "turn.revision == world.revision",
+        "有待核对消息；证据来自已知者，不能直接读世界真相"
+      ],
+      "target": "bridge.tian.message",
+      "final_state": "checked",
+      "visual_asset": "bridge_notice_note",
+      "sfx_asset": "paper_package",
+      "commit_rule": "same event + actor + action + object + revision only once",
+      "on_skip_or_leave": "apply same final state once; do not replay the action sound"
+    }
+  ]
+}

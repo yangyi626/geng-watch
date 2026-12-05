@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resident turn response v1 (design contract)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "turn_id",
+    "resident_id",
+    "snapshot_revision",
+    "speech",
+    "topic_id",
+    "used_fact_ids",
+    "action",
+    "memory_refs"
+  ],
+  "properties": {
+    "turn_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "resident_id": {
+      "enum": [
+        "chen",
+        "lin",
+        "granny",
+        "stone",
+        "lin-cheng",
+        "a-qing",
+        "xu",
+        "he",
+        "qiu",
+        "luo",
+        "hong",
+        "zhou",
+        "yue",
+        "deng",
+        "song",
+        "bao",
+        "fu",
+        "yan",
+        "yuan",
+        "tian"
+      ]
+    },
+    "snapshot_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "speech": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "topic_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "used_fact_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "maxLength": 100
+      }
+    },
+    "memory_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "maxLength": 100
+      }
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "args"
+          ],
+          "properties": {
+            "id": {
+              "enum": [
+                "add_oil",
+                "lower_lamp",
+                "pass_notice",
+                "open_stall",
+                "serve_extra",
+                "clear_bowl",
+                "mend_net",
+                "offer_water",
+                "rest_inside",
+                "tap_sleeve",
+                "practice_rim",
+                "set_mallet_down",
+                "tie_red_strip",
+                "repair_oar",
+                "moor_boat",
+                "sort_medicine",
+                "deliver_medicine",
+                "close_medicine_window",
+                "fit_wedge",
+                "plane_wood",
+                "half_close_workshop",
+                "retie_rope",
+                "stow_oar",
+                "reserve_berth",
+                "close_window",
+                "pause_loom",
+                "bring_cloth_inside",
+                "open_school",
+                "cover_slate",
+                "leave_candle",
+                "arrange_flowers",
+                "leave_flower",
+                "bring_basket_in",
+                "sharpen_blade",
+                "pack_stone",
+                "offer_seat",
+                "open_drawer",
+                "mark_credit",
+                "close_cabinet",
+                "leave_charcoal",
+                "carry_charcoal_home",
+                "move_unclaimed_bowl",
+                "mend_sleeve",
+                "set_needle_down",
+                "fold_cloth",
+                "light_oven",
+                "keep_burnt_bread",
+                "open_door_late",
+                "set_buckets",
+                "hang_wet_rope",
+                "collect_water_bowl",
+                "turn_fish_rack",
+                "cover_fish",
+                "bring_rack_inside",
+                "stand_extra_watch",
+                "set_scabbard_aside",
+                "end_conversation",
+                "share_rice",
+                "deliver_note",
+                "check_message"
+              ]
+            },
+            "args": {
+              "type": "object",
+              "maxProperties": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

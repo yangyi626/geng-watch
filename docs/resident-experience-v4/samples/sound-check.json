@@ -1,0 +1,57 @@
+{
+  "note": "可听设计样本；复用已有音频，本轮无新生成请求；不包含实时模型回应",
+  "sample_rate": 44100,
+  "filter_hz": 1500,
+  "indoor_gain_change_db": -6,
+  "outdoor_change_db": 0,
+  "transition": {
+    "begins_at_second": 3,
+    "duration": 1
+  },
+  "measurements": [
+    {
+      "file": "loom-loop.mp3",
+      "duration": 12.0,
+      "rms_dbfs": -26.04,
+      "peak_dbfs": -4.71
+    },
+    {
+      "file": "air-loop.mp3",
+      "duration": 12.0,
+      "rms_dbfs": -36.27,
+      "peak_dbfs": -22.07
+    },
+    {
+      "file": "shutter.mp3",
+      "duration": 1.2,
+      "rms_dbfs": -30.0,
+      "peak_dbfs": -5.87
+    },
+    {
+      "file": "a_window_open.mp3",
+      "duration": 12.0,
+      "rms_dbfs": -25.65,
+      "peak_dbfs": -4.48
+    },
+    {
+      "file": "b_window_closed.mp3",
+      "duration": 12.0,
+      "rms_dbfs": -31.07,
+      "peak_dbfs": -13.19
+    },
+    {
+      "file": "c_close_in_one_second.mp3",
+      "duration": 12.0,
+      "rms_dbfs": -28.41,
+      "peak_dbfs": -5.03
+    },
+    {
+      "file": "d_stop_work_keep_outdoors.mp3",
+      "duration": 12.0,
+      "rms_dbfs": -32.85,
+      "peak_dbfs": -13.19
+    }
+  ],
+  "air_rms_dbfs": -36.24,
+  "indoor_actual_rms_change_db": -6.57
+}

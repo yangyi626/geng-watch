@@ -1,0 +1,81 @@
+{
+  "team_license": "CC-BY-4.0",
+  "files": [
+    {
+      "file": "base.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3a67f3e0a9a01a9deee9f9d46ccf049374d77397bd2b24f85f6696652ec88161"
+    },
+    {
+      "file": "loom.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "741ca6ca6756bac22922bc5be66c3061a9f0e10fbdc8cd908156de66d8cd6021"
+    },
+    {
+      "file": "window_open.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a0ecb9ddf1d286ad99b13275ac3594baa6e13cc545e0b7aa6768c2dcbc6bd7c8"
+    },
+    {
+      "file": "air-loop.mp3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "508a45cb495c5a15a2d3e04d1db5dd931a243154467921eb78da1a4aa27d5ba4"
+    },
+    {
+      "file": "a_window_open.mp3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "fcc06fd703dce264dccce27198ebe2c3f46429b2a62482388e3a8c1548f96c43"
+    },
+    {
+      "file": "d_stop_work_keep_outdoors.mp3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5f815193ba8d40bc02f08fc2812d3488eb1188f09a18cd840ae8110419b2405d"
+    },
+    {
+      "file": "c_close_in_one_second.mp3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3710a7d70b001adbe91fcbf2fdfd6ef733d6e39d566935a05e150160c7d95cb9"
+    },
+    {
+      "file": "loom-loop.mp3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f0df1a7586aeb4ad160ef7867f63b57892c7dfa12628eb2433bb434cfa0f229c"
+    },
+    {
+      "file": "shutter.mp3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "99b48f35a5a139d8abfcc0f9572d70c7029020a2d80584bd76ad225b3b75f3ad"
+    },
+    {
+      "file": "shutter_close.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "816987dcdaddf4c25888a23f4b39978e314963f40330952730d219a2ebd68504"
+    },
+    {
+      "file": "b_window_closed.mp3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f6fe1e4874bbee1b11784fb980cc4e744f506f4bb193ded2b1a715550c84c4ab"
+    },
+    {
+      "file": "window_closed.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "81f95a390899190e0d3b31a0671fb037b5d3a2c14f72e5ef88278c2f8c866edd"
+    }
+  ],
+  "third_party_exceptions": {
+    "ocean": "CC0-1.0",
+    "wind": "CC0-1.0"
+  }
+}
