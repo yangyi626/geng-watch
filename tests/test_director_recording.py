@@ -11,6 +11,20 @@ SCRIPT=Path(__file__).resolve().parents[1]/'scripts/render_director_v7.py'
 
 
 class RecordingRetention(unittest.TestCase):
+    def test_release_template_without_script_support_fails_before_capture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)/'version';root.mkdir()
+            binary=root/'Geng-Watch.x86_64'
+            binary.write_text('#!/bin/sh\nprintf "%s\\n" "Godot release template"\n')
+            binary.chmod(0o755)
+            public=Path(directory)/'public'
+            subprocess.run([sys.executable,str(SCRIPT),'--root',str(root),'--public',str(public),
+                            '--routes','refused'],capture_output=True,text=True,timeout=10)
+            state=json.loads((root/'status.json').read_text())
+            self.assertEqual(state['routes']['refused']['status'],'failed')
+            self.assertIn('cannot run --script',state['routes']['refused']['error'])
+            self.assertFalse((public/'refused.mp4').exists())
+
     def test_new_run_cannot_replace_existing_version_status(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)/'version';root.mkdir()

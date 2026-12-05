@@ -20,6 +20,8 @@ def main():
     parser.add_argument('--routes', nargs='*', default=['legacy','hearth','unfinished','mute','empty','abandoned','refused'])
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--jobs',type=int,default=3)
+    parser.add_argument('--godot',type=Path,default=os.environ.get('GENG_GODOT'),
+                        help='Godot 4.7 editor for external capture scripts and the exported game pack')
     args = parser.parse_args()
     root, public = args.root.resolve(), args.public.resolve()
     public.mkdir(parents=True, exist_ok=True)
@@ -69,8 +71,20 @@ def main():
         env = os.environ.copy()
         env.update(XDG_DATA_HOME=str(root/('geng-godot-test-'+variant)), GENG_DIRECTOR_ROUTE=route, GENG_DIRECTOR_META=str(meta), GENG_DIRECTOR_DRIVER=str(root/'director_driver.gd'), GODOT_SILENCE_ROOT_WARNING='1', LP_NUM_THREADS='4', OMP_NUM_THREADS='2')
         if args.pilot: env['GENG_DIRECTOR_PILOT']='1'
+        binary = root/'Geng-Watch.x86_64'
+        engine = args.godot or binary
+        help_text = subprocess.check_output([str(engine),'--help'],text=True,timeout=15,env=env)
+        if '--script' not in help_text:
+            raise RuntimeError('This release template cannot run --script. Supply --godot /path/to/Godot4.7-editor; it will load the exported game pack.')
+        launch = [str(engine)]
+        if args.godot:
+            version = subprocess.check_output([str(engine),'--version'],text=True,timeout=15,env=env).strip()
+            if not version.startswith('4.7.stable.'):
+                raise RuntimeError('Capture requires the Godot 4.7 stable editor')
+            launch += ['--main-pack',str(binary)]
+            info['capture_engine'] = version
         begun = time.monotonic()
-        run(['xvfb-run','-a','-s','-screen 0 1280x720x24',str(root/'Geng-Watch.x86_64'),'--audio-driver','Dummy','--fixed-fps','24','--write-movie',str(raw),'--script',str(root/'director_record.gd')],variant+'-render.log',env)
+        run(['xvfb-run','-a','-s','-screen 0 1280x720x24',*launch,'--audio-driver','Dummy','--fixed-fps','24','--write-movie',str(raw),'--script',str(root/'director_record.gd')],variant+'-render.log',env)
         data = json.loads(meta.read_text())
         if not data['passed']: raise RuntimeError(variant+' route failed')
         info.update(status='encoding', simulation_seconds=data['seconds'], render_wall_seconds=time.monotonic()-begun)

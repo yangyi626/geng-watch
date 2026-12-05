@@ -49,3 +49,7 @@ Web 本地启动脚本使用 Python 3 提供 HTTP 服务。Godot 的 WebAssembly
 每个运行包附带可独立阅读的许可文本、逐文件素材清单和 `SOURCE_VERSION.json`。同目录提供由该确切 Git 提交生成的完整源码 ZIP、`release.json` 及 `SHA256SUMS.txt`。游戏制作页可打开对应提交的源码页面。分发运行包时，应一并提供对应源码 ZIP 及本构建说明；不要只链接随时变化的 main 分支。
 
 源包不包含 `.env`、密钥、缓存、个人授权记录或历史视频；已交付历史视频另行保留。
+
+## 剧情录制工具
+
+Godot 4.7 官方 release 模板不提供编辑器的 `--script` 选项。自动化完整路线录制应向 `scripts/render_director_v7.py` 传入 `--godot /path/to/Godot4.7-editor`（或 `GENG_GODOT`）；工具用该版本引擎加载运行包的嵌入资源，再运行外部录制脚本。未提供支持脚本的引擎时会立即报错，避免空跑整夜。原生发布包本身正常双击游玩，不需要编辑器。
