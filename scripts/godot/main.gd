@@ -915,6 +915,7 @@ func _close_modal():
 	if phase == "menu": audio.set_mode("menu")
 
 func _pause_menu():
+	if opening is WatchDirector: opening.pause_menu(); return
 	if phase == "menu": return
 	_modal("pause", "歇一歇，夜还在。")
 	_text(overlay_body, "字幕、声音和光晕均已暂停。" if phase == "preface" else ("陈伯的声音和海风暂时停了。" if phase == "prologue" else "守夜、声音和晨间镜头均已暂停。"), 22, MUTED)
