@@ -9,6 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify():
+    for obsolete in ["src", "vendor", "dist", "preview", "node_modules", "package.json",
+                     "package-lock.json", "Play.html", "index.html"]:
+        assert not (ROOT / obsolete).exists(), f"Legacy web implementation present: {obsolete}"
+    assert not list((ROOT / "scripts").glob("*.mjs")), "Legacy npm build scripts present"
+    assert not list((ROOT / "tests").glob("*.test.mjs")), "Legacy JavaScript test suite present"
     project = (ROOT / "project.godot").read_text()
     assert 'PackedStringArray("4.7", "GL Compatibility")' in project, "Godot 4.7 target missing"
     assert 'run/main_scene="res://scenes/main.tscn"' in project
@@ -18,6 +23,7 @@ def verify():
     manifest = json.loads((ROOT / "data/asset_licenses.json").read_text())
     assert manifest["code_license"] == "AGPL-3.0-only"
     assert manifest["team_asset_license"] == "CC-BY-4.0"
+    assert {item["component"] for item in manifest["third_party_software"]} == {"Godot Engine"}
     entries = manifest["assets"]
     paths = [entry["file"] for entry in entries]
     assert len(paths) == len(set(paths)), "Duplicate asset license entry"

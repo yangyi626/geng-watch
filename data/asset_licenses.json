@@ -948,11 +948,6 @@
       "license": "MIT",
       "notice": "LICENSES/GODOT.txt",
       "copyrights": "LICENSES/GODOT-COPYRIGHT.txt"
-    },
-    {
-      "component": "Three.js",
-      "license": "MIT",
-      "notice": "vendor/THREE-LICENSE.txt"
     }
   ]
 }

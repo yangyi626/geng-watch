@@ -20,7 +20,7 @@ Windows / Linux 运行包解压后启动 `Geng-Watch.exe` / `Geng-Watch.x86_64`�
 
 素材路径、许可、台词与哈希见`data/director_v7_media.json`、`data/media/drum_ui.json`和[声音署名](AUDIO_CREDITS.md)。游戏运行时不生成素材，发行包不含服务密钥。
 
-v7规则检查在`tests/godot/director_rules.gd`，交互、配额与存档检查在`director_integration.gd`。`director_record.gd`在指定8核16GB服务器记录七条完整路线；逐秒提图、音频测量、声音源对齐与辅助检视脚本见`scripts/*director*.py`。旧测试与文档描述各自旧规格。原Three.js参考源码保留在`src/`，当前运行入口为`project.godot`及原生Godot导出包。
+v7规则检查在`tests/godot/director_rules.gd`，交互、配额与存档检查在`director_integration.gd`。`director_record.gd`在指定8核16GB服务器记录七条完整路线；逐秒提图、音频测量、声音源对齐与辅助检视脚本见`scripts/*director*.py`。旧测试与文档描述各自旧规格。当前仅维护 Godot 4.7 工程，入口为`project.godot`及同一工程的 Linux、Windows、Web 导出包。旧网页实现、依赖和构建入口已移除；历史发行物及视频另行留存。
 
 ## 许可
 
