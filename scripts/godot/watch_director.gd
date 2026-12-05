@@ -111,6 +111,7 @@ func title():
 		items.append(["继 续",continue_saved])
 		items.append(["另 起 九 夜",confirm_new_run])
 	items.append(["设 置",settings])
+	items.append(["灯 火 集",show_collection])
 	items.append(["制作与许可",game._show_credits])
 	items.append(["退 出",confirm_exit])
 	view.menu(items)
@@ -130,6 +131,43 @@ func confirm_new_run():
 	game._text(game.overlay_body,"已有守夜进度。另起九夜后，进入第一夜时会替换当前进度。",22)
 	game._button(game.overlay_body,"保留进度，继续旧更",func(): game._close_modal(); continue_saved(),true)
 	game._button(game.overlay_body,"确认另起九夜",func(): game._close_modal(); new_opening())
+
+func pause_menu():
+	game._modal("pause","稍候片刻")
+	game._text(game.overlay_body,"守夜、声音和晨间镜头均已暂停。",23)
+	game._button(game.overlay_body,"接着听",game._close_modal,true)
+	game._button(game.overlay_body,"声音与画面",settings)
+	game._button(game.overlay_body,"更簿  J",show_journal)
+	game._button(game.overlay_body,"街坊  L",game._show_roster)
+	game._button(game.overlay_body,"灯火集",show_collection)
+	if not export_record().is_empty(): game._button(game.overlay_body,"导出存档备份",game._export_save)
+	game._button(game.overlay_body,"导入存档备份",game._import_panel)
+	game._button(game.overlay_body,"返回题名",game._return_menu)
+	var help = "1 / A 西埠 · 2 / W 海面 · 3 / D 东礁 · 4 / S 城里\nQ 借月光 · Space 敲鼓\nJ 更簿 · L 街坊 · M 静音 · Esc 暂停" if step in ["night","night_entry","well_choice"] else "Space 按画面提示推进；试敲与第一夜聆听保留。\nJ 更簿 · L 街坊 · M 静音 · Esc 暂停"
+	game._text(game.overlay_body,help,19,game.MUTED)
+
+func show_journal():
+	game._modal("journal","更簿 · 听过的夜")
+	if run.is_empty():
+		game._text(game.overlay_body,"还未入夜。",23)
+		return
+	if step in ["night","night_entry","well_choice"]:
+		game._text(game.overlay_body,"第%s夜 · %s"%[NIGHT_WORDS[run.night-1],DirectorRules.NAMES[run.night-1]],25,game.GOLD)
+		game._text(game.overlay_body,"已听到的方向："+"、".join(latest.keys().map(func(id): return LABELS[id])) if not latest.is_empty() else "潮声还未送来别的消息。",20)
+	for report in run.history:
+		game._space(game.overlay_body,12)
+		game._text(game.overlay_body,"第%s夜 · %s"%[NIGHT_WORDS[int(report.night)-1],report.title],25,game.GOLD)
+		game._text(game.overlay_body,report.body,21)
+		game._text(game.overlay_body,"信任 %d → %d（%+d）"%[report.trust_before,report.trust_after,report.delta],19,game.MUTED)
+		for person in report.lost: game._text(game.overlay_body,"失去："+person.name,20)
+
+func show_collection():
+	game._modal("collection","灯火集")
+	var found = WatchStore.read_json(WatchStore.COLLECTION)
+	if not found is Array: found = []
+	for id in DirectorRules.ENDINGS:
+		game._text(game.overlay_body,DirectorRules.ENDINGS[id] if id in found else "尚未点亮",27,game.GOLD if id in found else game.MUTED)
+		if id in found: game._text(game.overlay_body,"这是你的结局。",19,game.MUTED)
 
 func new_opening():
 	journal.clear()
@@ -935,6 +973,8 @@ func input_event(event: InputEvent) -> bool:
 		if (event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed(): activity()
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key = event.physical_keycode
+		if key == KEY_J: show_journal(); return true
+		if key == KEY_L: game._show_roster(); return true
 		if key == KEY_SPACE and step == "handover" and stage == 3 and flags.has("scene_ready"):
 			strike()
 			return true
