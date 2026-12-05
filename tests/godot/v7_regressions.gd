@@ -228,6 +228,13 @@ func run_tests():
 	o._result_tick()
 	check(o.view.flash==0,"result updates do not restore a disabled flash")
 	game.settings.reduced_motion = false
+	game.settings.mute = false
+	game._input(key(KEY_M))
+	o.dv.layout()
+	check(game.settings.mute and o.dv.mute_label.visible and game.toast.visible,"M gives both persistent mute status and immediate feedback")
+	game._input(key(KEY_M))
+	o.dv.layout()
+	check(not o.dv.mute_label.visible,"unmuting removes the persistent status")
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()
