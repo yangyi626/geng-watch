@@ -75,6 +75,24 @@ func run_tests():
 		energies.append(energy/maxi(1,samples.size()))
 	AudioServer.remove_bus_effect(bus,AudioServer.get_bus_effect_count(bus)-1)
 	check(energies[0]>.000001 and energies[1]>energies[0]*.85,"actual town sound remains audible and stable when focused")
+	night(3)
+	o._event({"sound":"oar_single","gain":-10,"direction":"sea"})
+	o.focus_at("sea")
+	check(o.dv.moon_button.visible and not o.dv.moon_button.disabled,"keyboard focus exposes usable moon without hover")
+	o._event({"sound":"oar_tap","gain":-18,"direction":"west"})
+	o.hover_direction = "west"
+	o.hover_age = 3.1
+	o._update_moon_controls()
+	o.hover_direction = ""
+	o.hover_age = 0
+	o.input_event(key(KEY_Q))
+	check(o.ds.focus_direction=="west","moving from hovered direction to moon retains west target")
+	check(o.run.moon_lesson and o.run.moon_left==3,"N3 first borrow stays free")
+	for i in range(3): o.borrow_moon()
+	check(o.run.moon_left==0 and "余0次" in o.dv.tally.text,"moon remaining quota is visible")
+	check(o.dv.moon_button.disabled,"moon disables when quota is exhausted")
+	o.borrow_moon()
+	check(o.run.moon_left==0,"repeated input never spends negative quota")
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()

@@ -108,8 +108,8 @@ func layout():
 			elif director.run.trust < 70: b.modulate.a *= .7+.3*sin(clock*2.7+sin(clock*.8)*2)
 		if director.step == "night" and director.run.night == 7 and director.night_elapsed >= 70:
 			b.position.x += 2*sin(clock*TAU*2)
-	moon_button.position = s*Vector2(.87,.79)
-	moon_button.size = s*Vector2(.08,.07)
+	moon_button.position = s*Vector2(.79,.79)
+	moon_button.size = s*Vector2(.18,.07)
 	moon_button.custom_minimum_size.x = 0
 	moon_button.modulate.a = .45
 	thought.position = s*Vector2(.20,.14)
