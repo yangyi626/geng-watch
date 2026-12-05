@@ -16,10 +16,12 @@ func go():
  var unique={}
  for n in range(2,10):
   o.run=DirectorRules.create("idle-"+str(n));o.run.night=n;o._enter_night();o._night();o.sound.stop_speech();o.night_data=o.night_data.duplicate(true);o.night_data.cues=[]
-  o._night_tick(12.1)
+  for tick in range(242):o._night_tick(.05)
   check(o.night_flags.has("idle-text"),"idle prose does not depend on doze")
   check(o.drowsy==0,"quiet listening keeps challenge disabled")
   unique[" ".join(o.thought_lines)]=true
+  o._update_thought(20)
+  check(o.thought_lines.is_empty(),"finished prose can release a mutable copy of the source lines")
  check(unique.size()==8,"each ordinary watch has its own thought")
  print(JSON.stringify({"suite":"idle-thoughts","checks":checks,"failures":failures,"passed":failures.is_empty()}))
  game._clear_opening();game.presentation.shutdown();game.audio.shutdown();game.queue_free();await process_frame

@@ -668,7 +668,7 @@ func activity():
 	if is_instance_valid(ds.drowsy_filter): ds.drowsy_filter.cutoff_hz = 20000
 
 func think(lines: Array, id: String):
-	thought_lines = lines
+	thought_lines = lines.duplicate(true)
 	thought_age = 0
 	thought_id = id
 
