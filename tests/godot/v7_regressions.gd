@@ -208,6 +208,17 @@ func run_tests():
 	o.run["morning_seen"] = []
 	o.outcome = {"night":6,"threat":1,"lost":[{"id":"lin"}]}
 	check(not "林嫂" in " ".join(o._resident_reactions()),"dead residents are never chosen from the fallback pool")
+	o.run = run_to(5)
+	o.outcome = {"night":4,"alarm":true,"threat":2,"lost":[]}
+	o.generated_reactions = []
+	o._residents()
+	o.age = 1
+	o._residents_tick()
+	check(o.sound.speaking=="chen_morning4" and o.view.main.text=="","Chen's voice is the only foreground text during morning speech")
+	o.sound.stop_speech()
+	o.age = 2
+	o._residents_tick()
+	check(o.view.main.text!="" and o.resident_elapsed==0,"resident reading begins only after Chen finishes")
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()
