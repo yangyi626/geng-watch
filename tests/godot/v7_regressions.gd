@@ -184,6 +184,9 @@ func run_tests():
 	check(game.presentation.front.material.get_shader_parameter("low_quality"),"quality setting reaches the currently visible illustration")
 	game.settings.low_quality = false
 	game._apply_settings()
+	o.run = run_to(9)
+	o._end("abandoned")
+	check(o.ending_pages.size()>=9 and o.ending_pages[0]!="你放下了鼓。","abandoned ending retains its authored three-paragraph narrative")
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()
