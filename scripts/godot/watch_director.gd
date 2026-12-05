@@ -426,24 +426,18 @@ func _night():
 	note("night-start",run.variant6 if run.night == 6 else "")
 
 func _final_night_data():
-	var trust = int(run.trust)
-	night_data.sea = -12 if trust >= 40 else (-14 if trust > 0 else -16)
-	var rng = RandomNumberGenerator.new()
-	rng.seed = hash(run.seed+"-final-pool")
-	var count = rng.randi_range(6,7) if trust >= 70 else (rng.randi_range(8,9) if trust >= 40 else (rng.randi_range(9,10) if trust > 0 else 5))
-	var safe = ["seabird_flock","oar_single","dog_calm","baby_cry","night_heron","muffled_boom"]
-	var danger = ["oar_group","weapons_distant","dog_frantic","whisper_group","footsteps_shore","well_cry"]
-	var chosen: Array = []
-	for i in range(count):
-		var safe_turn = i%2 == (1 if trust >= 40 and trust < 70 else 0)
-		var pool = safe if trust == 0 or safe_turn else danger
-		chosen.append(pool[rng.randi_range(0,pool.size()-1)])
-	var t = 7.0
-	for i in range(count):
-		var id = chosen[i]
-		var dir = ["sea","west","east","town"][rng.randi_range(0,3)]
-		night_data.cues.append({"at":t,"sound":id,"gain":-10 if id in danger else -14,"direction":dir,"critical":id in danger})
-		t += rng.randf_range(8,10) if count >= 9 else rng.randf_range(8,12)
+	var key = "9a" if run.trust>=70 else ("9b" if run.trust>=40 else ("9c" if run.trust>0 else "9d"))
+	var table: Dictionary = nights.get(key,{})
+	if table.is_empty() or not table.get("cues") is Array:
+		push_warning("缺少终夜分镜%s；使用与威胁相符的固定备用表。"%key)
+		table = {"duration":110,"sea":-12,"wind":-18,"cues":[{"at":10,"sound":"oar_single","gain":-14,"direction":"west","critical":false},{"at":24,"sound":"night_heron","gain":-14,"direction":"east","critical":false}]}
+		if DirectorRules.threat(run)>0:
+			table.cues.append({"at":42,"sound":"oar_group","gain":-10,"direction":"sea","critical":true})
+			table.cues.append({"at":65,"sound":"weapons_distant","gain":-10,"direction":"east","critical":true})
+	night_data.cues = table.cues.duplicate(true)
+	night_data.duration = table.get("duration",110)
+	night_data.sea = table.get("sea",-12)
+	night_data.wind = table.get("wind",-18)
 
 func _night_tick(delta: float):
 	idle += delta
