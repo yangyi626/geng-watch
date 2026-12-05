@@ -37,6 +37,10 @@ var vignette = .05
 var outcome: Dictionary = {}
 var ledger_lines: Array = []
 var resident_lines: Array = []
+var resident_index = 0
+var resident_elapsed = 0.0
+var resident_last_age = 0.0
+var resident_waiting_voice = false
 var ending_id = ""
 var ending_pages: Array = []
 var ending_done = false
@@ -799,6 +803,10 @@ func _residents():
 	view.ledger = true
 	view.card.show()
 	resident_lines = _resident_reactions()
+	resident_index = 0
+	resident_elapsed = 0
+	resident_last_age = 0
+	resident_waiting_voice = false
 	var n = outcome.night
 	if n == 4 and run.trust >= 40 and outcome.alarm: sound.say("chen_morning4")
 	if n == 5:
@@ -806,6 +814,10 @@ func _residents():
 		elif run.trust >= 60: sound.say("chen_morning5_good")
 	if n == 7 and run.trust >= 60 and outcome.alarm: sound.say("chen_morning7")
 	if n == 8 and run.history[6].alarm: sound.say("chen_morning8_oil")
+	if not sound.speaking.is_empty():
+		resident_waiting_voice = true
+		view.card.hide()
+		view.main.text = ""
 
 func _resident_reactions() -> Array:
 	if not generated_reactions.is_empty(): return generated_reactions.duplicate()
@@ -837,14 +849,26 @@ func _resident_reactions() -> Array:
 	return reactions
 
 func _residents_tick():
-	var index = mini(resident_lines.size()-1,int(age/4))
-	if index >= 0:
-		view.text(resident_lines[index])
-		view.main.modulate.a = minf(clampf(fmod(age,4)/.6,0,1),clampf((4-fmod(age,4))/.5,0,1))
-	if age >= resident_lines.size()*4 and sound.speaking.is_empty():
+	var delta = maxf(0,age-resident_last_age)
+	resident_last_age = age
+	if not sound.speaking.is_empty(): return
+	if resident_waiting_voice:
+		resident_waiting_voice = false
+		resident_elapsed = 0
+		delta = 0
+	view.card.show()
+	if resident_index >= resident_lines.size():
 		if outcome.night in [1,5,8] and not run.stone_closed and (outcome.night == 1 or (outcome.night == 5 and run.stone_progress == 1) or (outcome.night == 8 and run.stone_progress == 2)):
 			if DirectorRules.alive(run).any(func(p): return p.id == "stone"): _stone(); return
 		_after_morning()
+		return
+	resident_elapsed += delta
+	var hold = maxf(4,float(resident_lines[resident_index].length())/6)
+	view.text(resident_lines[resident_index])
+	view.main.modulate.a = minf(clampf(resident_elapsed/.6,0,1),clampf((hold-resident_elapsed)/.5,0,1))
+	if resident_elapsed >= hold:
+		resident_index += 1
+		resident_elapsed = 0
 
 func _stone():
 	_enter("stone")
@@ -1100,7 +1124,12 @@ func _advance_read_step():
 			if not ledger_lines.is_empty() and age < summary_time: age = summary_time+ledger_lines.size()*1.5
 			else: _residents()
 		"residents":
-			age = (floorf(age/4)+1)*4
+			if resident_waiting_voice:
+				resident_waiting_voice = false
+				resident_elapsed = 0
+			else:
+				resident_index += 1
+				resident_elapsed = 0
 		"departure": _next_gate()
 		"next_gate": _enter_night()
 		"threshold": age = minf(25,(floorf(age/5)+1)*5)
