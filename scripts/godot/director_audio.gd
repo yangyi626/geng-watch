@@ -33,6 +33,14 @@ func effect(id: String, gain: float, environment = false, pan = 0.0) -> AudioStr
 	if is_instance_valid(p): p.set_meta("sample",id)
 	return p
 
+static func clue_bus(direction: String) -> String:
+	return {"west":"DirectorLeft","east":"DirectorRight","town":"DirectorTown"}.get(direction,"DirectorCenter")
+
+func directional_effect(id: String, gain: float, direction: String) -> AudioStreamPlayer:
+	var p = effect(id,gain)
+	if is_instance_valid(p): p.bus = clue_bus(direction)
+	return p
+
 func replay_cue(cue: Dictionary, direction: String, gain: float):
 	var channel = cue.get("channel","")
 	if tracks.has(channel):
@@ -44,7 +52,7 @@ func replay_cue(cue: Dictionary, direction: String, gain: float):
 		return
 	for item in incidental:
 		if is_instance_valid(item.p) and item.p.get_meta("sample","") == cue.sound: item.p.stop()
-	effect(cue.sound,gain,false,-.65 if direction == "west" else (.65 if direction == "east" else 0.0))
+	directional_effect(cue.sound,gain,direction)
 
 func start_preface():
 	stop_speech()
@@ -81,7 +89,7 @@ func music_track(id: String, gain: float, seconds = 1.2, loop = false):
 
 func track(id: String, sample: String, gain: float, gap: float, direction = ""):
 	stop_track(id,.25)
-	var p = player(sample,"DirectorLeft" if direction == "west" else ("DirectorRight" if direction == "east" else "DirectorCenter"))
+	var p = player(sample,clue_bus(direction))
 	p.stream = p.stream.duplicate()
 	p.stream.loop = false
 	p.volume_db = gain
@@ -104,9 +112,7 @@ func stop_tracks(seconds = .5):
 
 func focus_clues(direction: String):
 	focus_direction = direction
-	for id in tracks:
-		var t = tracks[id]
-		fade(t.p,t.gain+(0 if t.direction == direction else -3),.35)
+	# Apply focus once at the shared directional bus, equally to one-shots and loops.
 	for pair in [["DirectorLeft","west"],["DirectorCenter","sea"],["DirectorRight","east"],["DirectorTown","town"]]:
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]),0 if direction.is_empty() or pair[1] == direction else -3)
 
