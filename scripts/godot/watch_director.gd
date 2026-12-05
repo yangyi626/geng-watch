@@ -5,6 +5,7 @@ extends WatchOpening
 const SAVE_FILE = "user://watch-director-v7.json"
 const LABELS = {"west":"◀ 西埠","sea":"▲ 海面","east":"▶ 东礁","town":"▼ 城里"}
 const NIGHT_WORDS = ["一","二","三","四","五","六","七","八","九"]
+const IDLE_THOUGHTS = [["陈伯的鼓槌还带着他掌心的温度。"],["潮声退了半寸。"],["灯芯结了一粒花。"],["更远处，风擦过礁石。手心有些凉。"],["更香烧过去一寸。"],["风停了一阵，又起来。"],["浪头越过礁沿，水声又近了一些。"],["什么都没有发生。","这也是守望的一种。"],["灯还在。你把掌心贴了一下鼓槌。"]]
 const SOUND_WORDS = {
 	"oar_single":"湿木划水 · 慢而匀","oar_distant":"远处湿木划水","oar_tap":"远处另一道木声","oar_group":"几道橹声相叠 · 急而密",
 	"baby_cry":"断续婴啼","hush_voice":"有人低声哄着","dog_calm":"几声犬吠，停了一阵","dog_frantic":"急促连续的犬吠",
@@ -447,13 +448,14 @@ func _final_night_data():
 func _night_tick(delta: float):
 	idle += delta
 	hover_age = hover_age+delta if not hover_direction.is_empty() else 0
+	if run.night>1 and not rescue and idle>=12 and not night_flags.has("idle-text"):
+		night_flags["idle-text"] = true
+		think(IDLE_THOUGHTS[clampi(int(run.night)-1,0,8)],"idle")
 	if run.night > 1 and not rescue and game.settings.doze:
 		drowsy = clampf((idle-15)/8,0,1)
 		dv.drowsiness = drowsy
 		ds.drowsy_filter.cutoff_hz = lerpf(20000,650,drowsy)
-		if idle >= 12 and not night_flags.has("idle-text"):
-			night_flags["idle-text"] = true
-			think(["什么都没有发生。","这也是守望的一种。"] if run.night == 8 else ["太无聊了是吧。","大部分的夜晚，都是这样的。","可是你不知道，今夜是哪一种。"],"idle")
+
 	else:
 		drowsy = 0
 		dv.drowsiness = 0
