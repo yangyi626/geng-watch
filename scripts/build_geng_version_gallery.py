@@ -17,6 +17,8 @@ NOTES={
  'opening-2d-20261204':'2D开篇版本 · 等待、敲鼓、拒绝及回归路径。',
  'opening-v1-20261204':'v1开篇版本 · 等待、敲鼓及拒绝路径。'}
 NOTES.update({'illustrated-v2.2':'v2.2 · 早期原插画开场演示，保留原始视频。','illustrated-v2.3':'v2.3 · 原插画场景微动与听海、听橹、鼓面片段。','black-screen-preface-v2.4':'v2.4 · feat/black-screen-preface 分支的黑屏序幕与交接演示。'})
+NAMES['geng-trailer-v1']='游戏宣传片 v1'
+NOTES['promo-v1-20261205']='宣传片 v1 · 约2分09秒，原插画、真实玩法与原声重新剪辑；完整游戏录像另行保留。'
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('--manifest',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
