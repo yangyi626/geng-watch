@@ -268,6 +268,11 @@ func _draw():
 		var pos=_position(p,s)
 		var height=s.y*float(p.get("height",.27 if p.visual=="body" else .25));var size=Vector2(height,height)
 		draw_texture_rect_region(tex,Rect2(pos-Vector2(size.x*.5,size.y*.91),size),Rect2(Vector2(frame%4,frame/4)*Vector2(tex.get_width()/4.0,tex.get_height()/4.0),Vector2(tex.get_width()/4.0,tex.get_height()/4.0)),Color(.86,.90,.95,clampf(fade_age,0,1)))
+		for prop in client.world.people[p.id].get("props",[]):
+			var key=PROP_FILES.get(prop,"")
+			var item=_texture("res://assets/art/streets/props/prop_"+key+".png")
+			var point=Vector2(.15,.66)*s if p.id=="lin" else pos+Vector2(26,-36)
+			if item:draw_texture_rect(item,Rect2(point-Vector2(20,20),Vector2(40,40)),false)
 	for t in client.world.transfers:
 		if t.stage in ["interrupted","in_transit"]:continue
 		var holder=str(t.get("holder",""));var anchor=holder
