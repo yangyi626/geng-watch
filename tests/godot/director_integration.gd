@@ -75,6 +75,7 @@ func run():
 	check(o.drowsy == 0 and o.idle == 0,"input wakes immediately")
 	o._event({"at":24,"sound":"baby_cry","gain":-12,"direction":"town"})
 	o.hover_direction = "town"
+	o.moon_target = "town"
 	o.dv.moon_button.show()
 	o.borrow_moon()
 	check(o.run.moon_left == 3 and o.run.moon_lesson,"N3 first moon is free")

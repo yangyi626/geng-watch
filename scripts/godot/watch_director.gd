@@ -26,6 +26,7 @@ var rescue_age = 0.0
 var well_decided = false
 var moon_until = -1.0
 var moon_notice_seen = false
+var moon_target = ""
 var thought_age = 0.0
 var thought_lines: Array = []
 var thought_id = ""
@@ -266,6 +267,7 @@ func _enter_night():
 	rescue_age = 0
 	well_decided = false
 	moon_until = -1
+	moon_target = ""
 	hover_age = 0
 	focus_direction = ""
 	hover_direction = ""
@@ -376,12 +378,7 @@ func _night_tick(delta: float):
 		if run.night in [4,7]: vignette = .10+.05*ratio
 	if run.night == 1 and view.remaining < 10: view.lower.text = ""
 	if run.night == 2 and night_elapsed >= 60: direction_light.west = maxf(0,(70-night_elapsed)/10)
-	if hover_age >= 3 and not rescue and (run.moon_left > 0 or (run.night == 3 and not run.moon_lesson)):
-		if latest.has(hover_direction) and not latest[hover_direction].get("missed",false):
-			dv.moon_button.show()
-			if not moon_notice_seen:
-				moon_notice_seen = true
-				think(["月亮还醒着。（点击，借一次光）"],"moon")
+	_update_moon_controls()
 	if moon_until >= 0:
 		dv.moon_glow = sin(PI*clampf((moon_until-night_elapsed)/3,0,1))
 		if night_elapsed >= moon_until:
@@ -462,6 +459,8 @@ func focus_at(direction: String):
 			night_flags.restless = true
 			think(["风没变。海没变。","稳住。"],"restless")
 	focus_direction = direction
+	moon_target = direction
+	_update_moon_controls()
 	ds.focus_clues(direction)
 	if direction == "sea": sound.focus_sea(1)
 	else:
@@ -476,16 +475,32 @@ func focus_at(direction: String):
 func focus_sea():
 	focus_at("sea")
 
+func _update_moon_controls():
+	var available = step == "night" and run.night >= 3 and not rescue
+	dv.moon_button.visible = available
+	dv.tally.text = ""
+	if not available: return
+	# A hover can nominate a target, but leaving it to press the moon cannot
+	# erase that target. Keyboard/touch focus nominates the same stable field.
+	if hover_age >= 3 and latest.has(hover_direction):
+		moon_target = hover_direction
+	var free = run.night == 3 and not run.moon_lesson
+	var has_cue = latest.has(moon_target) and not latest[moon_target].get("missed",false)
+	dv.moon_button.disabled = not has_cue or (run.moon_left <= 0 and not free)
+	dv.moon_button.text = "☾ 借光  Q"
+	dv.moon_button.tooltip_text = "先选择有声音的方向" if not has_cue else "借光听"+LABELS[moon_target].substr(2)
+	dv.tally.text = "月光 · 教学免费 / 余%d次"%run.moon_left if free else "月光 · 余%d次"%run.moon_left
+
 func borrow_moon():
-	if step != "night" or game.is_paused or rescue or not dv.moon_button.visible: return
-	var direction = hover_direction if not hover_direction.is_empty() else focus_direction
+	if step != "night" or game.is_paused or rescue or run.night < 3: return
+	var direction = moon_target
 	if not latest.has(direction) or latest[direction].get("missed",false): return
 	var free = run.night == 3 and not run.moon_lesson
 	if free: run.moon_lesson = true
 	elif run.moon_left > 0: run.moon_left -= 1
 	else: return
 	activity()
-	dv.moon_button.hide()
+	_update_moon_controls()
 	hover_age = 0
 	moon_until = night_elapsed+3
 	ds.focus_clues(direction)
@@ -881,6 +896,7 @@ func input_event(event: InputEvent) -> bool:
 			return true
 		if key == KEY_SPACE and step == "night": strike(); return true
 		if step == "night":
+			if key == KEY_Q: borrow_moon(); return true
 			var keys = {KEY_A:"west",KEY_W:"sea",KEY_D:"east",KEY_S:"town",KEY_1:"west",KEY_2:"sea",KEY_3:"east",KEY_4:"town"}
 			if keys.has(key): focus_at(keys[key]); return true
 	return super.input_event(event)
