@@ -185,7 +185,7 @@ func settings():
 		slider.custom_minimum_size.y = 32
 		slider.value_changed.connect(func(value): game.settings[setting]=value; game._apply_settings())
 		game.overlay_body.add_child(slider)
-	for pair in [["subtitles","字幕"],["pure_audio","纯粹听觉模式"],["mute","静音（M）"],["large_text","更大的文字"],["reduced_motion","减少镜头移动与闪烁"]]:
+	for pair in [["subtitles","字幕"],["pure_audio","纯粹听觉模式"],["mute","静音（M）"],["large_text","更大的文字"],["reduced_motion","减少镜头移动与闪烁"],["low_quality","轻量画面（关闭插画水面与灯光动画）"]]:
 		var setting = str(pair[0])
 		var toggle = CheckButton.new()
 		toggle.text = pair[1]
@@ -1054,6 +1054,7 @@ func apply_accessibility():
 		view.show_clock = step == "night" and not rescue and not game.settings.pure_audio
 		view.layout()
 		view.apply_text_scale()
+		game.presentation.apply_quality()
 
 func skip():
 	if can_advance_read(): advance_read()

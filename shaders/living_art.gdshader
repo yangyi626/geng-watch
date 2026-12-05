@@ -3,6 +3,7 @@ uniform float clock = 0.0;
 uniform float motion = 1.0;
 uniform int scene_kind = 0;
 uniform float impact = 0.0;
+uniform bool low_quality = false;
 varying vec4 item_tint;
 
 void vertex() { item_tint = COLOR; }
@@ -12,6 +13,9 @@ float band(float value, float lo, float hi, float feather) {
 }
 
 void fragment() {
+	if (low_quality) {
+		COLOR = texture(TEXTURE,UV) * item_tint;
+	} else {
 	vec2 uv = UV;
 	float boat = scene_kind == 1 ? band(uv.x,.175,.395,.012)*band(uv.y,.53,.945,.012) : 0.0;
 	float sea_edge = mix(.74,.60,clamp((uv.x-.12)/.76,0.0,1.0));
@@ -36,4 +40,5 @@ void fragment() {
 		art.rgb = mix(art.rgb,vec3(.51,.55,.55),mist*.055*motion);
 	}
 	COLOR = art * item_tint;
+	}
 }
