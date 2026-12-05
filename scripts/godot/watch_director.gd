@@ -414,7 +414,7 @@ func _event(event: Dictionary):
 	if not direction.is_empty(): latest[direction] = event.merged({"missed":missed})
 	if not channel.is_empty(): ds.track(channel,id,event.gain,event.get("gap",0),direction)
 	else:
-		var p = sound.effect(id,event.gain,direction.is_empty(),-.65 if direction == "west" else (.65 if direction == "east" else 0.0))
+		var p = ds.directional_effect(id,event.gain,direction) if not direction.is_empty() else sound.effect(id,event.gain,true)
 		if is_instance_valid(p) and event.has("tail_gain"): sound.fade(p,event.tail_gain,sound.duration(id))
 		if is_instance_valid(p) and event.has("seconds"): sound.fade(p,-80,event.seconds)
 	if event.get("duck",false): sound.tower_levels(night_data.sea-6,night_data.wind,.7)

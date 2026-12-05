@@ -1,0 +1,80 @@
+extends SceneTree
+## Exercise the active V7 flow, with isolated saves and actual audio players.
+var game: Node
+var o: WatchDirector
+var checks = 0
+var failures: Array = []
+func check(ok: bool, label: String):
+	checks += 1
+	if not ok: failures.append(label)
+func key(code: int) -> InputEventKey:
+	var event = InputEventKey.new()
+	event.pressed = true
+	event.physical_keycode = code
+	return event
+func run_to(n: int) -> Dictionary:
+	var state = DirectorRules.create("v7-regression")
+	while state.night < n: state = DirectorRules.resolve(state,DirectorRules.threat(state)>0).state
+	return state
+func night(n = 4):
+	o.run = run_to(n)
+	game.state = o.run
+	o._enter_night()
+	o._night()
+	o.night_data = o.night_data.duplicate(true)
+	o.night_data.cues = []
+	o.sound.stop_speech()
+	o.ds.stop_tracks(.01)
+func _initialize(): call_deferred("run_tests")
+func run_tests():
+	if "geng-godot-test" not in OS.get_user_data_dir(): quit(2); return
+	game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	await create_timer(3.3).timeout
+	game.set_process(false)
+	o = game.opening
+	o.set_process(false)
+	night()
+	o._event({"sound":"dog_calm","gain":-12,"direction":"town"})
+	check(o.ds.incidental[-1].p.bus=="DirectorTown","town event uses its own bus")
+	o.ds.track("town-loop","dog_calm",-12,3,"town")
+	check(o.ds.tracks["town-loop"].p.bus=="DirectorTown","town loop retains direction")
+	o.ds.replay_cue({"sound":"dog_calm"},"town",-12)
+	check(o.ds.incidental[-1].p.bus=="DirectorTown","town replay retains direction")
+	o.ds.focus_clues("town")
+	check(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("DirectorTown"))==0,"focus does not attenuate town")
+	o.ds.focus_clues("")
+	check(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("DirectorCenter"))==0,"neutral focus restores sea")
+	# Capture the same event on the town bus before/after focusing town.
+	var capture = AudioEffectCapture.new()
+	var bus = AudioServer.get_bus_index("DirectorTown")
+	AudioServer.add_bus_effect(bus,capture)
+	o.ds.stop_tracks(.01)
+	await create_timer(.15).timeout
+	var energies = []
+	var tone = AudioStreamWAV.new()
+	tone.format = AudioStreamWAV.FORMAT_16_BITS
+	tone.mix_rate = 44100
+	var pcm = PackedByteArray()
+	pcm.resize(44100*2)
+	for i in range(44100): pcm.encode_s16(i*2,int(10000*sin(TAU*440*i/44100.0)))
+	tone.data = pcm
+	for focus in ["","town"]:
+		for item in o.ds.incidental:
+			if is_instance_valid(item.p): item.p.stop()
+		capture.clear_buffer()
+		o.ds.focus_clues(focus)
+		o._event({"sound":"dog_calm","gain":-12,"direction":"town"})
+		var player = o.ds.incidental[-1].p
+		player.stream = tone
+		player.play()
+		await create_timer(.4).timeout
+		var samples = capture.get_buffer(capture.get_frames_available())
+		var energy = 0.0
+		for sample in samples: energy += sample.length_squared()
+		energies.append(energy/maxi(1,samples.size()))
+	AudioServer.remove_bus_effect(bus,AudioServer.get_bus_effect_count(bus)-1)
+	check(energies[0]>.000001 and energies[1]>energies[0]*.85,"actual town sound remains audible and stable when focused")
+	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
+	if not failures.is_empty(): await game._quit(); quit(1)
+	else: await game._quit()
