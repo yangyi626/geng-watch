@@ -64,7 +64,7 @@ def main():
             if old.get('source_sha256')==sha and old.get('coverage_complete'): return old
         if identity.exists():
             previous=json.loads(result_file.read_text()) if result_file.exists() else {}
-            if not args.retry_provider_failure or previous.get('http_status') not in ['429','502','503','504']:
+            if not args.retry_provider_failure or previous.get('http_status') not in ['000','429','502','503','504']:
                 return dict(route=route,start=start,error='Existing request identity; reconcile retained response rather than repeat inference.')
             # These are confirmed rejected inference requests, not uncertain
             # generation jobs. Retain the original response and identity before
