@@ -733,6 +733,8 @@ func strike():
 	view.drum_visible = false
 
 func _result_tick():
+	view.drum_visible = age<.4
+	view.drum_enabled = false
 	view.flash = 0 if game.settings.reduced_motion else maxf(0,1-age/.1)
 	if age >= 2: view.blackness = clampf((age-2)/.5,0,1)
 	if age >= 2.5: view.text("长夜"); view.main.modulate.a = clampf(age-2.5,0,1)

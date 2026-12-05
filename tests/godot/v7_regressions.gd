@@ -253,6 +253,10 @@ func run_tests():
 	o.advance(.05)
 	check(not o.view.caption.visible,"sound-description captions can be turned off")
 	game.settings.sound_captions = true
+	night(4)
+	o.strike()
+	o.dv.layout()
+	check(o.dv.mallet_layer.visible and o.dv.mallet_layer.z_index>o.dv.drum.z_index,"mallet is drawn above the active drum UI")
 	o.idle = 30
 	o._night_tick(0)
 	check(o.drowsy==0 and o.ds.drowsy_filter.cutoff_hz==20000,"quiet attentive listening is not penalized in the default mode")
