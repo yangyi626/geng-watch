@@ -187,6 +187,25 @@ func run_tests():
 	o.run = run_to(9)
 	o._end("abandoned")
 	check(o.ending_pages.size()>=9 and o.ending_pages[0]!="你放下了鼓。","abandoned ending retains its authored three-paragraph narrative")
+	var seen_ids = []
+	var lines = []
+	for n in [1,3,4,5,7,9]:
+		o.run = run_to(n+1)
+		o.run["morning_seen"] = seen_ids
+		o.outcome = {"night":n,"threat":0,"lost":[]}
+		o.generated_reactions = []
+		o.alarm = false
+		o.rescue = false
+		var reaction = o._resident_reactions()
+		check(reaction.is_empty() or reaction[0] not in lines,"offline morning %d never repeats an exhausted vignette"%n)
+		lines.append_array(reaction)
+		seen_ids = o.run.morning_seen
+	o.run = run_to(7)
+	for person in o.run.residents:
+		if person.id=="lin": person.alive=false;person.lostOn=6
+	o.run["morning_seen"] = []
+	o.outcome = {"night":6,"threat":1,"lost":[{"id":"lin"}]}
+	check(not "林嫂" in " ".join(o._resident_reactions()),"dead residents are never chosen from the fallback pool")
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()

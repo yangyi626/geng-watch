@@ -818,9 +818,22 @@ func _resident_reactions() -> Array:
 	if n == 6 and rescue and "granny" in alive_ids:
 		reactions.append("井边婆婆：碗还是昨晚那只。" if outcome.threat == 0 else "井边婆婆活了下来。可是那夜，你不在。")
 	if n == 8 and alarm: reactions.append("孩子学着鼓声，跑散在巷口。")
-	var pool = [["xu","许木匠：窗框补过了。今夜风小些。"],["song","宋婶：锅里还热着，吃了再上去。"],["lin","林嫂：昨夜那一阵，我们都听见了。"],["zhou","周阿爹：海照旧涨。人还得过日子。"],["chen","陈伯站了一会儿，没有催你说话。"]]
-	for p in pool:
-		if p[0] in alive_ids and reactions.size() < 3: reactions.append(p[1])
+	# Offline authored scenes are explicitly different from the future real
+	# resident Agent. Rotate by actual outcome and remember shown vignette IDs.
+	var category = "breach" if not outcome.get("lost",[]).is_empty() else ("defended" if outcome.threat>0 else ("false-alarm" if alarm else "quiet"))
+	var pool = WatchRules.story().MORNING_POOLS[category]
+	var seen = run.get("morning_seen",[])
+	if not seen is Array: seen = []
+	for offset in range(pool.size()):
+		var item = pool[(n-1+offset)%pool.size()]
+		if item.id in seen: continue
+		if item.get("actor","")!="" and item.actor not in alive_ids: continue
+		if item.id=="chen-warning" and run.false_streak<2: continue
+		if item.id=="unclaimed-bowl" and "granny" in alive_ids: continue
+		reactions.append(item.text)
+		seen.append(item.id)
+		break
+	run["morning_seen"] = seen
 	return reactions
 
 func _residents_tick():
