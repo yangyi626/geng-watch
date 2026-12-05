@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--base',required=True)
     parser.add_argument('--commit',required=True)
     parser.add_argument('--evidence',type=Path)
+    parser.add_argument('--perception',type=Path,help='Directory of route.json summaries measured from local full movies')
     parser.add_argument('--routes',nargs='+',default=list(NAMES))
     args=parser.parse_args()
     routes={}
@@ -31,13 +32,18 @@ def main():
         assert not meta['fast_logic_test'] and meta['ending']==route and meta['passed']
         byv={x['global_second']:x for x in visual['seconds']}
         bya={x['global_second']:x for x in auditory['seconds']}
+        perception_path=args.perception/(route+'.json') if args.perception else None
+        perception=json.loads(perception_path.read_text()) if perception_path and perception_path.exists() else {}
+        bym={x['second']:x for x in perception.get('seconds',[])}
         disposition_file=folder/'author-review.json'
         disposition=json.loads(disposition_file.read_text()) if disposition_file.exists() else dict(status='pending',items=[])
         rows=[]
         for row in measured:
             t=row['second'];v=byv.get(t,{});a=bya.get(t,{})
             rows.append(dict(t=t,step=row['step'],night=row['night'],frame=row['image'],visual=v.get('visual',''),audio=a.get('audio',''),rms=row['rms_db'],peak=row['peak_db'],speech=row['speech'],text=' / '.join(x['text'] for x in row['text']),sources=', '.join(x['id'] for x in row['audio_sources']),choices=row['choices'],issues=list(dict.fromkeys(row['issues']+v.get('issues',[])+a.get('issues',[])))))
+            rows[-1]['perception']=bym.get(t)
         routes[route]=dict(name=name,summary=summary,alignment=alignment,review=disposition,rows=rows,actions=meta['actions'],state=dict(trust=meta['state'].get('trust',70),alive=sum(p['alive'] for p in meta['state'].get('residents',[])) if meta['state'] else 20,seed=meta['seed']),coverage=dict(pictures=len(rows),visual=len(visual['seconds']),audio=len(auditory['seconds'])))
+        routes[route]['perception']={k:v for k,v in perception.items() if k!='seconds'}
     evidence=json.loads(args.evidence.read_text()) if args.evidence else {}
     payload=json.dumps(dict(base=args.base.rstrip('/')+'/',commit=args.commit,routes=routes,evidence=evidence),ensure_ascii=False,separators=(',',':')).replace('<',chr(92)+'u003c')
     page='''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>更 v7 · 七结局完整录像与逐秒检视</title><style>
@@ -52,6 +58,17 @@ $('nav').innerHTML=keys.map(id=>'<button data-id="'+id+'">'+esc(DATA.routes[id].
 </script></html>'''
     page=page.replace('<nav id="nav"></nav>','<details><summary>检视方法与已修复问题</summary><div id="method"></div></details><nav id="nav"></nav>')
     page=page.replace("pick(current);", "$('method').textContent=DATA.evidence.summary||'每秒提图与音频测量、逐秒声画和独立纯音频识别，结合原音、字幕、关键画面和转场复核。模型的每个观察只是证据线索；发现的确定问题在游戏或录制器修复后重新完整录制。';pick(current);")
+    page=page.replace('<h2>逐秒画面与声音</h2>','<details><summary>镜头运动与声音连续性测量</summary><div id="perception"></div></details><h2>逐秒画面与声音</h2>')
+    page=page.replace('<nav id="nav"></nav>','<details><summary>急移修正前后：连续实录对比</summary><div id="comparison"></div></details><nav id="nav"></nav>')
+    page=page.replace("+' dBFS</p><p class=\"muted\">'", "+' dBFS</p>'+motionCell(x.perception)+'<p class=\"muted\">'")
+    page=page.replace("$('sheets').innerHTML='';", "showPerception(r);$('sheets').innerHTML='';")
+    helpers='''
+function motionCell(p){if(!p)return '';return '<p class="muted">'+(p.camera_peak_px_s===null?'画面运动：本秒未取得可靠跟踪':('镜头峰值 '+p.camera_peak_px_s.toFixed(1)+' px/s · '+p.camera_peak_width_pct_s.toFixed(2)+'%画宽/s'))+'<br>100ms音量最大变化 '+p.largest_100ms_change_db.toFixed(1)+' dB</p>';}
+function showPerception(r){const p=r.perception;if(!p?.method){$('perception').textContent='这条记录未附加画面光流测量。';return;}let text='<p>'+esc(p.interpretation)+'</p>';if(p.quiet_scene.samples)text+='<p>夜间静景：95%的有效样本，画面移动速度不超过 '+p.quiet_scene.speed_p95.toFixed(2)+' px/s。此值包含插画微动及估计误差。</p>';if(p.opening.samples)text+='<p>开场交接：图像中心移动峰值 '+p.opening.speed_max.toFixed(1)+' px/s。推进、平移与转场需要结合实录判断。</p>';text+='<p>以每秒6次的画面跟踪检查移动与急移，以每100毫秒的PCM音量检查声音连续性。黑屏及淡化期间不强行估计镜头速度。逐秒数据列在下方；数值只是复核线索。</p>';$('perception').innerHTML=text;}
+function showComparison(){const c=DATA.evidence.camera_comparison;if(!c){$('comparison').textContent='本报告未附加对比片。';return;}let body='<p>'+esc(c.summary)+'</p><div class="actions">';for(const [key,label] of [['sea','灯下转海面'],['watch','鼓前转全景']])body+='<button data-shot="'+key+'">对比：'+label+'</button>';body+='</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div><p>修正前</p><video id="beforeVideo" controls preload="none" src="'+esc(c.before_url)+'"></video></div><div><p>修正后</p><video id="afterVideo" controls preload="none" src="'+esc(c.after_url)+'"></video></div></div><p class="muted">对比默认静音，以便专注运动；可分别打开声音核对。图中红线为修正前，金线为修正后。单位：1280×720实片像素/秒。</p><div id="motionChart"></div>';$('comparison').innerHTML=body;const show=key=>{const shot=c.shots[key],lo=shot.start,hi=shot.end,max=800,w=720,h=140,points=rows=>rows.map(r=>((r.time-lo)/(hi-lo)*w).toFixed(2)+','+(h-Math.min(max,r.speed_px_per_second)/max*h).toFixed(2)).join(' ');$('motionChart').innerHTML='<svg viewBox="-35 -16 780 190" role="img" aria-label="'+esc(key)+'镜头速度对比"><path d="M0 0V140H720" fill="none" stroke="#777"/><text x="-34" y="8" fill="#aaa" font-size="12">800</text><text x="-18" y="140" fill="#aaa" font-size="12">0</text><text x="0" y="162" fill="#aaa" font-size="12">'+lo.toFixed(1)+'s</text><text x="675" y="162" fill="#aaa" font-size="12">'+hi.toFixed(1)+'s</text><polyline points="'+points(shot.before)+'" fill="none" stroke="#df8270" stroke-width="2"/><polyline points="'+points(shot.after)+'" fill="none" stroke="#c89b5a" stroke-width="2"/></svg>';for(const id of ['beforeVideo','afterVideo']){const v=$(id);v.muted=true;v.currentTime=lo;v.play().catch(()=>{});v.ontimeupdate=()=>{if(v.currentTime>hi)v.pause()};}};$('comparison').querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>show(b.dataset.shot));}
+'''
+    page=page.replace('const DATA=',helpers+'\nconst DATA=')
+    page=page.replace('</script></html>','showComparison();</script></html>')
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(page.replace('PAYLOAD',payload))
     print(json.dumps(dict(out=str(args.out),bytes=args.out.stat().st_size,routes={k:len(v['rows']) for k,v in routes.items()}),ensure_ascii=False))
