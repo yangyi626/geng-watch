@@ -24,6 +24,8 @@ def main():
     root, public = args.root.resolve(), args.public.resolve()
     public.mkdir(parents=True, exist_ok=True)
     status_file = root/('pilot-status.json' if args.pilot else 'status.json')
+    if status_file.exists() and not args.resume:
+        raise RuntimeError('This capture version already exists. Use a new version directory, or --resume to retain verified movies.')
     binary_sha=hashlib.file_digest((root/'Geng-Watch.x86_64').open('rb'),'sha256').hexdigest()
     status = dict(status='running', started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(), pid=os.getpid(), binary_sha256=binary_sha, routes={})
     if args.resume and status_file.exists():
@@ -52,6 +54,8 @@ def main():
         if args.resume and old.get('status')=='recorded' and movie.exists() and meta.exists():
             assert hashlib.file_digest(movie.open('rb'),'sha256').hexdigest()==old['sha256']
             return old
+        if movie.exists():
+            raise RuntimeError('Existing movie retained: '+str(movie)+'. Choose a new version directory; finished versions must never be overwritten.')
         if args.resume and raw.exists():
             history=root/'interrupted-captures'
             history.mkdir(exist_ok=True)

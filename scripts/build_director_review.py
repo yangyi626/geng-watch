@@ -35,6 +35,8 @@ def main():
         perception_path=args.perception/(route+'.json') if args.perception else None
         perception=json.loads(perception_path.read_text()) if perception_path and perception_path.exists() else {}
         bym={x['second']:x for x in perception.get('seconds',[])}
+        music_path=args.perception/(route+'-music.json') if args.perception else None
+        music=json.loads(music_path.read_text()) if music_path and music_path.exists() else {}
         disposition_file=folder/'author-review.json'
         disposition=json.loads(disposition_file.read_text()) if disposition_file.exists() else dict(status='pending',items=[])
         rows=[]
@@ -42,8 +44,19 @@ def main():
             t=row['second'];v=byv.get(t,{});a=bya.get(t,{})
             rows.append(dict(t=t,step=row['step'],night=row['night'],frame=row['image'],visual=v.get('visual',''),audio=a.get('audio',''),rms=row['rms_db'],peak=row['peak_db'],speech=row['speech'],text=' / '.join(x['text'] for x in row['text']),sources=', '.join(x['id'] for x in row['audio_sources']),choices=row['choices'],issues=list(dict.fromkeys(row['issues']+v.get('issues',[])+a.get('issues',[])))))
             rows[-1]['perception']=bym.get(t)
+            # The original player tag was not updated when its stream changed.
+            # Use an independently correlated music source in the reader view,
+            # while keeping the original telemetry JSON untouched for audit.
+            matched=[e for e in music.get('events',[]) if e['start_seconds']<=t]
+            names=[]
+            for source in row['audio_sources']:
+                if source.get('bus')=='Music':
+                    names.append(matched[-1]['matched'] if matched else '音乐轨（源名未核对）')
+                else:names.append(source['id'])
+            rows[-1]['sources']=', '.join(names)
         routes[route]=dict(name=name,summary=summary,alignment=alignment,review=disposition,rows=rows,actions=meta['actions'],state=dict(trust=meta['state'].get('trust',70),alive=sum(p['alive'] for p in meta['state'].get('residents',[])) if meta['state'] else 20,seed=meta['seed']),coverage=dict(pictures=len(rows),visual=len(visual['seconds']),audio=len(auditory['seconds'])))
         routes[route]['perception']={k:v for k,v in perception.items() if k!='seconds'}
+        routes[route]['music']=music
     evidence=json.loads(args.evidence.read_text()) if args.evidence else {}
     payload=json.dumps(dict(base=args.base.rstrip('/')+'/',commit=args.commit,routes=routes,evidence=evidence),ensure_ascii=False,separators=(',',':')).replace('<',chr(92)+'u003c')
     page='''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>更 v7 · 七结局完整录像与逐秒检视</title><style>
@@ -64,7 +77,7 @@ $('nav').innerHTML=keys.map(id=>'<button data-id="'+id+'">'+esc(DATA.routes[id].
     page=page.replace("$('sheets').innerHTML='';", "showPerception(r);$('sheets').innerHTML='';")
     helpers='''
 function motionCell(p){if(!p)return '';return '<p class="muted">'+(p.camera_peak_px_s===null?'画面运动：本秒未取得可靠跟踪':('镜头峰值 '+p.camera_peak_px_s.toFixed(1)+' px/s · '+p.camera_peak_width_pct_s.toFixed(2)+'%画宽/s'))+'<br>100ms音量最大变化 '+p.largest_100ms_change_db.toFixed(1)+' dB</p>';}
-function showPerception(r){const p=r.perception;if(!p?.method){$('perception').textContent='这条记录未附加画面光流测量。';return;}let text='<p>'+esc(p.interpretation)+'</p>';if(p.quiet_scene.samples)text+='<p>夜间静景：95%的有效样本，画面移动速度不超过 '+p.quiet_scene.speed_p95.toFixed(2)+' px/s。此值包含插画微动及估计误差。</p>';if(p.opening.samples)text+='<p>开场交接：图像中心移动峰值 '+p.opening.speed_max.toFixed(1)+' px/s。推进、平移与转场需要结合实录判断。</p>';text+='<p>以每秒6次的画面跟踪检查移动与急移，以每100毫秒的PCM音量检查声音连续性。黑屏及淡化期间不强行估计镜头速度。逐秒数据列在下方；数值只是复核线索。</p>';$('perception').innerHTML=text;}
+function showPerception(r){const p=r.perception;if(!p?.method){$('perception').textContent='这条记录未附加画面光流测量。';return;}let text='<p>'+esc(p.interpretation)+'</p>';if(p.quiet_scene.samples)text+='<p>夜间静景：95%的有效样本，画面移动速度不超过 '+p.quiet_scene.speed_p95.toFixed(2)+' px/s。此值包含插画微动及估计误差。</p>';if(p.opening.samples)text+='<p>开场交接：图像中心移动峰值 '+p.opening.speed_max.toFixed(1)+' px/s。推进、平移与转场需要结合实录判断。</p>';text+='<p>以每秒6次的画面跟踪检查移动与急移，以每100毫秒的PCM音量检查声音连续性。黑屏及淡化期间不强行估计镜头速度。逐秒数据列在下方；数值只是复核线索。</p>';if(r.music?.events?.length){text+='<p>配乐源名通过最终混音与四首原曲的声纹相关比对确认；原播放器标签在换曲后不会更新，原始记录保持原样。本表显示复核后的曲名，匹配只说明播的是哪一首。</p><ul>'+r.music.events.map(e=>'<li>'+tm(e.start_seconds)+' · '+esc(e.matched)+' · 相关系数 '+e.correlation.toFixed(3)+'</li>').join('')+'</ul>';}$('perception').innerHTML=text;}
 function showComparison(){const c=DATA.evidence.camera_comparison;if(!c){$('comparison').textContent='本报告未附加对比片。';return;}let body='<p>'+esc(c.summary)+'</p><div class="actions">';for(const [key,label] of [['sea','灯下转海面'],['watch','鼓前转全景']])body+='<button data-shot="'+key+'">对比：'+label+'</button>';body+='</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div><p>修正前</p><video id="beforeVideo" controls preload="none" src="'+esc(c.before_url)+'"></video></div><div><p>修正后</p><video id="afterVideo" controls preload="none" src="'+esc(c.after_url)+'"></video></div></div><p class="muted">对比默认静音，以便专注运动；可分别打开声音核对。图中红线为修正前，金线为修正后。单位：1280×720实片像素/秒。</p><div id="motionChart"></div>';$('comparison').innerHTML=body;const show=key=>{const shot=c.shots[key],lo=shot.start,hi=shot.end,max=800,w=720,h=140,points=rows=>rows.map(r=>((r.time-lo)/(hi-lo)*w).toFixed(2)+','+(h-Math.min(max,r.speed_px_per_second)/max*h).toFixed(2)).join(' ');$('motionChart').innerHTML='<svg viewBox="-35 -16 780 190" role="img" aria-label="'+esc(key)+'镜头速度对比"><path d="M0 0V140H720" fill="none" stroke="#777"/><text x="-34" y="8" fill="#aaa" font-size="12">800</text><text x="-18" y="140" fill="#aaa" font-size="12">0</text><text x="0" y="162" fill="#aaa" font-size="12">'+lo.toFixed(1)+'s</text><text x="675" y="162" fill="#aaa" font-size="12">'+hi.toFixed(1)+'s</text><polyline points="'+points(shot.before)+'" fill="none" stroke="#df8270" stroke-width="2"/><polyline points="'+points(shot.after)+'" fill="none" stroke="#c89b5a" stroke-width="2"/></svg>';for(const id of ['beforeVideo','afterVideo']){const v=$(id);v.muted=true;v.currentTime=lo;v.play().catch(()=>{});v.ontimeupdate=()=>{if(v.currentTime>hi)v.pause()};}};$('comparison').querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>show(b.dataset.shot));}
 '''
     page=page.replace('const DATA=',helpers+'\nconst DATA=')
