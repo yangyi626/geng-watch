@@ -865,6 +865,7 @@ func _restore(saved: Dictionary):
 	_persist()
 
 func _modal(id: String, title: String):
+	if opening is WatchDirector: opening.ds.stop_preview()
 	if is_instance_valid(overlay): overlay.queue_free()
 	overlay_id = id
 	is_paused = true
@@ -903,6 +904,7 @@ func _modal(id: String, title: String):
 	_resize()
 
 func _close_modal():
+	if opening is WatchDirector: opening.ds.stop_preview()
 	if is_instance_valid(overlay):
 		overlay.queue_free()
 		overlay = null
@@ -967,6 +969,7 @@ func _finish_prologue():
 	prologue_return = {}
 
 func _show_settings():
+	if opening is WatchDirector: opening.settings(); return
 	_modal("settings", "听见海，也看得清。")
 	for pair in [["volume", "总音量"], ["ambience", "海风与潮声"], ["effects", "声音线索"], ["dialogue", "人物说话"], ["music", "晨间音乐"]]:
 		var key = str(pair[0])
