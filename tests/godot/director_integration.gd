@@ -65,6 +65,7 @@ func run():
 	o._enter_night()
 	o._night()
 	check(not o.dv.directions.town.disabled,"town focus restored in N3")
+	game.settings.doze = true
 	o.advance(24)
 	check(o.drowsy > .99,"idle darkening reaches full doze")
 	o._event({"at":24,"sound":"night_heron","gain":-14,"direction":"east"})

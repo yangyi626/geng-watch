@@ -189,7 +189,7 @@ func settings():
 		slider.custom_minimum_size.y = 32
 		slider.value_changed.connect(func(value): game.settings[setting]=value; game._apply_settings())
 		game.overlay_body.add_child(slider)
-	for pair in [["subtitles","字幕"],["pure_audio","纯粹听觉模式"],["mute","静音（M）"],["large_text","更大的文字"],["reduced_motion","减少镜头移动与闪烁"],["low_quality","轻量画面（关闭插画水面与灯光动画）"]]:
+	for pair in [["subtitles","字幕"],["pure_audio","纯粹听觉模式"],["mute","静音（M）"],["large_text","更大的文字"],["reduced_motion","减少镜头移动与闪烁"],["low_quality","轻量画面（关闭插画水面与灯光动画）"],["doze","困倦挑战：静置会漏听一条线索"]]:
 		var setting = str(pair[0])
 		var toggle = CheckButton.new()
 		toggle.text = pair[1]
@@ -434,13 +434,17 @@ func _final_night_data():
 func _night_tick(delta: float):
 	idle += delta
 	hover_age = hover_age+delta if not hover_direction.is_empty() else 0
-	if run.night > 1 and not rescue:
+	if run.night > 1 and not rescue and game.settings.doze:
 		drowsy = clampf((idle-15)/8,0,1)
 		dv.drowsiness = drowsy
 		ds.drowsy_filter.cutoff_hz = lerpf(20000,650,drowsy)
 		if idle >= 12 and not night_flags.has("idle-text"):
 			night_flags["idle-text"] = true
 			think(["什么都没有发生。","这也是守望的一种。"] if run.night == 8 else ["太无聊了是吧。","大部分的夜晚，都是这样的。","可是你不知道，今夜是哪一种。"],"idle")
+	else:
+		drowsy = 0
+		dv.drowsiness = 0
+		ds.drowsy_filter.cutoff_hz = 20000
 	if explanation_pending and age >= explanation_at and not night_flags.has("explained-%d"%cue_index):
 		night_flags["explained-%d"%cue_index] = true
 		sound.say(explanation_voice)
@@ -504,6 +508,7 @@ func _event(event: Dictionary):
 	var missed = drowsy >= .999 and missed_cue.is_empty() and not direction.is_empty()
 	if missed: missed_cue = id; note("missed",id)
 	if not direction.is_empty(): latest[direction] = event.merged({"missed":missed})
+	if missed: return
 	if not channel.is_empty(): ds.track(channel,id,event.gain,event.get("gap",0),direction)
 	else:
 		var p = ds.directional_effect(id,event.gain,direction) if not direction.is_empty() else sound.effect(id,event.gain,true)
