@@ -220,6 +220,14 @@ func run_tests():
 	var focused = o.dv.directions.sea.get_theme_stylebox("focus")
 	check(focused is StyleBoxFlat and focused.border_width_bottom>=1,"keyboard focus has a visible border")
 	check(o.dv.directions.town.get_theme_color("font_disabled_color").a<.5,"disabled directions remain visibly different")
+	night(4)
+	game.settings.reduced_motion = true
+	o.strike()
+	check(o.step=="result" and o.view.flash==0,"reduced motion suppresses the strike's full-screen flash")
+	o.age=.03
+	o._result_tick()
+	check(o.view.flash==0,"result updates do not restore a disabled flash")
+	game.settings.reduced_motion = false
 	print(JSON.stringify({"suite":"V7 verified-defect regressions","checks":checks,"passed":failures.is_empty(),"failures":failures,"town_energy":energies}))
 	if not failures.is_empty(): await game._quit(); quit(1)
 	else: await game._quit()
