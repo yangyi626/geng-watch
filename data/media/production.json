@@ -266,6 +266,24 @@
           "duration": 60
         }
       ]
+    },
+    {
+      "name": "resident-v1-bridge-sorrow",
+      "provider": "suno",
+      "purpose": "A-D approved non-listening rescue and threshold musical bridge",
+      "payload": {
+        "model": "suno-v6",
+        "input_type": "10",
+        "mv": "chirp-v6",
+        "gpt_description_prompt": "Single low bamboo xiao breath tone and one sparse guqin string scrape, dark coastal mist, ancient Chinese, no melody no rhythm, atmospheric texture only, 20 seconds, fade in and fade out, no drums no percussion. Instrumental only, no voice no chanting."
+      },
+      "outputs": [
+        {
+          "name": "bridge_sorrow",
+          "file": "assets/audio/music/bridge_sorrow.ogg",
+          "duration": 20
+        }
+      ]
     }
   ]
 }

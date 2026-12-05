@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "date": "2026-12-06",
+  "baseline": "c92f378",
+  "godot": {
+    "director_rules": {
+      "exit": 0,
+      "script_errors": 0,
+      "results": [
+        {
+          "checks": 234,
+          "failures": [],
+          "passed": true,
+          "routes": {
+            "abandoned": {
+              "alive": 20,
+              "ending": "abandoned",
+              "seed": "director-v7-sample-1",
+              "trust": 92
+            },
+            "empty": {
+              "alive": 4,
+              "ending": "empty",
+              "seed": "director-v7-sample-0",
+              "trust": 31
+            },
+            "hearth": {
+              "alive": 20,
+              "ending": "hearth",
+              "seed": "director-v7-sample-1",
+              "trust": 97
+            },
+            "legacy": {
+              "alive": 20,
+              "ending": "legacy",
+              "seed": "director-v7-sample-1",
+              "trust": 97
+            },
+            "mute": {
+              "alive": 6,
+              "ending": "mute",
+              "seed": "director-v7-sample-0",
+              "trust": 0
+            },
+            "unfinished": {
+              "alive": 19,
+              "ending": "unfinished",
+              "seed": "director-v7-sample-1",
+              "trust": 42
+            }
+          },
+          "suite": "director-v7-rules"
+        }
+      ]
+    },
+    "director_integration": {
+      "exit": 0,
+      "script_errors": 0,
+      "results": [
+        {
+          "checks": 27,
+          "failures": [],
+          "passed": true,
+          "suite": "director-v7-integration"
+        }
+      ]
+    },
+    "v7_regressions": {
+      "exit": 0,
+      "script_errors": 0,
+      "results": [
+        {
+          "checks": 70,
+          "failures": [],
+          "passed": true,
+          "suite": "V7 verified-defect regressions",
+          "town_energy": [
+            0.00595465856457251,
+            0.0057954104266313
+          ]
+        }
+      ]
+    },
+    "resident_experience": {
+      "exit": 0,
+      "script_errors": 0,
+      "results": [
+        {
+          "checks": 90,
+          "failures": [],
+          "passed": true,
+          "suite": "resident-experience"
+        }
+      ]
+    },
+    "night_entry": {
+      "exit": 0,
+      "script_errors": 0,
+      "results": [
+        {
+          "checks": 7,
+          "failures": [],
+          "passed": true,
+          "suite": "night-entry"
+        }
+      ]
+    },
+    "resident_http_client": {
+      "exit": 0,
+      "script_errors": 0,
+      "results": [
+        {
+          "checks": 9,
+          "failures": [],
+          "passed": true,
+          "suite": "resident-http-client"
+        }
+      ]
+    },
+    "release_compatibility": {
+      "exit": 0,
+      "script_errors": 0,
+      "results": [
+        {
+          "checks": 16,
+          "engine": "4.7-stable (official)",
+          "failures": [],
+          "passed": true,
+          "suite": "Godot 4.7 runtime and licensing"
+        }
+      ]
+    }
+  },
+  "seven_full_routes": {
+    "legacy": {
+      "passed": true,
+      "ending": "legacy",
+      "seconds": 1708.39999999954,
+      "exit": 0,
+      "script_errors": 0
+    },
+    "hearth": {
+      "passed": true,
+      "ending": "hearth",
+      "seconds": 1676.39999999957,
+      "exit": 0,
+      "script_errors": 0
+    },
+    "unfinished": {
+      "passed": true,
+      "ending": "unfinished",
+      "seconds": 1628.09999999961,
+      "exit": 0,
+      "script_errors": 0
+    },
+    "mute": {
+      "passed": true,
+      "ending": "mute",
+      "seconds": 1615.69999999963,
+      "exit": 0,
+      "script_errors": 0
+    },
+    "empty": {
+      "passed": true,
+      "ending": "empty",
+      "seconds": 1681.19999999957,
+      "exit": 0,
+      "script_errors": 0
+    },
+    "abandoned": {
+      "passed": true,
+      "ending": "abandoned",
+      "seconds": 1517.09999999972,
+      "exit": 0,
+      "script_errors": 0
+    },
+    "refused": {
+      "passed": true,
+      "ending": "refused",
+      "seconds": 181.099999999994,
+      "exit": 0,
+      "script_errors": 0
+    }
+  },
+  "python_tests": {
+    "count": 78,
+    "passed": true
+  },
+  "new_audio": {
+    "count": 28,
+    "integrated_lufs_min": -21.3,
+    "integrated_lufs_max": -20.96,
+    "true_peak_max_dbtp": -1.5
+  },
+  "provider_checks": {
+    "fast": {
+      "model": "jev-1.13.0",
+      "verified_live": false,
+      "observed_gateway_status": 500,
+      "gateway_error": "unmarshal_response_body_failed",
+      "service_fallback_elapsed_ms": 1199
+    },
+    "slow": {
+      "model": "MiniMax-M3.1-Flash",
+      "verified_live": true,
+      "actual_diary_characters": 119,
+      "elapsed_ms": 15154
+    }
+  },
+  "assets": 307,
+  "no_new_generated_video": true,
+  "no_exported_game_packages": true
+}

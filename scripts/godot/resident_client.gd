@@ -1,0 +1,172 @@
+class_name ResidentClient
+extends Node
+## Only the local service URL/token is stored here; provider keys stay server-side.
+signal updated(world: Dictionary)
+signal answered(response: Dictionary)
+var world: Dictionary = {}
+var game_run: Dictionary = {}
+var base_url = ""
+var token = ""
+var generation = 0
+var busy = false
+var failures = 0
+var http: HTTPRequest
+var live = false
+var event_count = 0
+var pending_street = ""
+var biography_http: HTTPRequest
+func setup(run: Dictionary):
+	shutdown()
+	game_run=run.duplicate(true)
+	world=ResidentState.load_world(run)
+	var config=WatchStore.read_json("user://watch-residents-endpoint.json")
+	if not config is Dictionary: config={}
+	base_url=str(config.get("base_url","")).trim_suffix("/")
+	if base_url=="" and str(config.get("url","")).ends_with("/reactions"): base_url=str(config.url).trim_suffix("/reactions")
+	if not base_url.begins_with("https://") and not base_url.begins_with("http://"): base_url=""
+	token=str(config.get("token",""))
+	live=base_url!=""
+	updated.emit(world)
+	if live:
+		var payload={"run_id":world.run_id,"game":game_run}
+		if world.get("_restore_requested",false):payload["resident_world"]=world
+		_send("sync",payload,2.3)
+func _headers() -> PackedStringArray:
+	var headers=PackedStringArray(["Content-Type: application/json"])
+	if token!="": headers.append("Authorization: Bearer "+token)
+	return headers
+func _decode(bytes: PackedByteArray):
+	if bytes.is_empty():return null
+	var parser=JSON.new()
+	if parser.parse(bytes.get_string_from_utf8())!=OK:return null
+	return parser.data
+func _send(kind: String,payload: Dictionary,timeout: float):
+	if busy: return
+	busy=true
+	var request_node=HTTPRequest.new()
+	http=request_node
+	request_node.timeout=timeout
+	request_node.body_size_limit=1024*1024
+	add_child(request_node)
+	var gen=generation
+	request_node.request_completed.connect(func(result,code,_headers,bytes):
+		request_node.queue_free()
+		if gen!=generation: return
+		busy=false
+		var data=_decode(bytes)
+		if result!=HTTPRequest.RESULT_SUCCESS or code!=200 or not data is Dictionary:
+			_failed(kind,payload)
+		else:
+			_accept(kind,payload,data)
+		if pending_street!="":
+			var street=pending_street
+			pending_street=""
+			visit(street))
+	if request_node.request(base_url+"/"+kind,_headers(),HTTPClient.METHOD_POST,JSON.stringify(payload))!=OK:
+		request_node.queue_free();busy=false;_failed(kind,payload)
+func _failed(kind: String,payload: Dictionary):
+	failures+=1
+	# A timed-out HTTP transaction may have committed on the server. Work
+	# locally until next morning's sync instead of sending a stale revision.
+	live=false
+	world.offline_mode=true
+	if kind=="interact": _offline(payload)
+	else: updated.emit(world)
+func _accept(kind: String,payload: Dictionary,data: Dictionary):
+	if kind in ["sync","visit","state"]:
+		if not _valid_world(data): _failed(kind,payload);return
+		if kind!="sync" and int(data.state_rev)<int(world.state_rev): return
+		world=data
+		failures=0
+		ResidentState.save_world(world,game_run)
+		updated.emit(world)
+	elif kind=="interact":
+		if data.get("run_id")!=world.run_id or data.get("event_id")!=payload.event_id or data.get("resident_id")!=payload.resident_id:
+			_failed(kind,payload);return
+		var id=str(payload.resident_id)
+		if data.get("demeanor") not in ResidentState.MOODS or not data.get("speech") is String or not _valid_world(data.get("world")):
+			_failed(kind,payload);return
+		if not world.people[id].alive or int(data.get("rev",-1))<=int(payload.state_rev):
+			_failed(kind,payload);return
+		var peer=data.get("bystander_reaction",{})
+		if peer is Dictionary and not peer.is_empty():
+			var map={}
+			for p in ResidentState.profiles().people: map[p.id]=p
+			if not map.has(peer.get("resident_id")) or not data.world.people[peer.resident_id].alive or map[peer.resident_id].anchor!=map[id].anchor or peer.resident_id==id:
+				data.erase("bystander_reaction")
+		world=data.world
+		ResidentState.save_world(world,game_run)
+		answered.emit(data)
+func _valid_world(w) -> bool:
+	return ResidentState.valid(w,game_run) and ResidentState.signature(w.history)==ResidentState.signature(game_run.history)
+func interact(id: String) -> bool:
+	if busy or not world.people.has(id) or not world.people[id].alive: return false
+	event_count+=1
+	var payload={"run_id":world.run_id,"event_id":"n%d-%s-%d-%d"%[world.night,id,event_count,Time.get_ticks_usec()],"resident_id":id,"state_rev":world.state_rev}
+	if live: _send("interact",payload,2.5)
+	else:
+		var gen=generation
+		call_deferred("_deferred_offline",payload,gen)
+	return true
+func _deferred_offline(payload: Dictionary,gen: int):
+	if gen==generation: _offline(payload)
+func _offline(payload: Dictionary):
+	if payload.get("run_id")!=world.get("run_id"): return
+	var id=str(payload.resident_id)
+	if not world.people.has(id) or not world.people[id].alive: return
+	var line=ResidentState.line(world,id,game_run)
+	world.people[id].last_line=line
+	world.people[id].demeanor_known=true
+	world.state_rev+=1
+	ResidentState.save_world(world,game_run)
+	answered.emit({"run_id":world.run_id,"event_id":payload.event_id,"resident_id":id,"speech":line,"demeanor":world.people[id].demeanor,"mode":"offline","rev":world.state_rev,"elapsed_ms":0,"action_receipt":{"id":str(payload.event_id)+":action","action":"none","accepted":true},"world":world,"bystander_reaction":ResidentState.aside(world,id)})
+func visit(street: String):
+	if world.is_empty(): return
+	if busy: pending_street=street;return
+	if live: _send("visit",{"run_id":world.run_id,"street":street},2.5)
+	else:
+		ResidentState.visit(world,street)
+		ResidentState.save_world(world,game_run)
+		updated.emit(world)
+func poll_world():
+	if live and not busy: _send("state",{"run_id":world.run_id},2.5)
+func biography(id: String):
+	if not world.people.has(id): return
+	if is_instance_valid(biography_http): biography_http.cancel_request();biography_http.queue_free()
+	if not live:
+		answered.emit({"resident_id":id,"biography":"（这本日记还没有写完。）"});return
+	var request_node=HTTPRequest.new()
+	biography_http=request_node
+	request_node.timeout=47
+	request_node.body_size_limit=64*1024
+	add_child(request_node)
+	var gen=generation
+	var run_id=str(world.run_id)
+	request_node.request_completed.connect(func(result,code,_headers,bytes):
+		request_node.queue_free()
+		if gen!=generation: return
+		var data=_decode(bytes)
+		var prose="（这本日记还没有写完。）"
+		if result==HTTPRequest.RESULT_SUCCESS and code==200 and data is Dictionary and data.get("text") is String: prose=data.text
+		answered.emit({"biography":prose,"resident_id":id}))
+	if request_node.request(base_url+"/biography",_headers(),HTTPClient.METHOD_POST,JSON.stringify({"run_id":run_id,"resident_id":id}))!=OK:
+		request_node.queue_free();answered.emit({"resident_id":id,"biography":"（这本日记还没有写完。）"})
+func request_stone():
+	if not live or busy or world.is_empty() or not world.people.stone.alive:return
+	var node=HTTPRequest.new()
+	node.timeout=3.2;node.body_size_limit=16*1024;add_child(node)
+	var gen=generation
+	node.request_completed.connect(func(result,code,_headers,bytes):
+		node.queue_free()
+		if gen!=generation:return
+		var data=_decode(bytes)
+		if result==HTTPRequest.RESULT_SUCCESS and code==200 and data is Dictionary and data.get("speech") is String:
+			answered.emit({"stone_speech":data.speech,"night":data.get("night"),"run_id":data.get("run_id")}))
+	if node.request(base_url+"/stone",_headers(),HTTPClient.METHOD_POST,JSON.stringify({"run_id":world.run_id}))!=OK:node.queue_free()
+func shutdown():
+	generation+=1
+	busy=false;pending_street=""
+	for node in [http,biography_http]:
+		if is_instance_valid(node): node.cancel_request();node.queue_free()
+func _exit_tree():
+	shutdown()

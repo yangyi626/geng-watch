@@ -16,6 +16,756 @@
       "sha256": "8579afd2647ae18a269cdc3185d2fcb7ef50a14a3ac52abd5de59f32254c1a90"
     },
     {
+      "file": "assets/art/streets/bridge_breach.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "747bcd2e13a382ab30666dfee2a523a8669f511869430ce302ca6b25188513e9"
+    },
+    {
+      "file": "assets/art/streets/bridge_peace.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b312fc5e5180247af21011a2e7a28da92a14963db9414821d16e82e0d60f5e4d"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_a-qing.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d59a2fb296affe38b326db37dd9efd2c2775751351f204cdb571bcd5f4199cef"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_bao.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "bb79d6d6048b0a78cfd142936ecd67717fa7fe8035f914e168549b0306d738cb"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_chen.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "730f6b809de73359147c3abda55aa2e64c8e248c4bff8a5563c3d5f09d1c49c0"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_deng.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "be22d92c9740efb352b4e9db00eac33279dc9de969f0dfeeced6f5c1d5d4440a"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_fu.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8050c72df0e3c5eee924df6838f52f8aa03447a805c974667cd1c90899e32b05"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_granny.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "fe76d7bbdaf5de7032895c5f9be1c32c3865f315ef60225e882e7fdaf2a099e1"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_he.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "0dd38fbba8041320efdefb25c0282881ac55d2dd12e1942e5f99eb7aae724b50"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_hong.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "be2ef09e062fc575b72a60159e4eb46bdf9cbaaf8f5a8b355aa17bae35b7a21b"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_lin-cheng.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "11574f09b249684c310180b0054e2e5538856053f2c3931e94531dbd2858e8cd"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_lin.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "553b3275ff3ca6fb9e39c79ca4ed4e1dd78a272e05ebbe682fe1bd4d8a5d2e35"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_luo.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "aab19aae420d4e014c58b794c9f1293ba872c7b683fd126ba31a5039cd93e183"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_qiu.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7e77456faf5490ac7897cdc920e36bf96ea338051446e58127b923f02dcd9464"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_song.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f07b87a237da74d2c30d1cc9692573c0bf80c8e93063e049f016dba3fd15be8c"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_stone.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "418714aa5f7dd3a21fb8b34e43a7c3c32be90eca103ccd43c93adb077b8319cd"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_tian.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "873e5c75020ccfcace435d689eb1454dff958996d96255271d3d8f497f1ebcc9"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_xu.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2e35dc7ce4d716a5b52aa14ffdfed9323f82e111b8544670f99735ec3b6176f5"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_yan.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "26dc498eba9a0557a7f54d4d11e2f07b0c804cd706f43963e6943ef43b546566"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_yuan.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "94f6e023a65f44e04c9f8e2a27e6a0df1711a3ebb742470be733f67e8c63a3d9"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_yue.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "c85c99038d4c9e0e0da839f14be6b8439ce44152aed0b331ea4538a04f252ca4"
+    },
+    {
+      "file": "assets/art/streets/diary/diary_zhou.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6db30efc79e443b62185d0467cf0918eb6af77922901279f4a9d0491063e6fa1"
+    },
+    {
+      "file": "assets/art/streets/east_breach.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e74c45f54c9c0afcb89b7ed18fe06e7700ad905548cfecf5a1d4972b5c2b9cc1"
+    },
+    {
+      "file": "assets/art/streets/east_peace.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "af749c5fed41cea6ff52a03684757af424baa0f6ecb43058796071c26e6d046d"
+    },
+    {
+      "file": "assets/art/streets/jing_breach.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e73254a4cc0de48e60b94d9fd4d48adc94ad645efb53c319e29caaff1488e8d8"
+    },
+    {
+      "file": "assets/art/streets/jing_peace.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "cdf3cdbba74defa0110ce025e6024177d971a276196a4da9b3e8ece87a819e77"
+    },
+    {
+      "file": "assets/art/streets/layers/bridge_window_closed.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "19a2cdd08c00c7fc76a532c1d2c90f0f99c54c5304ff8185f42fee2af94b8b07"
+    },
+    {
+      "file": "assets/art/streets/layers/bridge_window_open.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "336c9dbb895546c42dd2834fc70762819c3cce413039b8103598275a78a6f90e"
+    },
+    {
+      "file": "assets/art/streets/layers/jing_window_closed.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "c0f59507e9349924b51a05c758c3a578d7ba4c549281dffc5866e6eda2fdc0ff"
+    },
+    {
+      "file": "assets/art/streets/layers/jing_window_half.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "620a690856b60f349c437a1458276af85f63b0eceaf4c3b3c11cc76688ae6076"
+    },
+    {
+      "file": "assets/art/streets/layers/jing_window_open.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "336c9dbb895546c42dd2834fc70762819c3cce413039b8103598275a78a6f90e"
+    },
+    {
+      "file": "assets/art/streets/layers/quay_stall_closed.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2821e16a6b64cb579e45c08ebe050a0c42fc3a803f50cd3c7051dfbae2a1a1a7"
+    },
+    {
+      "file": "assets/art/streets/layers/quay_stall_open.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "336c9dbb895546c42dd2834fc70762819c3cce413039b8103598275a78a6f90e"
+    },
+    {
+      "file": "assets/art/streets/people/a-qing_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a915fae1c92fb15951bf2944addfefd20ce7d22a0e2c739439bfd307134e4311"
+    },
+    {
+      "file": "assets/art/streets/people/a-qing_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9db40785b97264a0da7ebc0df98a5cc4cba7d4068cb7f03c9a65640172aff3c3"
+    },
+    {
+      "file": "assets/art/streets/people/a-qing_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "0da30bd9920c3171dbc5db1861731e72e4ac6356f239ba36a51fa4df6b251752"
+    },
+    {
+      "file": "assets/art/streets/people/a-qing_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3b381cd4b9f65301b6233f54a13cfcbce467c1e1395f83302773e5ac0c9da3da"
+    },
+    {
+      "file": "assets/art/streets/people/bao_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e0c034df166125c20b4e1cc6e970e7d700aca8d80a57e630b2ed22ea889eb29b"
+    },
+    {
+      "file": "assets/art/streets/people/bao_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7d268dc33cf1caa3a9e21df1adf60c0198e8d3e1f848f579b7ad921a0d3a6f67"
+    },
+    {
+      "file": "assets/art/streets/people/bao_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "bd87a2c0d3abeafd1695b5ca4b6fb6cccdf35803d514eb92af1789f684a71cc3"
+    },
+    {
+      "file": "assets/art/streets/people/bao_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d60150feffff8b11bbff1d73b0f759d3e29b715b865916228f0090d9497dcd4d"
+    },
+    {
+      "file": "assets/art/streets/people/chen_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5b5b99690ff60cd21517c36a22b39f9fab31096953c05fc030ee0cb90f55c2bd"
+    },
+    {
+      "file": "assets/art/streets/people/chen_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5c3a401b80e516061584546946feaa210c8e27a05465a4b0c84cdd8a9cde9097"
+    },
+    {
+      "file": "assets/art/streets/people/chen_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e81c13c478449e98203020c4073312dbf9ab28273c95dcf105a582f7a2a90b6e"
+    },
+    {
+      "file": "assets/art/streets/people/chen_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5d1b54bddb59198bceaaafcaf4a0eceabe73daf1377ffe6d4fcde9307e925669"
+    },
+    {
+      "file": "assets/art/streets/people/deng_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "260c4a220354da4d5bcbe7b10c3da74842c8a8dda079ed4f970e5494ff7bc7cf"
+    },
+    {
+      "file": "assets/art/streets/people/deng_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2d31736b5e284898d79bfc193603f57319ef66839c479569cecb4bdc570b9507"
+    },
+    {
+      "file": "assets/art/streets/people/deng_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3cfaba19412f5949632743445b7f117e9295f92356e9781691ad3eb391ce6e08"
+    },
+    {
+      "file": "assets/art/streets/people/deng_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "74ab6a04fae2d037bbc71e429721c3e438ba30e4810fe6b01e04f1a76aff84d1"
+    },
+    {
+      "file": "assets/art/streets/people/fu_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "1b76c728619925d7f001916c2ce15434346ce095776347a683c64fcf90ec37cf"
+    },
+    {
+      "file": "assets/art/streets/people/fu_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "284a844fa514c70ac752d328f637d8968ed2aa3374c92f4baf668cb03736fa4b"
+    },
+    {
+      "file": "assets/art/streets/people/fu_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "86e527ad0dd720e6399a50bab12451f019e000f07aba82161b8e11e5012629c5"
+    },
+    {
+      "file": "assets/art/streets/people/fu_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b027a54acea52381cdcbf919df66850c2f73a6eaae99eaffff0c48846667dd7a"
+    },
+    {
+      "file": "assets/art/streets/people/granny_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d6c18f5396f90ae783f677826e1a05419def50156a08c54051ff423bc5d02104"
+    },
+    {
+      "file": "assets/art/streets/people/granny_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e0cc32d33e6492f7d8f67e5f220558d5922e1d3d4ddef7273f563b113e5a70f8"
+    },
+    {
+      "file": "assets/art/streets/people/granny_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ae44a6ca44b037f431de2b78656584cca682158f1ea007004de8e4c3f5dadc6a"
+    },
+    {
+      "file": "assets/art/streets/people/granny_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3312e740031fa57a119fd9d8ad6b5862a67aad5fed98e7cd0d373784421869a3"
+    },
+    {
+      "file": "assets/art/streets/people/he_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ef340dd042e915edf3a21cf805ef7b7bde27254547980b40d29e370d307409c9"
+    },
+    {
+      "file": "assets/art/streets/people/he_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5c40e84c5c1ecc14ed330ce0bf60fd12429222ae643f697ccbf97f761028a996"
+    },
+    {
+      "file": "assets/art/streets/people/he_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b5ed7d6147f5d63c7a19ff6c38bc3c627ed1aad930a8a6a71eda48e986d21101"
+    },
+    {
+      "file": "assets/art/streets/people/he_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d37961ab13ccf628aced529758b3ccd4b314112575b7542afff9958829f4e88a"
+    },
+    {
+      "file": "assets/art/streets/people/hong_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e7dcf1826f1ddbad9acd6aff7ff3d45937179a2fa7fe913faa03870e0c0516cf"
+    },
+    {
+      "file": "assets/art/streets/people/hong_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "1ca8446e3ca53f30adb1129effb7f4b24475d945f7b6d28785e243f6543093be"
+    },
+    {
+      "file": "assets/art/streets/people/hong_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d958117e45f30ddc80dec4dab17770a7a1a6796f8a003fe5e76b597e6385a420"
+    },
+    {
+      "file": "assets/art/streets/people/hong_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b6cd835919cfbca1e9a39fcdbb1d7d3631eb4b2d26c4f950c829dae1665e1df3"
+    },
+    {
+      "file": "assets/art/streets/people/lin-cheng_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "86b9b098d1220256fc2e192e16e6058843ee0f6b7589c433a29e24eef1ddde23"
+    },
+    {
+      "file": "assets/art/streets/people/lin-cheng_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "517c010f8fa855d0719d25e30e040da89e2a0b19f2f4c4ed8300fb3c51335508"
+    },
+    {
+      "file": "assets/art/streets/people/lin-cheng_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "282b9a869187875ebb046e7e729e4b244f8ea89d4697af4bf7781e50627aae41"
+    },
+    {
+      "file": "assets/art/streets/people/lin-cheng_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "40dc01577c16fa4851b19cdbd5d48d95c28f219721525e1f52dee34431fe3c38"
+    },
+    {
+      "file": "assets/art/streets/people/lin_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b54fe7739dea08a4eee25a4bc808143c08a47792202eaecd9af664041e074f4f"
+    },
+    {
+      "file": "assets/art/streets/people/lin_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b84e5cd10aa5426bc4ce766b88321613b04d9b00c371ed1e92a185c546ea680d"
+    },
+    {
+      "file": "assets/art/streets/people/lin_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "0e5225793a390b72bbf710010ecccfe936afab9657f9f83dbc1b1374ffd3fb11"
+    },
+    {
+      "file": "assets/art/streets/people/lin_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d597167bc9651a2d0d7d8b38461273371842503205e623d1f791882448ab5598"
+    },
+    {
+      "file": "assets/art/streets/people/luo_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "89ced493022f7e64f6b6a963424a14319183057e1f37a03bf27c65c4f0030961"
+    },
+    {
+      "file": "assets/art/streets/people/luo_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "4f29d8b44241786616c2a8cb6d062d61c20145b6412b909845856d41ed8eef4f"
+    },
+    {
+      "file": "assets/art/streets/people/luo_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d093e292a1b7fcd8b381c63a497d490b0e4d00bf396be4b0ab03c8ef3e2c8765"
+    },
+    {
+      "file": "assets/art/streets/people/luo_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "58f76bf93e261ed0584225cb57a005c4a085a05c0c20abd4f7710616d19a39cf"
+    },
+    {
+      "file": "assets/art/streets/people/qiu_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a6f0cfe57e828f0efcb511d8a1b5d23482d3f407be6315e9440b42f2a34fc25b"
+    },
+    {
+      "file": "assets/art/streets/people/qiu_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "4764083d892293f5105f2186544d561840961e0f5e07f174408a92995c3e4e04"
+    },
+    {
+      "file": "assets/art/streets/people/qiu_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6ed472c2cc2bfcd481560824e26c79b9573662947fa172737fae4a82dcf7f23c"
+    },
+    {
+      "file": "assets/art/streets/people/qiu_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "021ac8fb606f9286cd7d8572735c5cf93d5462bc2c1220473e48bfdfc01f6f1d"
+    },
+    {
+      "file": "assets/art/streets/people/song_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e98179465e5b6c90cdd4f254912df612276330676756c95491c960301a031c85"
+    },
+    {
+      "file": "assets/art/streets/people/song_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9661e75a1546a8034aa235a762ae033adf9d5e59202866c734e820b54a4ab1c3"
+    },
+    {
+      "file": "assets/art/streets/people/song_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6b3537a3d18ffdccd276de8a624510d8654f40515a665d7b19e63fc5adffc0c2"
+    },
+    {
+      "file": "assets/art/streets/people/song_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "930a264d739078ce699d9674a61fb01d96bf28be8034e000b2a896d3a2ee0c43"
+    },
+    {
+      "file": "assets/art/streets/people/stone_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "c9ca7ce5472518b97c1470ed4cf84cb1130318db7a1eccc66c4c6f6de16a71af"
+    },
+    {
+      "file": "assets/art/streets/people/stone_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "20597c8d2b5d0bad4c0a704e5b1e7319260f26518733d4d71ea791efaad11854"
+    },
+    {
+      "file": "assets/art/streets/people/stone_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "fc77d44a692e1bf4c6d438d4105f79d84ab0e44b40919dfb80a2a3261a249314"
+    },
+    {
+      "file": "assets/art/streets/people/stone_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "aa6a2338458035b94682da0c3089272e05775a77d2bb6227c1bd6cdc924c243f"
+    },
+    {
+      "file": "assets/art/streets/people/tian_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "03f99dbb7ab4ca5c8e7de76e59c3765504dcd3a19286401c68cc1161e0d4bcae"
+    },
+    {
+      "file": "assets/art/streets/people/tian_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2e692f026fb41b1cbaa9e58449454613fd7178978c1148f27cbf752257da07cc"
+    },
+    {
+      "file": "assets/art/streets/people/tian_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6d641adce67a0a85e4b92909bd226e8e5f41c162903ce4fadde27d20d86713a9"
+    },
+    {
+      "file": "assets/art/streets/people/tian_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e08f56f5040f1d4b160eb36c097088b17ffc48adeb50d5df7d51484b48ddfd15"
+    },
+    {
+      "file": "assets/art/streets/people/xu_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ebd98f01c933483a0e5d71548555433eb79fbb4084dff3c960a85bc05ff67541"
+    },
+    {
+      "file": "assets/art/streets/people/xu_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9c4aa4f365a67ad2dce0577a85b3d29a408c2235d581be967c2dfd259cd8ff3e"
+    },
+    {
+      "file": "assets/art/streets/people/xu_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "99db82b05bf2adfbe4fb5fdae842354fd3c61b23d8b2b58ff2ffe1967b7a5111"
+    },
+    {
+      "file": "assets/art/streets/people/xu_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "424d62516e8f5c9d3e506ff43e99757e42e15eaf31368f95681d58270d321eef"
+    },
+    {
+      "file": "assets/art/streets/people/yan_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "961395cfe4c1327f274dc7e561f1c6b7344f8ce8bc4297607f065cb3f52be4af"
+    },
+    {
+      "file": "assets/art/streets/people/yan_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5cabb0ab4c15c70b9de3d974db1dae7dfe5aa598bc7c4d4a7fae2361d5876cc2"
+    },
+    {
+      "file": "assets/art/streets/people/yan_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "dd8064361075f25d58e70020fad410703718eddaa034a69288d08b628d0f0536"
+    },
+    {
+      "file": "assets/art/streets/people/yan_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a66e891dfa71d690c49e1eb56cce0c68e8a0d63fd28ae4af9c51c6f998b53ef3"
+    },
+    {
+      "file": "assets/art/streets/people/yuan_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7bdb90e3d81717561a5f93cdb9bce46837a75a013088290a54b710aa5d2062e4"
+    },
+    {
+      "file": "assets/art/streets/people/yuan_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "0ad59720619f044ba1ef6984820b78f296b199171fd04827713caedb0fdad2a1"
+    },
+    {
+      "file": "assets/art/streets/people/yuan_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "cd55a5718839e37b4ed58e04dc7fc2aa59af2b02089882a997b777ea2dd706f1"
+    },
+    {
+      "file": "assets/art/streets/people/yuan_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5384fa7cc92fe27b35bf04900e3bb7c31e188767184a9555c42a91670750608f"
+    },
+    {
+      "file": "assets/art/streets/people/yue_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "796673ea6b20bc8f14e0e12204eef37541be7a6b357ef84bea5d3621ab58d506"
+    },
+    {
+      "file": "assets/art/streets/people/yue_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ce82cc8a72f44e7451884cd87793e4a61b220686eb75dd401d64c75e4be3a31e"
+    },
+    {
+      "file": "assets/art/streets/people/yue_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d883ea8bb8526cfc2d96e17656a7f57d15bbc5059e0e084b31a9a0b0c82e2a08"
+    },
+    {
+      "file": "assets/art/streets/people/yue_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a2f156bb62494b151b61d7fa485222beabb9e19ea2dad91dae60c305a25f337b"
+    },
+    {
+      "file": "assets/art/streets/people/zhou_A.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "323fbdd8060b6a6831363e8d2076b7dfe2e172029cf953d66e921a6fdea4861c"
+    },
+    {
+      "file": "assets/art/streets/people/zhou_B.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7fbd3fdfc416d20ad41620ee1352d142d94413cf6907d17235d5a6d93fffe682"
+    },
+    {
+      "file": "assets/art/streets/people/zhou_C.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d1ce8e0ca5efd719b51b2fc13842f269ebf652433f9aeeea68ad8cfd4507b363"
+    },
+    {
+      "file": "assets/art/streets/people/zhou_sheet.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "23198aa6643205f23f48a4e2d3de3d176ae26d698a3c0919b54fa59df05ecbc4"
+    },
+    {
+      "file": "assets/art/streets/props/prop_bowl_cold.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "a242b5b35b38467e98ddfc3fcf3b0b47e92c4f8743ea9b201c41da0cde6204bd"
+    },
+    {
+      "file": "assets/art/streets/props/prop_bowl_warm.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d81fcc7c1d5724ab86bbcf86cfe2306604a7c228a25f7bff371cdbb801b24b2e"
+    },
+    {
+      "file": "assets/art/streets/props/prop_charcoal.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8ad67dafac18bc37edd3f5db45dcb50ea245b1e6e8853c421f4c101e49332fd9"
+    },
+    {
+      "file": "assets/art/streets/props/prop_fish.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "d07be6270e1faa797b2cb37aea9606c65124dd6258f8ae736616b6be840fea20"
+    },
+    {
+      "file": "assets/art/streets/props/prop_flower.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9509d04e3456b58f3f37b5ae9fb8f0040d5bdd6308d328363faa80ed5e99faa3"
+    },
+    {
+      "file": "assets/art/streets/props/prop_medicine.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9232c7bf1bb0f1b2bcca86e451688370c8f23dffdee969446e77cb9530c5664f"
+    },
+    {
+      "file": "assets/art/streets/props/prop_note.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "46a7b70862b3b4990cf53bfded8330dc35a2a895a9ed6cab78198c8e03f57627"
+    },
+    {
+      "file": "assets/art/streets/props/prop_wedge.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "942b7bda311cdfbbd86d3c58eb801b3c57fd15e6224e3360e7bf8840614949df"
+    },
+    {
+      "file": "assets/art/streets/quay_breach.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b66392c9ffb0d5fe9577cc9718a5b08c90227a3c3c631246eb67c4d3c084aaee"
+    },
+    {
+      "file": "assets/art/streets/quay_peace.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "5aa4ae820d93588237aa916d29c76150738c2b9ab02e161e503f99c2d7a2fe8d"
+    },
+    {
+      "file": "assets/art/streets/tower_breach.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ea5ac9ac922127874360aa97f515ab50e7dc7a96a41148a2cabae2d94834bb16"
+    },
+    {
+      "file": "assets/art/streets/tower_peace.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "9a746cb7e4ffb4e2958312731b31224d1e4d4b824ecc81a3fcc70fce74586c6f"
+    },
+    {
       "file": "assets/art/tower_night.jpg",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
@@ -114,6 +864,42 @@
       "sha256": "c4a560c5ac0337925c4695da7758367d287cd8691de62466f820792590bf86c3"
     },
     {
+      "file": "assets/audio/environment/abacus.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b102c4ef00806924cf067f2e6db0327536c7a0bc18b0275e639e3e4a6deae29d"
+    },
+    {
+      "file": "assets/audio/environment/bucket_set.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "3602ae420b29b7c1f6157db0d368d762248c345c698659661ae0b8ec7e33ca17"
+    },
+    {
+      "file": "assets/audio/environment/charcoal_clink.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ea5ffabb40e0de628d79d971349bd027df1a5ae24daeda9de38e98b58b341a6e"
+    },
+    {
+      "file": "assets/audio/environment/cloth_rub.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "6c5c3697222349ccef21e079cb0f1b1c6c75385ec4dc7852722845789e6829d1"
+    },
+    {
+      "file": "assets/audio/environment/cough_stifled.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f027ff66bbcea12629350ab5ac459dbd972b30b9558ba4ab280c86f22cf54576"
+    },
+    {
+      "file": "assets/audio/environment/crate_drag.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "592c636d59f59a51643792879e5b7a7e0f0bd00a1c03537d54f3f36d5df62d38"
+    },
+    {
       "file": "assets/audio/environment/dawn_broom.ogg",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
@@ -132,10 +918,28 @@
       "sha256": "ddc9f7b6fe01487514d29487f95b90a4a852ae68d330da6064b5d4bb038978a3"
     },
     {
+      "file": "assets/audio/environment/drawer.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2733838a94f68f3ce8d2e264644461adf19288fea66e08ba36823811b438d53b"
+    },
+    {
+      "file": "assets/audio/environment/fish_slap.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "870e240c266bf0513e65787f8ab4ea7a7f3e776d9919303f773860c3bcbf37da"
+    },
+    {
       "file": "assets/audio/environment/footsteps.ogg",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
       "sha256": "b2ba46390e8c69e1409d842fb841de4f16e0d9c9d5c2660035cf417b62274978"
+    },
+    {
+      "file": "assets/audio/environment/footsteps_soft.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "cf98fd9b6e164adfe5d7e3e93f48e0d6c3984c99346852b80e48d729f3e47f78"
     },
     {
       "file": "assets/audio/environment/harbor_plank.ogg",
@@ -156,12 +960,84 @@
       "sha256": "ba0ff548b9a425d823ce4a7386ddfd560ec8d55d61d993600e86d2882cb28f6d"
     },
     {
+      "file": "assets/audio/environment/hull_scrape_wood.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "74b4f5a0393dc1880402b10beeb3b3e3f2cebbdbf709975963c854a6ba0880ac"
+    },
+    {
+      "file": "assets/audio/environment/knife_grind.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "231315c5fc724284bfd1395dacb04aa4485c9a05f51be86889cf77288bde8aed"
+    },
+    {
+      "file": "assets/audio/environment/leaves.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8b7cf853b5c5c2fcf75198499716dee67355ea95c21cc1b6de3c245e5c329ad7"
+    },
+    {
+      "file": "assets/audio/environment/lin_grinding.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b04f1f6346a93ce34f76d586d6c25f2e490c71ea7de53c2e5542d6855ba9093a"
+    },
+    {
+      "file": "assets/audio/environment/loom.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "dade19fbccb74df04322b1adc14412abaee69ab0a851b7b525063b23b5ef22ee"
+    },
+    {
+      "file": "assets/audio/environment/net_pull.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "cf2cc402fc15470309a62455d8ca64c576c7ca317a9284d066f116707c5237a4"
+    },
+    {
       "file": "assets/audio/environment/ocean_waves_bed.ogg",
       "license": "CC0-1.0",
       "attribution": "L.Finck",
       "source_url": "https://freesound.org/people/L.Finck/sounds/636552/",
       "changes": "first24s,2s cyclic crossfade,44.1kHz stereo Vorbis,loudness normalized",
       "sha256": "93f6bc64d9f7b498f6d4c695d6fa79a9d53dab6cf7cfbbee965bfd53da63703b"
+    },
+    {
+      "file": "assets/audio/environment/page_turn.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "09d6807aafb8026b9791cc2f368958e154a618a3abc4ce3d9dfe863ab15eaea2"
+    },
+    {
+      "file": "assets/audio/environment/pebble_slip.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2d7e4334ddab03c277801cb1840e713d356a511ef6be4f78d52b7e694e7e0821"
+    },
+    {
+      "file": "assets/audio/environment/plane_wood.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e2db07dc4cf40b64c403b53ba1b0b8f5e4f79a080e53836b8f2d56d90ee13f6a"
+    },
+    {
+      "file": "assets/audio/environment/scoop_rice.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "bbe01c2456e18ea5e01d29c92653ff6f0217c4791d3f6abe95b76d695befbe30"
+    },
+    {
+      "file": "assets/audio/environment/shutter_latch.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "e5d56375a2c89b7bf34d7dd543db90ec5a213393675af275a1590c090204d7c3"
+    },
+    {
+      "file": "assets/audio/environment/stove.wav",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "35213c40ab28c6ffe431a9a9227a1812d155a458f4e041c6109857f0f3c50857"
     },
     {
       "file": "assets/audio/environment/tower_beam.ogg",
@@ -194,6 +1070,12 @@
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
       "sha256": "dd00e1a41422735343574f00a2e42211f0a9acb979e59ea723bbf6f8b5fb01bd"
+    },
+    {
+      "file": "assets/audio/music/bridge_sorrow.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "c6bd4db89f789b757eff923c77b380a6d4b29c0735a0a9b5bf0c378358f084b9"
     },
     {
       "file": "assets/audio/music/guqin_open.ogg",
@@ -752,6 +1634,42 @@
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
       "sha256": "f48fe834ad27745e66f4693dbf97019125e8cacd757384fedd16367bd306939b"
+    },
+    {
+      "file": "assets/audio/voices/granny_net.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "f72ce04b27b8d22b4431fe7a8aa2c2982c38299ad07cb20a306c2f76805a3888"
+    },
+    {
+      "file": "assets/audio/voices/granny_water.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "778fc332df0519ff14f551bf42884405e5b7bb8d4752b5c4c8dd4ea6fe7ac45d"
+    },
+    {
+      "file": "assets/audio/voices/lin_lin_cheng.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "b61ef189ca272d993b3b9eae14f7432543886015f5f6a0e0bc4a60e702840151"
+    },
+    {
+      "file": "assets/audio/voices/lin_soy.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8853320fa61f2bb47dc0b5c3fcca931948c9405bbbfa1b9961be258e21e3bdf9"
+    },
+    {
+      "file": "assets/audio/voices/stone_q1.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "933e4411e7b7028bfd6c510ba1ed9a67dc36b6b4c701dad3ec2b3a57a59c73d3"
+    },
+    {
+      "file": "assets/audio/voices/stone_q3.ogg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "78f7376989046f68d57cdfde9f1a6b0ef850522bd081a461489e3b019cfcff06"
     },
     {
       "file": "assets/audio/whisper.ogg",

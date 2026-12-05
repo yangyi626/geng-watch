@@ -2992,6 +2992,639 @@
         }
       ],
       "supersedes": "director-v7-well-scream; catalog confirms Mature_Woman is a young adult; choose actual elder female voice for age68."
+    },
+    {
+      "name": "resident-v1-hull-scrape-wood",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley hull_scrape_wood",
+      "payload": {
+        "text": "Wooden boat hull slowly scraping a stone pier, one dull friction and settling wooden knock, isolated dry sound, no water ambience, no reverb, no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "hull_scrape_wood",
+          "file": "assets/audio/environment/hull_scrape_wood.wav",
+          "duration": 4,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-cough-stifled",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley cough_stifled",
+      "payload": {
+        "text": "A single person stifling a cough behind a hand, quiet natural dry suppressed cough, no words, no music or room ambience",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "cough_stifled",
+          "file": "assets/audio/environment/cough_stifled.wav",
+          "duration": 1.5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-pebble-slip",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley pebble_slip",
+      "payload": {
+        "text": "Two small pebbles skidding on shore stone and dropping into water with a small splash, no ambient wash, no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "pebble_slip",
+          "file": "assets/audio/environment/pebble_slip.wav",
+          "duration": 2,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-shutter-latch",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley shutter_latch",
+      "payload": {
+        "text": "A wooden shutter being softly closed and latched, one quiet wood contact, no room tone no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "shutter_latch",
+          "file": "assets/audio/environment/shutter_latch.wav",
+          "duration": 1.5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-footsteps-soft",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley footsteps_soft",
+      "payload": {
+        "text": "Slow ordinary cloth shoes on stone, a short restrained step and soft old linen clothing rustle, isolated dry close sound, no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "footsteps_soft",
+          "file": "assets/audio/environment/footsteps_soft.wav",
+          "duration": 4,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-lin-grinding",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley lin_grinding",
+      "payload": {
+        "text": "Old small hand stone mill grinding soaked soybeans, slow steady circular stone friction, dry foley, no voices, no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "lin_grinding",
+          "file": "assets/audio/environment/lin_grinding.wav",
+          "duration": 6,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-net-pull",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley net_pull",
+      "payload": {
+        "text": "Old hands pulling coarse fishing net cord and tightening two small rope knots, dry gentle fibre friction, no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "net_pull",
+          "file": "assets/audio/environment/net_pull.wav",
+          "duration": 6,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-drawer",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley drawer",
+      "payload": {
+        "text": "Two small wooden medicine drawers opening and closing slowly, paper packet rustle, dry isolated foley",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drawer",
+          "file": "assets/audio/environment/drawer.wav",
+          "duration": 5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-plane-wood",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley plane_wood",
+      "payload": {
+        "text": "Hand wood plane shaving a small plank slowly, one scrape pause then scrape, dry isolated gentle wood texture, no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "plane_wood",
+          "file": "assets/audio/environment/plane_wood.wav",
+          "duration": 6,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-crate-drag",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley crate_drag",
+      "payload": {
+        "text": "Small old wooden crate lifted and settled softly on dock planks, dry isolated wood and linen friction",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "crate_drag",
+          "file": "assets/audio/environment/crate_drag.wav",
+          "duration": 5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-loom",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley loom",
+      "payload": {
+        "text": "Wooden hand loom weaving slowly, single shuttle click and restrained repetitive wood mechanism, natural dry foley no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "loom",
+          "file": "assets/audio/environment/loom.wav",
+          "duration": 6,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-page-turn",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley page_turn",
+      "payload": {
+        "text": "A few thin paper book pages slowly turned and closed, old paper soft dry rustle, isolated foley",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "page_turn",
+          "file": "assets/audio/environment/page_turn.wav",
+          "duration": 4,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-leaves",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley leaves",
+      "payload": {
+        "text": "Small handful of fresh gardenia leaves and flowers gently arranged, soft natural leaf rustle, dry isolated foley",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "leaves",
+          "file": "assets/audio/environment/leaves.wav",
+          "duration": 4,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-knife-grind",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley knife_grind",
+      "payload": {
+        "text": "Knife slowly drawn over a wet whetstone in a measured rhythm, very gentle scrape, isolated dry no voices",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "knife_grind",
+          "file": "assets/audio/environment/knife_grind.wav",
+          "duration": 6,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-abacus",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley abacus",
+      "payload": {
+        "text": "A few wooden abacus beads moved slowly and a reed pen set down, quiet dry tiny wooden clicks",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "abacus",
+          "file": "assets/audio/environment/abacus.wav",
+          "duration": 5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-charcoal-clink",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley charcoal_clink",
+      "payload": {
+        "text": "Small charcoal pieces gently stacked in a wicker basket, muffled light brittle contacts, dry isolated no fire",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "charcoal_clink",
+          "file": "assets/audio/environment/charcoal_clink.wav",
+          "duration": 5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-cloth-rub",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley cloth_rub",
+      "payload": {
+        "text": "Slow hand sewing coarse linen, needle thread pulled through fabric, gentle tiny cloth friction, dry isolated",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "cloth_rub",
+          "file": "assets/audio/environment/cloth_rub.wav",
+          "duration": 5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-stove",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley stove",
+      "payload": {
+        "text": "Small clay bread oven fire crackling gently and bread placed on its side, dry intimate quiet fire, no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "stove",
+          "file": "assets/audio/environment/stove.wav",
+          "duration": 6,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-bucket-set",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley bucket_set",
+      "payload": {
+        "text": "One wooden water bucket gently set on stone and water settles inside briefly, isolated dry foley no surrounding water ambience",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "bucket_set",
+          "file": "assets/audio/environment/bucket_set.wav",
+          "duration": 5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-fish-slap",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley fish_slap",
+      "payload": {
+        "text": "One fish turned on bamboo drying rack, soft wet pat and bamboo small creak, dry isolated no seagulls no music",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "fish_slap",
+          "file": "assets/audio/environment/fish_slap.wav",
+          "duration": 4,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-scoop-rice",
+      "provider": "elevenlabs",
+      "purpose": "A-D authorized resident/new clue Foley scoop_rice",
+      "payload": {
+        "text": "Dry uncooked rice scooped with bamboo measuring cup and poured into a small sack, dry granular soft foley, no voices",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "scoop_rice",
+          "file": "assets/audio/environment/scoop_rice.wav",
+          "duration": 5,
+          "channels": 1,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-granny-water",
+      "provider": "minimax-tts",
+      "purpose": "A-D approved voice granny_water",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "水放在井台上了。<#0.7#>碗口盖着荷叶，温的。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Kind-hearted_Elder",
+          "speed": 0.82,
+          "vol": 1,
+          "pitch": -1
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "水放在井台上了。碗口盖着荷叶，温的。",
+      "outputs": [
+        {
+          "name": "granny_water",
+          "file": "assets/audio/voices/granny_water.ogg",
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-granny-net",
+      "provider": "minimax-tts",
+      "purpose": "A-D approved voice granny_net",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "网补了四十年了。<#0.5#>换了一副，就不是这张网了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Kind-hearted_Elder",
+          "speed": 0.82,
+          "vol": 1,
+          "pitch": -1
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "网补了四十年了。换了一副，就不是这张网了。",
+      "outputs": [
+        {
+          "name": "granny_net",
+          "file": "assets/audio/voices/granny_net.ogg",
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-lin-lin-cheng",
+      "provider": "minimax-tts",
+      "purpose": "A-D approved voice lin_lin_cheng",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "昨夜西埠那条船……<#0.5#>是他回来了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Kind-hearted_Antie",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -1
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "昨夜西埠那条船……是他回来了。",
+      "outputs": [
+        {
+          "name": "lin_lin_cheng",
+          "file": "assets/audio/voices/lin_lin_cheng.ogg",
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-lin-soy",
+      "provider": "minimax-tts",
+      "purpose": "A-D approved voice lin_soy",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "多添了一勺。<#0.4#>没什么。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Kind-hearted_Antie",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -1
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "多添了一勺。没什么。",
+      "outputs": [
+        {
+          "name": "lin_soy",
+          "file": "assets/audio/voices/lin_soy.ogg",
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-stone-q1",
+      "provider": "minimax-tts",
+      "purpose": "A-D approved voice stone_q1",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "你怕吗？",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "clever_boy",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": 0
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "你怕吗？",
+      "outputs": [
+        {
+          "name": "stone_q1",
+          "file": "assets/audio/voices/stone_q1.ogg",
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "resident-v1-stone-q3",
+      "provider": "minimax-tts",
+      "purpose": "A-D approved voice stone_q3",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "等你老了，谁来守？",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "clever_boy",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": 0
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "等你老了，谁来守？",
+      "outputs": [
+        {
+          "name": "stone_q3",
+          "file": "assets/audio/voices/stone_q3.ogg",
+          "channels": 1
+        }
+      ]
     }
   ]
 }

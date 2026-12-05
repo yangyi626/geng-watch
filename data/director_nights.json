@@ -244,6 +244,13 @@
         "ephemeral": true
       },
       {
+        "at": 18,
+        "sound": "hull_scrape_wood",
+        "gain": -8,
+        "direction": "west",
+        "critical": false
+      },
+      {
         "at": 25,
         "sound": "oar_group",
         "gain": -8,
@@ -252,6 +259,13 @@
         "gap": 2,
         "critical": true,
         "duck": true
+      },
+      {
+        "at": 30,
+        "sound": "cough_stifled",
+        "gain": -9,
+        "direction": "east",
+        "critical": false
       },
       {
         "at": 35,
@@ -363,6 +377,14 @@
         "direction": ""
       },
       {
+        "at": 20,
+        "sound": "pebble_slip",
+        "gain": -9,
+        "direction": "east",
+        "variant": "B",
+        "critical": false
+      },
+      {
         "at": 25,
         "sound": "well_cry",
         "gain": -14,
@@ -456,6 +478,13 @@
       "town"
     ],
     "cues": [
+      {
+        "at": 1,
+        "sound": "shutter_latch",
+        "gain": -12,
+        "direction": "town",
+        "critical": false
+      },
       {
         "at": 5,
         "sound": "oar_group",

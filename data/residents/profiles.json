@@ -1,0 +1,622 @@
+{
+  "version": 1,
+  "streets": [
+    {
+      "id": "jing",
+      "name": "古井巷"
+    },
+    {
+      "id": "bridge",
+      "name": "石桥街"
+    },
+    {
+      "id": "quay",
+      "name": "西埠街"
+    },
+    {
+      "id": "tower",
+      "name": "鼓楼巷"
+    },
+    {
+      "id": "east",
+      "name": "东关街"
+    }
+  ],
+  "people": [
+    {
+      "id": "chen",
+      "name": "陈伯",
+      "role": "里正",
+      "street": "石桥街",
+      "detail": "总把灯笼提得很低，说油要省着用。",
+      "age": 58,
+      "trust": 5,
+      "style": "克制有分寸",
+      "secret": "儿子三年前倭患失踪",
+      "street_id": "bridge",
+      "anchor": "bridge-road",
+      "position": [
+        0.48,
+        0.82
+      ],
+      "sound": "footsteps_soft",
+      "pose": "背手站立，听见声音后轻侧肩",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.25
+    },
+    {
+      "id": "lin",
+      "name": "林嫂",
+      "role": "豆腐摊主",
+      "street": "西埠街",
+      "detail": "丈夫在海上。每夜收摊后，她还会去码头站一会儿。",
+      "age": 34,
+      "trust": 3,
+      "style": "朴素藏心事",
+      "secret": "每天去码头确认林成\"还在\"",
+      "street_id": "quay",
+      "anchor": "tofu",
+      "position": [
+        0.16,
+        0.82
+      ],
+      "sound": "lin_grinding",
+      "pose": "站在摊后，两手捞豆，停手抬头",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.31
+    },
+    {
+      "id": "granny",
+      "name": "井边婆婆",
+      "role": "补网人",
+      "street": "古井巷",
+      "detail": "你当更夫第一天，她给你端了一碗水。",
+      "age": 68,
+      "trust": 8,
+      "style": "絮叨温少字",
+      "secret": "网是亡夫的，不肯换",
+      "street_id": "jing",
+      "anchor": "well",
+      "position": [
+        0.28,
+        0.85
+      ],
+      "sound": "net_pull",
+      "pose": "坐矮凳补小片渔网，停针微抬头",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.26
+    },
+    {
+      "id": "stone",
+      "name": "石头",
+      "role": "学鼓的少年",
+      "street": "鼓楼巷",
+      "detail": "路过城墙时，他的手指总在衣角上敲。",
+      "age": 11,
+      "trust": 10,
+      "style": "稚嫩直接",
+      "secret": "能背出更夫鼓点，不敢让妈知道",
+      "street_id": "tower",
+      "anchor": "wall",
+      "position": [
+        0.51,
+        0.65
+      ],
+      "sound": "oar_tap",
+      "pose": "坐在石阶上，手指敲衣角，停手抬头",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.19
+    },
+    {
+      "id": "lin-cheng",
+      "name": "林成",
+      "role": "渔夫",
+      "street": "西埠街",
+      "detail": "林嫂的丈夫。船头系着一条褪色的红布。",
+      "age": 37,
+      "trust": 5,
+      "style": "海上隐语",
+      "secret": "海上见过不该在的船，从不说",
+      "street_id": "quay",
+      "anchor": "berth",
+      "position": [
+        0.49,
+        0.63
+      ],
+      "sound": "rope_pull",
+      "pose": "站立拉缆绳，听见声音直起背",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.23
+    },
+    {
+      "id": "a-qing",
+      "name": "阿青",
+      "role": "药铺学徒",
+      "street": "石桥街",
+      "detail": "药名还没背熟，先记住了街坊各自的旧病。",
+      "age": 16,
+      "trust": 6,
+      "style": "医者视角",
+      "secret": "",
+      "street_id": "bridge",
+      "anchor": "pharmacy",
+      "position": [
+        0.81,
+        0.5
+      ],
+      "sound": "drawer",
+      "pose": "窗内抓药，手停后稍偏头",
+      "visual": "window",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.2
+    },
+    {
+      "id": "xu",
+      "name": "许木匠",
+      "role": "木匠",
+      "street": "东关街",
+      "detail": "你的鼓架松了，是他用一枚木楔修好的。",
+      "age": 45,
+      "trust": 7,
+      "style": "极短动词",
+      "secret": "",
+      "street_id": "east",
+      "anchor": "woodshop",
+      "position": [
+        0.14,
+        0.86
+      ],
+      "sound": "plane_wood",
+      "pose": "双手扶小木刨做工，停刨直身",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.28
+    },
+    {
+      "id": "he",
+      "name": "何三",
+      "role": "船工",
+      "street": "西埠街",
+      "detail": "右手缺一截小指，打的绳结却最牢。",
+      "age": 32,
+      "trust": 7,
+      "style": "酒气认真",
+      "secret": "小指是十年前倭患丢的",
+      "street_id": "quay",
+      "anchor": "berth",
+      "position": [
+        0.58,
+        0.63
+      ],
+      "sound": "crate_drag",
+      "pose": "站在矮货箱旁搬一小件，停手望",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.23
+    },
+    {
+      "id": "qiu",
+      "name": "秋娘",
+      "role": "织布人",
+      "street": "古井巷",
+      "detail": "织机声每天都比鸡叫早。",
+      "age": 42,
+      "trust": 6,
+      "style": "布料比喻",
+      "secret": "",
+      "street_id": "jing",
+      "anchor": "loom-window",
+      "position": [
+        0.884,
+        0.56
+      ],
+      "sound": "loom",
+      "pose": "坐织机旁穿梭，梭停偏头",
+      "visual": "window",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.25
+    },
+    {
+      "id": "luo",
+      "name": "罗先生",
+      "role": "私塾先生",
+      "street": "石桥街",
+      "detail": "他教孩子写「家」，说屋顶下面要留得宽些。",
+      "age": 55,
+      "trust": 7,
+      "style": "有引用",
+      "secret": "",
+      "street_id": "bridge",
+      "anchor": "school",
+      "position": [
+        0.115,
+        0.75
+      ],
+      "sound": "page_turn",
+      "pose": "站立持书，合书侧听",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.29
+    },
+    {
+      "id": "hong",
+      "name": "阿红",
+      "role": "卖花姑娘",
+      "street": "鼓楼巷",
+      "detail": "卖剩的栀子花，她会放在井台上。",
+      "age": 14,
+      "trust": 8,
+      "style": "以花说人",
+      "secret": "",
+      "street_id": "tower",
+      "anchor": "flowers",
+      "position": [
+        0.13,
+        0.85
+      ],
+      "sound": "leaves",
+      "pose": "站立摆两三朵花，停手抬头",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.28
+    },
+    {
+      "id": "zhou",
+      "name": "周阿爹",
+      "role": "磨刀人",
+      "street": "东关街",
+      "detail": "磨刀石磨薄了，挑担的吆喝声没有。",
+      "age": 60,
+      "trust": 5,
+      "style": "判断人像战况",
+      "secret": "曾是个兵，磨过剑",
+      "street_id": "east",
+      "anchor": "woodshop",
+      "position": [
+        0.28,
+        0.86
+      ],
+      "sound": "knife_grind",
+      "pose": "坐在磨刀石后磨刀，停手擦衣袖",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.28
+    },
+    {
+      "id": "yue",
+      "name": "小月",
+      "role": "药铺掌柜",
+      "street": "石桥街",
+      "detail": "抽屉底下放着街坊没付清的药钱账。",
+      "age": 48,
+      "trust": 7,
+      "style": "冷静像病历",
+      "secret": "抽屉压着没人催的药钱账",
+      "street_id": "bridge",
+      "anchor": "pharmacy",
+      "position": [
+        0.89,
+        0.5
+      ],
+      "sound": "abacus",
+      "pose": "柜台后执笔记账，笔停抬头",
+      "visual": "window",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.2
+    },
+    {
+      "id": "deng",
+      "name": "邓伯",
+      "role": "卖炭人",
+      "street": "古井巷",
+      "detail": "入冬时，他总多给井边那户一块炭。",
+      "age": 62,
+      "trust": 7,
+      "style": "以冷暖量度",
+      "secret": "入冬多给井边那户一块炭",
+      "street_id": "jing",
+      "anchor": "charcoal",
+      "position": [
+        0.13,
+        0.84
+      ],
+      "sound": "charcoal_clink",
+      "pose": "站在炭篓旁码炭，放下后直身",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.27
+    },
+    {
+      "id": "song",
+      "name": "宋婶",
+      "role": "缝衣人",
+      "street": "鼓楼巷",
+      "detail": "石头的袖口破了，她补了两层。",
+      "age": 38,
+      "trust": 5,
+      "style": "圆心是石头",
+      "secret": "",
+      "street_id": "tower",
+      "anchor": "sewing",
+      "position": [
+        0.84,
+        0.81
+      ],
+      "sound": "cloth_rub",
+      "pose": "门廊下坐着缝衣，停针",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.29
+    },
+    {
+      "id": "bao",
+      "name": "包师傅",
+      "role": "烧饼铺主",
+      "street": "东关街",
+      "detail": "天没亮就生火，第一炉饼总有些焦。",
+      "age": 50,
+      "trust": 6,
+      "style": "烟火气",
+      "secret": "",
+      "street_id": "east",
+      "anchor": "oven",
+      "position": [
+        0.82,
+        0.86
+      ],
+      "sound": "stove",
+      "pose": "站在矮炉边贴饼，停手侧身",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.3
+    },
+    {
+      "id": "fu",
+      "name": "阿福",
+      "role": "挑水人",
+      "street": "古井巷",
+      "detail": "扁担压弯了，桶里的水仍不洒。",
+      "age": 29,
+      "trust": 7,
+      "style": "务实计量",
+      "secret": "",
+      "street_id": "jing",
+      "anchor": "well",
+      "position": [
+        0.39,
+        0.85
+      ],
+      "sound": "bucket_set",
+      "pose": "立着扶扁担与水桶，放下桶后侧听",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.27
+    },
+    {
+      "id": "yan",
+      "name": "燕娘",
+      "role": "晒鱼人",
+      "street": "西埠街",
+      "detail": "凭风里的咸味，就知道该不该收鱼。",
+      "age": 36,
+      "trust": 6,
+      "style": "感官丰富",
+      "secret": "",
+      "street_id": "quay",
+      "anchor": "fishrack",
+      "position": [
+        0.74,
+        0.79
+      ],
+      "sound": "fish_slap",
+      "pose": "站在矮架旁翻鱼，停手望向海",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.28
+    },
+    {
+      "id": "yuan",
+      "name": "袁七",
+      "role": "守门兵",
+      "street": "东关街",
+      "detail": "刀鞘旧了。每次换更，他都多站一刻。",
+      "age": 26,
+      "trust": 6,
+      "style": "军人简短",
+      "secret": "",
+      "street_id": "east",
+      "anchor": "gate",
+      "position": [
+        0.22,
+        0.64
+      ],
+      "sound": "",
+      "pose": "守门兵轻按旧刀鞘，微侧身听",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.16
+    },
+    {
+      "id": "tian",
+      "name": "田婶",
+      "role": "卖米人",
+      "street": "石桥街",
+      "detail": "量米的竹筒有个缺口，她总往上补一撮。",
+      "age": 52,
+      "trust": 5,
+      "style": "精确像账本",
+      "secret": "",
+      "street_id": "bridge",
+      "anchor": "rice",
+      "position": [
+        0.32,
+        0.8
+      ],
+      "sound": "scoop_rice",
+      "pose": "站在矮米筐旁量米，停量抬头",
+      "visual": "body",
+      "demeanor": "working_calm",
+      "alive": true,
+      "height": 0.27
+    }
+  ],
+  "edges": [
+    {
+      "a": "lin",
+      "b": "lin-cheng",
+      "type": "夫妻"
+    },
+    {
+      "a": "stone",
+      "b": "song",
+      "type": "母子"
+    },
+    {
+      "a": "granny",
+      "b": "fu",
+      "type": "邻里照料"
+    },
+    {
+      "a": "a-qing",
+      "b": "yue",
+      "type": "师徒"
+    },
+    {
+      "a": "luo",
+      "b": "tian",
+      "type": "街坊"
+    },
+    {
+      "a": "xu",
+      "b": "zhou",
+      "type": "老友"
+    },
+    {
+      "a": "granny",
+      "b": "deng",
+      "type": "邻里暗助"
+    },
+    {
+      "a": "hong",
+      "b": "granny",
+      "type": "井边熟识"
+    },
+    {
+      "a": "fu",
+      "b": "a-qing",
+      "type": "捎药"
+    },
+    {
+      "a": "qiu",
+      "b": "granny",
+      "type": "同巷"
+    },
+    {
+      "a": "qiu",
+      "b": "deng",
+      "type": "邻居"
+    },
+    {
+      "a": "he",
+      "b": "lin-cheng",
+      "type": "船工伙伴"
+    },
+    {
+      "a": "yan",
+      "b": "lin",
+      "type": "邻摊"
+    },
+    {
+      "a": "yuan",
+      "b": "zhou",
+      "type": "军旅往来"
+    },
+    {
+      "a": "chen",
+      "b": "stone",
+      "type": "传承"
+    },
+    {
+      "a": "chen",
+      "b": "luo",
+      "type": "镇事"
+    },
+    {
+      "a": "bao",
+      "b": "song",
+      "type": "相邻街坊"
+    },
+    {
+      "a": "deng",
+      "b": "luo",
+      "type": "送炭"
+    },
+    {
+      "a": "chen",
+      "b": "tian",
+      "type": "传话"
+    },
+    {
+      "a": "xu",
+      "b": "chen",
+      "type": "修鼓架"
+    },
+    {
+      "a": "lin",
+      "b": "song",
+      "type": "家常"
+    },
+    {
+      "a": "hong",
+      "b": "stone",
+      "type": "同巷"
+    },
+    {
+      "a": "fu",
+      "b": "deng",
+      "type": "井巷"
+    },
+    {
+      "a": "he",
+      "b": "yan",
+      "type": "码头"
+    },
+    {
+      "a": "yue",
+      "b": "zhou",
+      "type": "问药"
+    }
+  ],
+  "calibration": {
+    "canvas": [
+      1376,
+      768
+    ],
+    "basis": "Measured from adopted same-camera street plates; positions are per-person foot anchors, not shared popup centers.",
+    "version": 1
+  }
+}

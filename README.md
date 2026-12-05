@@ -2,7 +2,7 @@
 
 望秦社的九夜守望游戏。你在明初海防卫所听海，用一面鼓决定是否叫醒街坊；清晨留下的，是他们的名字与日常。
 
-当前版本为 Godot 4.7 Standard 二维版 **导演全剧本 v7**：开场、全部九夜、晨间事件与七种结局。执行源是用户上传的[v7全剧本](docs/DIRECTOR_V7_TASK.md)（正文仍标v6），实现与冲突处理见[执行说明](docs/DIRECTOR_V7_IMPLEMENTATION.md)。保留 `feat/black-screen-preface` 的三张原插画和 `WatchPresentation + living_art.gdshader`；全程2D，人物只存在于声音和文字中。
+当前版本为 Godot 4.7 Standard 二维版 **导演全剧本 v7**：开场、全部九夜、晨间事件与七种结局。执行源是用户上传的[v7全剧本](docs/DIRECTOR_V7_TASK.md)（正文仍标v6），实现与冲突处理见[执行说明](docs/DIRECTOR_V7_IMPLEMENTATION.md)。保留 `feat/black-screen-preface` 的三张原插画和 `WatchPresentation + living_art.gdshader`；全程2D。经 A–D 修订后的五街二十人、透明动作、声学遮挡与实时居民服务见 [居民体验说明](docs/RESIDENT_EXPERIENCE.md)。
 
 ## 开始
 
@@ -26,4 +26,4 @@ v7规则检查在`tests/godot/director_rules.gd`，交互、配额与存档检�
 
 代码：[AGPL-3.0-only](LICENSE)。团队原创及有权再授权的素材：[CC BY 4.0](ASSET_LICENSE.md)。第三方素材、字体及引擎保留原许可和署名，见 [逐文件素材许可](data/asset_licenses.json)、[声明](NOTICE.md) 和 `LICENSES/`。
 
-已确认体验问题的修复范围与验证见 [V7可玩性修复记录](docs/V7_PLAYABILITY_FIXES.md)。实时居民Agent设计仍在独立设计分支审阅，本轮修复未把离线片段称作Agent。
+已确认体验问题的修复范围与验证见 [V7可玩性修复记录](docs/V7_PLAYABILITY_FIXES.md)。本分支实现了五街居民体验；联网模式使用双模型服务，未配置或服务失败时明确降级为校对过的离线片段。
