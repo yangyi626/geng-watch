@@ -227,7 +227,8 @@ func _draw():
 		for i in range(18): draw_rect(Rect2(size.x*i/36.0,0,size.x/36.0+1,size.y),Color(.008,.017,.024,(1-float(i)/18.0)*.038))
 	var drum_scene = game.phase == "prologue" and is_instance_valid(game.prologue) and game.prologue.stage == 3
 	var age = time-hit_time
-	if game.phase != "opening" and (drum_scene or (age >= 0 and age < .8)):
+	var director_strike = game.opening is WatchDirector and game.opening.step in ["trial_result","result"] and age>=0 and age<.8
+	if (game.phase != "opening" or director_strike) and (drum_scene or (age >= 0 and age < .8)):
 		var drum = target_position("drum")
 		var strike = sin(clampf(age/.5,0,1)*PI) if age >= 0 and age < .5 else 0.0
 		var hand = drum+Vector2(42,118)

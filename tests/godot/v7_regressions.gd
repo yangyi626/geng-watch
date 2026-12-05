@@ -250,6 +250,9 @@ func run_tests():
 	o.advance(.05)
 	check(not o.view.caption.visible,"sound-description captions can be turned off")
 	game.settings.sound_captions = true
+	night(4)
+	o.strike()
+	check(game.phase=="opening" and o.step=="result" and game.presentation.time-game.presentation.hit_time<.8,"Director strike reaches the same timed 2D mallet drawing path")
 	o.idle = 30
 	o._night_tick(0)
 	check(o.drowsy==0 and o.ds.drowsy_filter.cutoff_hz==20000,"quiet attentive listening is not penalized in the default mode")
