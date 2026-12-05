@@ -1068,6 +1068,11 @@ func input_event(event: InputEvent) -> bool:
 		if (event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed(): activity()
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key = event.physical_keycode
+		if key == KEY_M:
+			game.settings.mute = not game.settings.mute
+			game._apply_settings()
+			game._notify("声音已关闭；按 M 恢复。" if game.settings.mute else "声音已恢复。")
+			return true
 		if key == KEY_J: show_journal(); return true
 		if key == KEY_L: game._show_roster(); return true
 		if key == KEY_SPACE and step == "handover" and stage == 3 and flags.has("scene_ready"):

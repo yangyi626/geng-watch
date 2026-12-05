@@ -8,6 +8,7 @@ var tally: Label
 var replay_button: Button
 var neutral_button: Button
 var next_button: Button
+var mute_label: Label
 var wash: ColorRect
 var sleepy: ColorRect
 var glyphs = []
@@ -44,6 +45,8 @@ func setup(host: Node):
 	add_child(neutral_button)
 	next_button = button("继续  Space",director.advance_read)
 	add_child(next_button)
+	mute_label = label(17)
+	mute_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	thought = label(20)
 	tally = label(18)
 	tally.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -97,6 +100,10 @@ func layout():
 	super.layout()
 	if not is_instance_valid(wash): return
 	var s = get_viewport_rect().size
+	mute_label.visible = bool(director.game.settings.mute)
+	mute_label.text = "静音 · M 恢复"
+	mute_label.position = s*Vector2(.035,.10)
+	mute_label.size = s*Vector2(.24,.035)
 	if is_instance_valid(torches): torches.position = s*Vector2(.26,.56)
 	wash.size = s
 	wash.color = night_tint.lerp(Color(.94,.96,.96,.15),moon_glow)
