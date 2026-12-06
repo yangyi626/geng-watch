@@ -174,15 +174,15 @@
       "street_id": "east",
       "anchor": "woodshop",
       "position": [
-        0.21657,
-        0.907552
+        0.356105,
+        0.960938
       ],
       "sound": "plane_wood",
       "pose": "双手扶小木刨做工，停刨直身",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.498698
+      "height": 0.46224
     },
     {
       "id": "he",
@@ -289,15 +289,15 @@
       "street_id": "east",
       "anchor": "woodshop",
       "position": [
-        0.391715,
-        0.955729
+        0.513081,
+        0.960938
       ],
       "sound": "knife_grind",
       "pose": "坐在磨刀石后磨刀，停手擦衣袖",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.455729
+      "height": 0.43099
     },
     {
       "id": "yue",
@@ -381,15 +381,15 @@
       "street_id": "east",
       "anchor": "oven",
       "position": [
-        0.914971,
-        0.864583
+        0.970203,
+        0.846354
       ],
       "sound": "stove",
       "pose": "站在矮炉边贴饼，停手侧身",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.520833
+      "height": 0.46875
     },
     {
       "id": "fu",
@@ -473,15 +473,15 @@
       "street_id": "bridge",
       "anchor": "rice",
       "position": [
-        0.359738,
-        0.65625
+        0.43968,
+        0.924479
       ],
       "sound": "scoop_rice",
       "pose": "站在矮米筐旁量米，停量抬头",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.47526
+      "height": 0.507812
     }
   ],
   "edges": [

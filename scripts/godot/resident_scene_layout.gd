@@ -34,7 +34,10 @@ func visible_parts(id: String) -> Array:
 	var p=actor(id)
 	if p.has("body_clip"):
 		var body=PackedVector2Array()
-		for point in p.body_clip:body.append(rect.position+Vector2(point[0],point[1])*rect.size/256.0)
+		for point in p.body_clip:
+			var local=Vector2(point[0],point[1])
+			if p.get("mirror",false):local.x=256-local.x
+			body.append(rect.position+local*rect.size/256.0)
 		parts=_intersect(parts,body)
 	if p.has("clip"):parts=_intersect(parts,polygon(p.clip))
 	return parts

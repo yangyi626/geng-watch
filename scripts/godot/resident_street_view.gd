@@ -253,7 +253,10 @@ func _paint_actor(id: String,tex: Texture2D):
 	var frame_origin=Vector2(frame%4,int(frame/4))
 	for polygon in scene_layout.visible_parts(id):
 		var uv=PackedVector2Array()
-		for point in polygon:uv.append((frame_origin+(point-rect.position)/rect.size)/4.0)
+		for point in polygon:
+			var relative=(point-rect.position)/rect.size
+			if scene_layout.actor(id).get("mirror",false):relative.x=1-relative.x
+			uv.append((frame_origin+relative)/4.0)
 		draw_polygon(polygon,PackedColorArray([Color(.94,.96,.98,clampf(fade_age,0,1))]),uv,tex)
 func _paint_plate_polygon(plate: Texture2D,points: Array):
 	var polygon=scene_layout.polygon(points)
