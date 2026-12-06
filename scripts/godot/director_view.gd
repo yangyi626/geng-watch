@@ -7,6 +7,7 @@ var thought: Label
 var tally: Label
 var replay_button: Button
 var neutral_button: Button
+var end_watch_button: Button
 var next_button: Button
 var mute_label: Label
 var mallet_layer: Control
@@ -45,6 +46,10 @@ func setup(host: Node):
 	add_child(replay_button)
 	neutral_button = button("环听  0",func(): director.focus_at(""))
 	add_child(neutral_button)
+	end_watch_button = button("不敲鼓，收更  E",director.ask_end_watch)
+	add_child(end_watch_button)
+	back_button(end_watch_button,false)
+	end_watch_button.hide()
 	for control in [moon_button,replay_button,neutral_button]:back_button(control,false)
 	next_button = button("继续  Space",director.advance_read)
 	add_child(next_button)
@@ -108,6 +113,7 @@ func reset():
 	if is_instance_valid(tally): tally.text = ""
 	if is_instance_valid(replay_button): replay_button.hide()
 	if is_instance_valid(neutral_button): neutral_button.hide()
+	if is_instance_valid(end_watch_button): end_watch_button.hide()
 	if is_instance_valid(next_button): next_button.hide()
 	for letter in glyphs: letter.hide()
 	if is_instance_valid(torches): torches.emitting = false; torches.hide()
@@ -156,6 +162,9 @@ func layout():
 	moon_button.custom_minimum_size.x = 0
 	moon_button.modulate.a = 1
 	next_button.position = s*Vector2(.79,.92)
+	end_watch_button.position = s*Vector2(.74,.89)
+	end_watch_button.custom_minimum_size.x = 0
+	end_watch_button.size = s*Vector2(.23,.075)
 	next_button.size = s*Vector2(.19,.06)
 	next_button.custom_minimum_size.x = 0
 	replay_button.position = s*Vector2(.02,.79)
