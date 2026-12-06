@@ -164,7 +164,10 @@ func _mix_street(seconds: float):
 	director.sound.tower_levels(float(STREET_SEA_DB[street])+duck,-30.0+duck,seconds)
 func _rebuild():
 	if not visible or client.world.is_empty():return
-	for b in controls:b.queue_free()
+	var focused=get_viewport().gui_get_focus_owner()
+	var focused_id=str(focused.get_meta("resident_id","")) if focused in controls else ""
+	var reusable={}
+	for b in controls:reusable[str(b.get_meta("resident_id"))]=b
 	controls.clear()
 	for id in people:
 		var p: Dictionary=people[id]
@@ -175,21 +178,30 @@ func _rebuild():
 			if not arrival_started.has(key):arrival_started[key]=elapsed+.35+float(controls.size())*.18
 		var alive=client.world.people.get(id,{}).get("alive",false)
 		if id=="chen" and client.world.night not in [3,5,7,8]:continue
-		var b=_button("",func():select_person(id))
+		var b: Button=reusable.get(id)
+		reusable.erase(id)
+		if not is_instance_valid(b):
+			b=_button("",func():select_person(id))
+			b.mouse_entered.connect(func():hovered=id)
+			b.mouse_exited.connect(func():
+				if hovered==id:hovered="")
+			b.focus_entered.connect(func():hovered=id)
+			b.focus_exited.connect(func():
+				if hovered==id:hovered="")
+			var focus=StyleBoxFlat.new();focus.bg_color=Color(0,0,0,0);focus.border_color=Color(.82,.68,.43,.7);focus.set_border_width_all(1);focus.set_corner_radius_all(5);b.add_theme_stylebox_override("focus",focus)
+			b.flat=true;b.add_theme_color_override("font_disabled_color",Color("8a8275"));b.add_theme_font_size_override("font_size",17)
+			b.set_meta("resident_id",id)
+			add_child(b)
 		b.tooltip_text=p.name if alive else p.name+" · 灯已熄"
-		b.mouse_entered.connect(func():hovered=id)
-		b.mouse_exited.connect(func():
-			if hovered==id:hovered="")
-		b.focus_entered.connect(func():hovered=id)
-		b.focus_exited.connect(func():
-			if hovered==id:hovered="")
 		b.disabled=not alive
-		var focus=StyleBoxFlat.new();focus.bg_color=Color(0,0,0,0);focus.border_color=Color(.82,.68,.43,.7);focus.set_border_width_all(1);focus.set_corner_radius_all(5);b.add_theme_stylebox_override("focus",focus)
-		b.flat=true;b.add_theme_color_override("font_disabled_color",Color("8a8275"));b.add_theme_font_size_override("font_size",17)
-		b.set_meta("resident_id",id)
-		add_child(b);controls.append(b)
+		controls.append(b)
 		if alive:_start_labor(id)
 		elif labor.has(id):labor[id].stop();labor[id].queue_free();labor.erase(id);labor_wait.erase(id)
+	for b in reusable.values():b.queue_free()
+	# Only a removed/dead target moves focus. Polling leaves the same live
+	# Button (and its explicit approach signal for social scenes) intact.
+	if focused_id!="" and not controls.any(func(b):return b.get_meta("resident_id")==focused_id and not b.disabled):
+		top.get_child(0).grab_focus()
 	footer.text="第"+night_word(client.world.night)+"夜之后的清晨　　"+("晨光渐明，歇息后再上鼓楼。" if visits>=4 else "循着熟悉的声响，走近一些。")
 func _start_labor(id: String):
 	if labor.has(id):return
