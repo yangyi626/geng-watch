@@ -1202,7 +1202,7 @@ func finish_streets():
 func _next_gate():
 	_enter("next_gate")
 	shot("morning",1.2)
-	view.blackness = .22
+	view.blackness = .65
 	view.text("第%s夜 · %s"%[NIGHT_WORDS[run.night-1],DirectorRules.NAMES[run.night-1]],"今夜起，只有你。" if run.night == 2 else "")
 	view.choices([["入　夜",_enter_night]])
 	view.back_choices()
