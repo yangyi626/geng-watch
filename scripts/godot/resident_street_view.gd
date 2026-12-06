@@ -79,7 +79,8 @@ func change_street(id: String):
 	if not visible:return
 	old_street=_texture("res://assets/art/streets/"+street+"_peace.jpg") if visits>0 else null
 	fade_age=0
-	if waiting: client.shutdown();client.live=false
+	# The active interaction may already be billed. Let it finish, then the
+	# client's pending visit uses its committed revision for the new street.
 	waiting=false;selected="";hovered="";dialogue.text="";aside.text="";bystander={};focus_scale=1.0
 	stop_labor();street=id;visits+=1
 	client.visit(street)
