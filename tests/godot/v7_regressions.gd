@@ -71,8 +71,14 @@ func run_tests():
 		await create_timer(.4).timeout
 		var samples = capture.get_buffer(capture.get_frames_available())
 		var energy = 0.0
-		for sample in samples: energy += sample.length_squared()
-		energies.append(energy/maxi(1,samples.size()))
+		var active_frames=0
+		for sample in samples:
+			# Device scheduling can prepend silence before play(). Compare
+			# actual tone frames, retaining sensitivity to a -3 dB bus error.
+			if sample.length_squared()>.000000001:
+				energy+=sample.length_squared();active_frames+=1
+		check(active_frames>1000,"capture contains enough rendered town tone")
+		energies.append(energy/maxi(1,active_frames))
 	AudioServer.remove_bus_effect(bus,AudioServer.get_bus_effect_count(bus)-1)
 	check(energies[0]>.000001 and energies[1]>energies[0]*.85,"actual town sound remains audible and stable when focused")
 	night(3)
@@ -131,7 +137,7 @@ func run_tests():
 	check(game.overlay_id=="journal","J reaches the V7 journal through host input")
 	game._close_modal()
 	game._input(key(KEY_L))
-	check(game.overlay_id=="roster","L reaches the living resident roster")
+	check(game.overlay_id=="resident-diary","L reaches the living resident diary and lantern map")
 	game._close_modal()
 	game._pause_menu()
 	check(game.overlay_id=="pause","active V7 pause uses its own menu")
@@ -188,7 +194,7 @@ func run_tests():
 	game._apply_settings()
 	o.run = run_to(9)
 	o._end("abandoned")
-	check(o.ending_pages.size()>=9 and o.ending_pages[0]!="你放下了鼓。","abandoned ending retains its authored three-paragraph narrative")
+	check(o.ending_pages.size()==3 and o.ending_pages[0]!="你放下了鼓。","abandoned ending retains its authored three-paragraph narrative without heritage tail")
 	var seen_ids = []
 	var lines = []
 	for n in [1,3,4,5,7,9]:
@@ -218,7 +224,11 @@ func run_tests():
 	o.sound.stop_speech()
 	o.age = 2
 	o._residents_tick()
-	check(o.view.main.text!="" and o.resident_elapsed==0,"resident reading begins only after Chen finishes")
+	check(o.view.main.text=="","quiet beat remains after Chen finishes")
+	o.morning_voice_queue.clear()
+	o.age=2.81
+	o._residents_tick()
+	check(o.view.main.text!="" and o.resident_elapsed==0,"resident reading begins after the complete 0.8-second quiet beat")
 	var focused = o.dv.directions.sea.get_theme_stylebox("focus")
 	check(focused is StyleBoxFlat and focused.border_width_bottom>=1,"keyboard focus has a visible border")
 	check(o.dv.directions.town.get_theme_color("font_disabled_color").a<.5,"disabled directions remain visibly different")

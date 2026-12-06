@@ -14,6 +14,7 @@ var heartbeat: AudioStreamPlayer
 var oar: AudioStreamPlayer
 var speech_age = 0.0
 var speaking = ""
+var voice_tail_left = 0.0
 var text = ""
 var scene = ""
 var focused = false
@@ -163,7 +164,7 @@ func cancel_preface():
 	_mix(.4)
 
 func _mix(seconds = 1.0, equal_power = false):
-	var duck = -3.0 if not speaking.is_empty() else 0.0
+	var duck = -3.0 if not speaking.is_empty() or voice_tail_left>0 else 0.0
 	var sea_gain = sea_level+duck if scene in ["tower","dawn","preface"] else -80.0
 	var wind_gain = wind_level+duck if scene in ["tower","preface"] else -80.0
 	if hush_left > 0: sea_gain = -22; wind_gain = -22
@@ -200,6 +201,7 @@ func say(id: String):
 	else: queue.append(id)
 
 func _start_voice(id: String):
+	voice_tail_left=0
 	speaking = id
 	text = voices.get(id,"")
 	speech_age = 0
@@ -212,13 +214,14 @@ func _voice_done():
 	if speaking.is_empty(): return
 	var id = speaking
 	speaking = ""
-	text = ""
+	voice_tail_left=.8
 	voice_finished.emit(id)
 	if not queue.is_empty(): _start_voice(queue.pop_front())
 	else: _mix(.5)
 
 func stop_speech():
 	queue.clear()
+	voice_tail_left=0
 	speech.stop()
 	speaking = ""
 	text = ""
@@ -295,6 +298,9 @@ func departure():
 
 func tick(delta: float):
 	clock += delta
+	if voice_tail_left>0:
+		voice_tail_left=maxf(0,voice_tail_left-delta)
+		if voice_tail_left==0:text="";_mix(.5)
 	for p in envelopes.keys():
 		if not is_instance_valid(p): envelopes.erase(p); continue
 		var e = envelopes[p]

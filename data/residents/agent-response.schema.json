@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Validated resident interaction response",
+  "type": "object",
+  "required": [
+    "run_id",
+    "event_id",
+    "resident_id",
+    "rev",
+    "speech",
+    "demeanor",
+    "mode",
+    "action_receipt",
+    "world"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 80
+    },
+    "event_id": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "resident_id": {
+      "enum": [
+        "chen",
+        "lin",
+        "granny",
+        "stone",
+        "lin-cheng",
+        "a-qing",
+        "xu",
+        "he",
+        "qiu",
+        "luo",
+        "hong",
+        "zhou",
+        "yue",
+        "deng",
+        "song",
+        "bao",
+        "fu",
+        "yan",
+        "yuan",
+        "tian"
+      ]
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "speech": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "demeanor": {
+      "enum": [
+        "working_calm",
+        "attentive_warm",
+        "guarded_cold",
+        "anxious_watchful",
+        "grieving_silent"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "offline"
+      ]
+    },
+    "action_receipt": {
+      "type": "object",
+      "required": [
+        "id",
+        "action",
+        "accepted"
+      ]
+    },
+    "world": {
+      "type": "object"
+    },
+    "bystander_reaction": {
+      "type": "object",
+      "required": [
+        "resident_id",
+        "aside"
+      ],
+      "properties": {
+        "resident_id": {
+          "type": "string"
+        },
+        "aside": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "authored",
+            "offline"
+          ]
+        }
+      }
+    },
+    "elapsed_ms": {
+      "type": "integer"
+    }
+  }
+}

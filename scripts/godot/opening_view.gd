@@ -26,7 +26,7 @@ var drum_wave: ColorRect
 var halo_light: ColorRect
 var title_light: ColorRect
 var dawn: ColorRect
-var movie: VideoStreamPlayer # Inert compatibility handle for the host pause modal.
+var movie: VideoStreamPlayer # Silent chapter insert, behind the current text/UI.
 var primary: Button
 var show_clock = false
 var remaining = 90.0
@@ -119,6 +119,9 @@ func setup(host: Node):
 	add_child(skip_button)
 	movie = VideoStreamPlayer.new()
 	add_child(movie)
+	move_child(movie,0)
+	movie.expand=true
+	movie.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	movie.hide()
 	reset()
 

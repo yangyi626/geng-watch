@@ -28,4 +28,4 @@ func go():
  o.sound.stop_speech();o.advance(5.4)
  check(o.step=="night_entry","spoken entry leaves time to read the complete introduction")
  print(JSON.stringify({"suite":"night-entry","checks":checks,"failures":failures,"passed":failures.is_empty()}))
- o.sound.shutdown();game.queue_free();await process_frame;quit(0 if failures.is_empty() else 1)
+ o.sound.shutdown();game._clear_opening();game.presentation.shutdown();game.audio.shutdown();game.queue_free();await process_frame;quit(0 if failures.is_empty() else 1)

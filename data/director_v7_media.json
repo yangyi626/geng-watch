@@ -840,6 +840,286 @@
       "loop": false,
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "hull_scrape_wood",
+      "file": "assets/audio/environment/hull_scrape_wood.wav",
+      "duration": 4.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "74b4f5a0393dc1880402b10beeb3b3e3f2cebbdbf709975963c854a6ba0880ac",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "cough_stifled",
+      "file": "assets/audio/environment/cough_stifled.wav",
+      "duration": 1.5,
+      "channels": 1,
+      "loop": false,
+      "sha256": "f027ff66bbcea12629350ab5ac459dbd972b30b9558ba4ab280c86f22cf54576",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "pebble_slip",
+      "file": "assets/audio/environment/pebble_slip.wav",
+      "duration": 2.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "2d7e4334ddab03c277801cb1840e713d356a511ef6be4f78d52b7e694e7e0821",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "shutter_latch",
+      "file": "assets/audio/environment/shutter_latch.wav",
+      "duration": 1.5,
+      "channels": 1,
+      "loop": false,
+      "sha256": "e5d56375a2c89b7bf34d7dd543db90ec5a213393675af275a1590c090204d7c3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "footsteps_soft",
+      "file": "assets/audio/environment/footsteps_soft.wav",
+      "duration": 4.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "cf98fd9b6e164adfe5d7e3e93f48e0d6c3984c99346852b80e48d729f3e47f78",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "lin_grinding",
+      "file": "assets/audio/environment/lin_grinding.wav",
+      "duration": 6.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "b04f1f6346a93ce34f76d586d6c25f2e490c71ea7de53c2e5542d6855ba9093a",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "net_pull",
+      "file": "assets/audio/environment/net_pull.wav",
+      "duration": 6.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "cf2cc402fc15470309a62455d8ca64c576c7ca317a9284d066f116707c5237a4",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "drawer",
+      "file": "assets/audio/environment/drawer.wav",
+      "duration": 5.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "2733838a94f68f3ce8d2e264644461adf19288fea66e08ba36823811b438d53b",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "plane_wood",
+      "file": "assets/audio/environment/plane_wood.wav",
+      "duration": 6.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "e2db07dc4cf40b64c403b53ba1b0b8f5e4f79a080e53836b8f2d56d90ee13f6a",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "crate_drag",
+      "file": "assets/audio/environment/crate_drag.wav",
+      "duration": 5.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "592c636d59f59a51643792879e5b7a7e0f0bd00a1c03537d54f3f36d5df62d38",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "loom",
+      "file": "assets/audio/environment/loom.wav",
+      "duration": 6.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "dade19fbccb74df04322b1adc14412abaee69ab0a851b7b525063b23b5ef22ee",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "page_turn",
+      "file": "assets/audio/environment/page_turn.wav",
+      "duration": 4.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "09d6807aafb8026b9791cc2f368958e154a618a3abc4ce3d9dfe863ab15eaea2",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "leaves",
+      "file": "assets/audio/environment/leaves.wav",
+      "duration": 4.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "8b7cf853b5c5c2fcf75198499716dee67355ea95c21cc1b6de3c245e5c329ad7",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "knife_grind",
+      "file": "assets/audio/environment/knife_grind.wav",
+      "duration": 6.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "231315c5fc724284bfd1395dacb04aa4485c9a05f51be86889cf77288bde8aed",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "abacus",
+      "file": "assets/audio/environment/abacus.wav",
+      "duration": 5.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "b102c4ef00806924cf067f2e6db0327536c7a0bc18b0275e639e3e4a6deae29d",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "charcoal_clink",
+      "file": "assets/audio/environment/charcoal_clink.wav",
+      "duration": 5.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "ea5ffabb40e0de628d79d971349bd027df1a5ae24daeda9de38e98b58b341a6e",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "cloth_rub",
+      "file": "assets/audio/environment/cloth_rub.wav",
+      "duration": 5.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "6c5c3697222349ccef21e079cb0f1b1c6c75385ec4dc7852722845789e6829d1",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "stove",
+      "file": "assets/audio/environment/stove.wav",
+      "duration": 6.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "35213c40ab28c6ffe431a9a9227a1812d155a458f4e041c6109857f0f3c50857",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "bucket_set",
+      "file": "assets/audio/environment/bucket_set.wav",
+      "duration": 5.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "3602ae420b29b7c1f6157db0d368d762248c345c698659661ae0b8ec7e33ca17",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "fish_slap",
+      "file": "assets/audio/environment/fish_slap.wav",
+      "duration": 4.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "870e240c266bf0513e65787f8ab4ea7a7f3e776d9919303f773860c3bcbf37da",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "scoop_rice",
+      "file": "assets/audio/environment/scoop_rice.wav",
+      "duration": 5.0,
+      "channels": 1,
+      "loop": false,
+      "sha256": "bbe01c2456e18ea5e01d29c92653ff6f0217c4791d3f6abe95b76d695befbe30",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "granny_water",
+      "file": "assets/audio/voices/granny_water.ogg",
+      "duration": 8.606395,
+      "channels": 1,
+      "loop": false,
+      "sha256": "778fc332df0519ff14f551bf42884405e5b7bb8d4752b5c4c8dd4ea6fe7ac45d",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "granny_net",
+      "file": "assets/audio/voices/granny_net.ogg",
+      "duration": 7.303515,
+      "channels": 1,
+      "loop": false,
+      "sha256": "f72ce04b27b8d22b4431fe7a8aa2c2982c38299ad07cb20a306c2f76805a3888",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "lin_lin_cheng",
+      "file": "assets/audio/voices/lin_lin_cheng.ogg",
+      "duration": 4.250045,
+      "channels": 1,
+      "loop": false,
+      "sha256": "b61ef189ca272d993b3b9eae14f7432543886015f5f6a0e0bc4a60e702840151",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "lin_soy",
+      "file": "assets/audio/voices/lin_soy.ogg",
+      "duration": 3.15161,
+      "channels": 1,
+      "loop": false,
+      "sha256": "8853320fa61f2bb47dc0b5c3fcca931948c9405bbbfa1b9961be258e21e3bdf9",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "stone_q1",
+      "file": "assets/audio/voices/stone_q1.ogg",
+      "duration": 1.3,
+      "channels": 1,
+      "loop": false,
+      "sha256": "933e4411e7b7028bfd6c510ba1ed9a67dc36b6b4c701dad3ec2b3a57a59c73d3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "stone_q3",
+      "file": "assets/audio/voices/stone_q3.ogg",
+      "duration": 2.600658,
+      "channels": 1,
+      "loop": false,
+      "sha256": "78f7376989046f68d57cdfde9f1a6b0ef850522bd081a461489e3b019cfcff06",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "bridge_sorrow",
+      "file": "assets/audio/music/bridge_sorrow.ogg",
+      "duration": 20.0,
+      "channels": 2,
+      "loop": false,
+      "sha256": "c6bd4db89f789b757eff923c77b380a6d4b29c0735a0a9b5bf0c378358f084b9",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     }
   ]
 }

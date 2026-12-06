@@ -1,12 +1,13 @@
 class_name WatchDirector
 extends WatchOpening
-## The uploaded full v7 script. Original art; character presence is audio only.
+## Nine authored watches with outcome-aware mornings and a separate resident world.
 
 const SAVE_FILE = "user://watch-director-v7.json"
 const LABELS = {"west":"◀ 西埠","sea":"▲ 海面","east":"▶ 东礁","town":"▼ 城里"}
 const NIGHT_WORDS = ["一","二","三","四","五","六","七","八","九"]
 const IDLE_THOUGHTS = [["陈伯的鼓槌还带着他掌心的温度。"],["潮声退了半寸。"],["灯芯结了一粒花。"],["更远处，风擦过礁石。手心有些凉。"],["更香烧过去一寸。"],["风停了一阵，又起来。"],["浪头越过礁沿，水声又近了一些。"],["什么都没有发生。","这也是守望的一种。"],["灯还在。你把掌心贴了一下鼓槌。"]]
 const SOUND_WORDS = {
+	"hull_scrape_wood":"木船底轻擦石桩","cough_stifled":"一声压住的轻咳","pebble_slip":"碎石滚落入水","shutter_latch":"木窗轻合落闩",
 	"oar_single":"湿木划水 · 慢而匀","oar_distant":"远处湿木划水","oar_tap":"远处另一道木声","oar_group":"几道橹声相叠 · 急而密",
 	"baby_cry":"断续婴啼","hush_voice":"有人低声哄着","dog_calm":"几声犬吠，停了一阵","dog_frantic":"急促连续的犬吠",
 	"night_heron":"一声夜鸟","seabird_flock":"几声参差的海鸟","footsteps_gravel":"砂石脚步","footsteps_running":"急促的脚步",
@@ -63,11 +64,18 @@ var seed_override = "" # Reproducible new-game seed, never a forced outcome.
 var presentation_ready = false
 var night_start_checkpoint = {}
 var direction_changes: Array = []
-var residents_service: DirectorResidents
 var generated_reactions: Array = []
 var morning_from = ""
 var night_entry_line = ""
 var night_entry_age = 0.0
+var resident_client: ResidentClient
+var street_view: ResidentStreetView
+var morning_street_done = false
+var morning_video_active = false
+var morning_video_skip = -1.0
+var morning_voice_queue: Array = []
+var stone_voice_gap = -1.0
+var morning_video_ending = false
 
 func setup(host: Node, boot = true, saved: Dictionary = {}):
 	game = host
@@ -82,10 +90,11 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	spec = JSON.parse_string(FileAccess.get_file_as_string("res://data/director_v7.json"))
 	media = JSON.parse_string(FileAccess.get_file_as_string("res://data/director_v7_media.json"))
 	nights = JSON.parse_string(FileAccess.get_file_as_string("res://data/director_nights.json"))
-	residents_service = DirectorResidents.new()
-	add_child(residents_service)
-	residents_service.resolved.connect(func(lines):
-		if step in ["morning","report"]: generated_reactions = lines)
+	resident_client = ResidentClient.new()
+	add_child(resident_client)
+	resident_client.answered.connect(func(response):
+		if response.has("stone_speech") and step=="stone" and response.get("night")==outcome.night and response.get("run_id")==ResidentState.identity(run):
+			view.lower.text="石头："+str(response.stone_speech))
 	ds = DirectorAudio.new()
 	sound = ds
 	add_child(sound)
@@ -93,6 +102,10 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	view = dv
 	add_child(view)
 	view.setup(self)
+	street_view = ResidentStreetView.new()
+	add_child(street_view)
+	street_view.setup(self,resident_client)
+
 	for entry in media.assets:
 		loading.append(entry)
 		ResourceLoader.load_threaded_request("res://"+entry.file)
@@ -107,6 +120,9 @@ func note(kind: String, value = ""):
 	journal.append({"at":sound.clock,"step":step,"night":run.get("night",0),"night_second":night_elapsed,"kind":kind,"value":value})
 
 func _enter(id: String):
+	if is_instance_valid(street_view) and id!="street": street_view.cancel_transition();street_view.stop_labor();street_view.hide()
+	if is_instance_valid(view) and is_instance_valid(view.movie):
+		view.movie.stop();view.movie.hide();morning_video_active=false;morning_video_skip=-1;morning_video_ending=false
 	super._enter(id)
 	if is_instance_valid(dv):
 		dv.main.visible_characters = -1
@@ -120,6 +136,7 @@ func _enter(id: String):
 func title():
 	if not load_done: return
 	_enter("title")
+	if is_instance_valid(resident_client):resident_client.shutdown()
 	run = {}
 	game.state = {}
 	shot("title",1.2)
@@ -161,7 +178,7 @@ func pause_menu():
 	game._button(game.overlay_body,"接着听",game._close_modal,true)
 	game._button(game.overlay_body,"声音与画面",settings)
 	game._button(game.overlay_body,"更簿  J",show_journal)
-	game._button(game.overlay_body,"街坊  L",game._show_roster)
+	game._button(game.overlay_body,"街坊  L",show_people)
 	game._button(game.overlay_body,"灯火集",show_collection)
 	if not export_record().is_empty(): game._button(game.overlay_body,"导出存档备份",game._export_save)
 	game._button(game.overlay_body,"导入存档备份",game._import_panel)
@@ -183,6 +200,12 @@ func show_journal():
 		game._text(game.overlay_body,report.body,21)
 		game._text(game.overlay_body,"信任 %d → %d（%+d）"%[report.trust_before,report.trust_after,report.delta],19,game.MUTED)
 		for person in report.lost: game._text(game.overlay_body,"失去："+person.name,20)
+
+func show_people():
+	if not run.is_empty():
+		if ResidentState.signature(resident_client.game_run.get("history",[]))!=ResidentState.signature(run.history) or resident_client.world.is_empty():resident_client.setup(run)
+		street_view.show_diary()
+	else:game._show_roster()
 
 func show_collection():
 	game._modal("collection","灯火集")
@@ -319,10 +342,22 @@ func _tick(delta: float):
 			var blend = clampf(age/WatchPresentation.SCENE_TRANSITION_SECONDS,0,1)
 			if morning_from == "result": view.blackness = 1-blend
 			elif morning_from == "sunrise": view.dawn_light = 1-blend
-			if age >= WatchPresentation.SCENE_TRANSITION_SECONDS+3: _report()
+			if morning_video_active:
+				view.movie.modulate.a = clampf(age/1.2,0,1)
+				if morning_video_skip>=0:
+					view.movie.modulate.a = maxf(0,1-(age-morning_video_skip)/.5)
+					if age-morning_video_skip>=.5: view.movie.stop();morning_video_active=false;view.movie.hide();_report()
+				elif age>=14.5 or not view.movie.is_playing() or (view.movie.get_stream_length()>0 and view.movie.stream_position>=view.movie.get_stream_length()-.5):
+					morning_video_skip=age
+					morning_video_ending=true
+			elif age >= WatchPresentation.SCENE_TRANSITION_SECONDS+3: _report()
 		"report": _report_tick()
 		"residents": _residents_tick()
-		"stone": pass
+		"stone":
+			if not sound.speaking.is_empty():view.card.hide();stone_voice_gap=-1
+			else:
+				if stone_voice_gap<0:stone_voice_gap=age
+				if age-stone_voice_gap>=.8:view.card.show()
 		"departure":
 			if once("steps",sound.duration("chen_morning1_leave")+.3): sound.departure()
 			if age >= sound.duration("chen_morning1_leave")+8.3: _next_gate()
@@ -464,7 +499,7 @@ func _night_tick(delta: float):
 	hover_age = hover_age+delta if not hover_direction.is_empty() else 0
 	if run.night>1 and not rescue and idle>=12 and not night_flags.has("idle-text"):
 		night_flags["idle-text"] = true
-		think(IDLE_THOUGHTS[clampi(int(run.night)-1,0,8)],"idle")
+		think(IDLE_THOUGHTS[clampi(int(run.night)-1,0,8)].duplicate(),"idle")
 	if run.night > 1 and not rescue and game.settings.doze:
 		drowsy = clampf((idle-15)/8,0,1)
 		dv.drowsiness = drowsy
@@ -708,6 +743,7 @@ func _well_choice():
 
 func choose_well(go: bool):
 	if step != "well_choice" or game.is_paused: return
+	if go and resources.has("bridge_sorrow"):ds.music_track("bridge_sorrow",-18,2)
 	well_decided = true
 	rescue = go
 	rescue_age = 0
@@ -732,6 +768,8 @@ func _rescue_tick():
 		if rescue_age >= item[0] and not night_flags.has(key):
 			night_flags[key] = true
 			sound.effect(item[1],item[2])
+	if rescue_age>=9.5+sound.duration("elder_cough")+1 and not night_flags.has("bridge-out"):
+		night_flags["bridge-out"]=true;sound.fade(sound.music,-80,2)
 	var lines = ["你跑下去了。","绳子。冷水。","她上来了。"]
 	var index = mini(2,int(rescue_age/4))
 	view.main.text = lines[index]
@@ -817,8 +855,9 @@ func _morning():
 	game.state = run
 	outcome = result.report
 	game.report = outcome
+	resident_client.setup(run)
 	generated_reactions.clear()
-	residents_service.request(run,outcome)
+	morning_street_done = false
 	_enter("morning")
 	# The outgoing night must keep its black/dawn veil while the paintings
 	# crossfade. Resetting that veil here exposed a one-frame night flash.
@@ -834,7 +873,23 @@ func _morning():
 	ledger_lines.clear()
 	for p in outcome.lost: ledger_lines.append("%s（第%s夜）"%[p.name,NIGHT_WORDS[outcome.night-1]])
 	if not missed_cue.is_empty(): ledger_lines.append("（那阵声音来的时候，你睡着了。）")
+	var video_path = _morning_video_path()
+	if video_path!="" and ResourceLoader.exists(video_path):
+		view.movie.stream=load(video_path)
+		view.movie.expand=true
+		view.movie.volume_db=-80
+		view.movie.size=get_viewport_rect().size
+		view.movie.position=Vector2.ZERO
+		view.movie.show();view.movie.play();morning_video_active=true
 	note("settlement",outcome)
+
+func _morning_video_path() -> String:
+	if outcome.night==1:return "res://assets/video/opening/morning_peace.ogv"
+	if not outcome.lost.is_empty():
+		var prior=run.history.filter(func(r):return r.night<outcome.night and not r.lost.is_empty())
+		if prior.is_empty():return "res://assets/video/breach.ogv"
+	if outcome.night==9 and run.history.all(func(r):return r.lost.is_empty()):return "res://assets/video/quiet.ogv"
+	return ""
 
 func _report():
 	_enter("report")
@@ -879,6 +934,13 @@ func _residents():
 	resident_last_age = 0
 	resident_waiting_voice = false
 	resident_voice_gap = -1
+	morning_voice_queue.clear()
+	if outcome.night==2 and DirectorRules.alive(run).any(func(p):return p.id=="granny"): morning_voice_queue.append("granny_water")
+	if outcome.night==4 and DirectorRules.alive(run).any(func(p):return p.id=="granny"): morning_voice_queue.append("granny_net")
+	# This recording says "last night's boat": it belongs immediately after
+	# the second watch, before the infant-cry watch can make "last night" false.
+	if outcome.night==2 and not outcome.alarm and DirectorRules.alive(run).any(func(p):return p.id=="lin-cheng") and DirectorRules.alive(run).any(func(p):return p.id=="lin"): morning_voice_queue.append("lin_lin_cheng")
+	if outcome.night>=4 and "lin_soy" not in run.get("heard_voices",[]) and resident_client.world.people.get("lin",{}).get("alive",false) and resident_client.world.people.lin.trust>=7:morning_voice_queue.append("lin_soy")
 	var n = outcome.night
 	if n == 4 and run.trust >= 40 and outcome.alarm: sound.say("chen_morning4")
 	if n == 5:
@@ -886,10 +948,18 @@ func _residents():
 		elif run.trust >= 60: sound.say("chen_morning5_good")
 	if n == 7 and run.trust >= 60 and outcome.alarm: sound.say("chen_morning7")
 	if n == 8 and run.history[6].alarm: sound.say("chen_morning8_oil")
+	if sound.speaking.is_empty() and not morning_voice_queue.is_empty():_say_morning_voice()
 	if not sound.speaking.is_empty():
 		resident_waiting_voice = true
 		view.card.hide()
 		view.main.text = ""
+
+func _say_morning_voice():
+	var voice=str(morning_voice_queue.pop_front())
+	var heard: Array=run.get("heard_voices",[])
+	if voice not in heard:heard.append(voice)
+	run["heard_voices"]=heard
+	sound.say(voice)
 
 func _resident_reactions() -> Array:
 	if not generated_reactions.is_empty(): return generated_reactions.duplicate()
@@ -935,6 +1005,8 @@ func _residents_tick():
 		resident_waiting_voice = false
 		resident_elapsed = 0
 		delta = 0
+	if not morning_voice_queue.is_empty():
+		_say_morning_voice();resident_waiting_voice=true;resident_voice_gap=-1;view.card.hide();return
 	view.card.show()
 	if resident_index >= resident_lines.size():
 		if outcome.night in [1,5,8] and not run.stone_closed and (outcome.night == 1 or (outcome.night == 5 and run.stone_progress == 1) or (outcome.night == 8 and run.stone_progress == 2)):
@@ -951,6 +1023,7 @@ func _residents_tick():
 
 func _stone():
 	_enter("stone")
+	stone_voice_gap=-1
 	view.ledger = true
 	view.card.show()
 	var items: Array
@@ -966,6 +1039,9 @@ func _stone():
 			items = [["把整段更鼓教给他",func(): stone_choice("teach")],["说自己还守得动",func(): stone_choice("close")]]
 	view.choices(items)
 	for b in view.actions.get_children(): b.add_theme_color_override("font_color",Color("d9c7a3"))
+	var voice={1:"stone_q1",8:"stone_q3"}.get(int(outcome.night),"")
+	if voice!="" and resources.has(voice):sound.say(voice);view.card.hide()
+	resident_client.request_stone()
 
 func stone_choice(id: String):
 	if step != "stone" or game.is_paused: return
@@ -977,10 +1053,24 @@ func stone_choice(id: String):
 	_after_morning()
 
 func _after_morning():
+	if not morning_street_done:
+		_enter("street")
+		view.main.text=""
+		view.blackness=0
+		if ResidentState.signature(resident_client.game_run.get("history",[]))!=ResidentState.signature(run.history) or resident_client.world.is_empty():resident_client.setup(run)
+		street_view.open()
+		return
 	if outcome.night == 1: _departure()
 	elif outcome.night == 8: _threshold()
 	elif outcome.night == 9: _end(DirectorRules.ending(run))
 	else: _next_gate()
+
+func finish_streets():
+	morning_street_done=true
+	street_view.stop_labor()
+	street_view.hide()
+	ResidentState.save_world(resident_client.world,run)
+	_after_morning()
 
 func _next_gate():
 	_enter("next_gate")
@@ -993,6 +1083,7 @@ func _next_gate():
 
 func _threshold():
 	_enter("threshold")
+	if resources.has("bridge_sorrow"):ds.music_track("bridge_sorrow",-20,2)
 	view.blackness = .65
 	sound.tower_levels(-18,-24,1.2)
 	checkpoint("threshold")
@@ -1074,6 +1165,7 @@ func checkpoint(reason = ""):
 	if run.is_empty() or run.finished or reason not in ["night-start","gate","threshold"]: return
 	var checkpoint_run = night_start_checkpoint if reason == "night-start" else run
 	var record = {"format":"geng-director","version":7,"state":checkpoint_run.duplicate(true),"gate":"threshold" if reason == "threshold" else "night"}
+	_attach_residents(record)
 	if not DirectorRules.valid(record.state): return
 	game.save_ok = WatchStore.atomic_json(SAVE_FILE,record)
 	if game.save_ok: save_count += 1
@@ -1113,12 +1205,24 @@ func export_record() -> Dictionary:
 	if run.is_empty() or run.finished: return load_director_save()
 	var state = night_start_checkpoint if step in ["night","night_entry","well_choice","result","sunrise"] and not night_start_checkpoint.is_empty() else run
 	var record = {"format":"geng-director","version":7,"state":state.duplicate(true),"gate":"threshold" if step=="threshold" else "night"}
+	_attach_residents(record)
 	return record if valid_record(record) else {}
+
+func _attach_residents(record: Dictionary):
+	if is_instance_valid(resident_client) and ResidentState.valid(resident_client.world,record.state) and ResidentState.signature(resident_client.world.history)==ResidentState.signature(record.state.history):
+		record["resident_world"]=resident_client.world.duplicate(true)
+
+func _restore_residents(record: Dictionary):
+	if ResidentState.valid(record.get("resident_world"),record.state) and ResidentState.signature(record.resident_world.history)==ResidentState.signature(record.state.history):
+		var restored: Dictionary=record.resident_world.duplicate(true)
+		restored["_restore_requested"]=true
+		ResidentState.save_world(restored,record.state)
 
 func import_record(record) -> bool:
 	if not valid_record(record): return false
 	var normalized = record.duplicate(true)
 	normalized.state = DirectorRules.normalize(record.state)
+	_restore_residents(normalized)
 	if not WatchStore.atomic_json(SAVE_FILE,normalized): return false
 	game._close_modal()
 	_resume(normalized)
@@ -1128,6 +1232,7 @@ func continue_saved():
 	var saved = load_director_save()
 	if saved.is_empty(): return
 	run = saved.state
+	_restore_residents(saved)
 	game.state = run
 	if saved.gate == "threshold": _threshold()
 	else: _enter_night()
@@ -1135,6 +1240,7 @@ func continue_saved():
 func _resume(saved: Dictionary):
 	if valid_record(saved):
 		run = DirectorRules.normalize(saved.state)
+		_restore_residents(saved)
 		game.state = run
 		if saved.gate == "threshold": _threshold()
 		else: _enter_night()
@@ -1154,7 +1260,11 @@ func input_event(event: InputEvent) -> bool:
 			game._notify("声音已关闭；按 M 恢复。" if game.settings.mute else "声音已恢复。")
 			return true
 		if key == KEY_J: show_journal(); return true
-		if key == KEY_L: game._show_roster(); return true
+		if key == KEY_L: show_people(); return true
+		if step=="street":
+			if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:street_view.change_street(str(ResidentState.profiles().streets[key-KEY_1].id));return true
+			if key==KEY_ENTER:street_view.leave();return true
+			if key==KEY_SPACE:return true
 		if key == KEY_SPACE and step == "handover" and stage == 3 and flags.has("scene_ready"):
 			strike()
 			return true
@@ -1192,6 +1302,9 @@ func can_advance_read() -> bool:
 
 func advance_read():
 	if not can_advance_read() or not read_pending.is_empty(): return
+	if step=="morning" and morning_video_active:
+		if morning_video_skip<0:morning_video_skip=age
+		return
 	read_pending = step
 	read_delay = maxf(.3,WatchPresentation.SCENE_TRANSITION_SECONDS-age if step=="morning" else .3)
 	sound.fade(sound.speech,-80,.3)
