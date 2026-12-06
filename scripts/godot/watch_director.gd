@@ -1051,7 +1051,7 @@ func _stone():
 			items = [["把整段更鼓教给他",func(): stone_choice("teach")],["说自己还守得动",func(): stone_choice("close")]]
 	view.choices(items)
 	for b in view.actions.get_children(): b.add_theme_color_override("font_color",Color("d9c7a3"))
-	var voice={1:"stone_q1",8:"stone_q3"}.get(int(outcome.night),"")
+	var voice={5:"stone_q1",8:"stone_q3"}.get(int(outcome.night),"")
 	if voice!="" and resources.has(voice):sound.say(voice);view.card.hide()
 	resident_client.request_stone()
 
