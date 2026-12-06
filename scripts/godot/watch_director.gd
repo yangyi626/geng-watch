@@ -1020,7 +1020,7 @@ func _morning_shift_text(o: Dictionary) -> String:
 	elif delta > 0: line = "街面上看你的眼神，比昨日稳了一些。"
 	elif delta < 0: line = "早市有人低声议论昨晚的鼓响，见你下来便住了口。" if alarmed else "你经过楼下，巷口的人把话收住了。"
 	else: line = "镇子照常生火做饭，没人提起昨晚的夜色。" if int(o.get("trust_after",50))>=60 else "巷子里各走各的路，没人抬头看鼓楼。"
-	if lost.is_empty(): return line+"\n"+("满镇的烟火都在。" if int(o.get("alive",20))==20 else "昨夜没有再添新熄的灯。")
+	if lost.is_empty(): return line+"\n"+("满镇的烟火都在。" if int(o.get("alive",20))==20 else "昨夜没有再熄一盏灯。")
 	var numbers = ["零","一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十"]
 	return line+"\n巷子里少了%s盏灯。"%numbers[clampi(lost.size(),0,20)]
 
