@@ -114,9 +114,10 @@ func leave():
 	director.sound.tower_levels(previous_tower_levels.x,previous_tower_levels.y,.65)
 	leave_tween=create_tween();leave_tween.tween_property(self,"modulate:a",0.0,.65)
 	leave_tween.tween_callback(func():
-		if visible and director.step=="street":hide();director.finish_streets())
+		if visible and director.step=="street":_clear_transition_frame();hide();director.finish_streets())
 func cancel_transition():
 	if leave_tween and leave_tween.is_valid():leave_tween.kill()
+	_clear_transition_frame()
 	leaving=false
 func change_street(id: String):
 	if not visible:return
