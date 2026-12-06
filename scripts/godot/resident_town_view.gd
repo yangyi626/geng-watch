@@ -38,8 +38,8 @@ func setup(host: Node,connection: ResidentClient):
 	map.street_selected.connect(func(id):leave_to(func():director.enter_town_street(id)))
 	journal_title=_label(25);add_child(journal_title)
 	select_list=OptionButton.new();select_list.set_meta("base_size",20);select_list.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));select_list.add_theme_font_size_override("font_size",20);add_child(select_list)
-	director.view.back_button(select_list,false)
-	_control_colors(select_list)
+	_paper_button(select_list)
+	select_list.add_theme_constant_override("modulate_arrow",1)
 	var popup=select_list.get_popup()
 	for state in ["font_color","font_hover_color","font_accelerator_color"]:popup.add_theme_color_override(state,Color("30271e"))
 	popup.add_theme_color_override("font_disabled_color",Color("615447"))
@@ -70,15 +70,14 @@ func setup(host: Node,connection: ResidentClient):
 func _label(font_size: int) -> Label:
 	var l=Label.new();l.set_meta("base_size",font_size);l.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));l.add_theme_font_size_override("font_size",font_size);l.add_theme_color_override("font_color",Color("49392a"));l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;l.mouse_filter=Control.MOUSE_FILTER_IGNORE;return l
 func _button(value: String,callback: Callable) -> Button:
-	var b=Button.new();b.text=value;b.set_meta("base_size",18);b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));b.add_theme_font_size_override("font_size",18);b.custom_minimum_size=Vector2(0,44)
-	director.view.back_button(b,false)
-	_control_colors(b)
+	var b=Button.new();b.text=value;b.set_meta("base_size",18);b.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));b.add_theme_font_size_override("font_size",18);b.custom_minimum_size=Vector2(0,44)
+	_paper_button(b)
 	b.pressed.connect(callback,CONNECT_DEFERRED);return b
-func _control_colors(b: Button):
-	# back_button supplies a dark plate on paper; cover its inherited focus
-	# text too, including OptionButton's closed state and disabled selections.
-	b.add_theme_color_override("font_focus_color",Color("efe6d4"))
-	b.add_theme_color_override("font_disabled_color",Color("bcb2a2"))
+func _paper_button(b: Button):
+	director.view.back_button(b)
+	b.add_theme_color_override("font_focus_color",Color("30271e"))
+	b.add_theme_color_override("font_hover_pressed_color",Color("30271e"))
+	b.add_theme_color_override("font_disabled_color",Color("615447"))
 func open():
 	cancel_transition();reading_today=false;show();modulate.a=0;last_world="";_refresh()
 	transition=create_tween();transition.tween_property(self,"modulate:a",1.0,.65)
