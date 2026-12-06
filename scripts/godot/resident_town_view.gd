@@ -17,6 +17,7 @@ var enter_button: Button
 var diary_button: Button
 var biography_button: Button
 var selected = "granny"
+var reading_today = false
 var poll_age = 0.0
 var transition: Tween
 var leaving = false
@@ -37,6 +38,7 @@ func setup(host: Node,connection: ResidentClient):
 	map.street_selected.connect(func(id):leave_to(func():director.enter_town_street(id)))
 	journal_title=_label(25);add_child(journal_title)
 	select_list=OptionButton.new();select_list.set_meta("base_size",20);select_list.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));select_list.add_theme_font_size_override("font_size",20);add_child(select_list)
+	director.view.back_button(select_list,false)
 	for p in profiles.people:select_list.add_item(p.name)
 	select_list.item_selected.connect(func(index):select_resident(str(profiles.people[index].id)))
 	notebook=ScrollContainer.new();notebook.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;add_child(notebook)
@@ -44,7 +46,7 @@ func setup(host: Node,connection: ResidentClient):
 	journal.add_theme_font_override("normal_font",load("res://assets/fonts/NotoSerifSC.ttf"));journal.add_theme_color_override("default_color",Color("49392a"));journal.size_flags_horizontal=Control.SIZE_EXPAND_FILL;notebook.add_child(journal)
 	actions=VBoxContainer.new();actions.add_theme_constant_override("separation",4);add_child(actions)
 	enter_button=_button("去他的街巷",func():leave_to(func():director.enter_town_street(people[selected].street_id)));actions.add_child(enter_button)
-	diary_button=_button("翻今晨新页",request_diary);actions.add_child(diary_button)
+	diary_button=_button("翻今晨新页",_turn_page);actions.add_child(diary_button)
 	biography_button=_button("九夜小传",func():
 		if biographies.has(selected):_journal()
 		else:client.biography(selected));actions.add_child(biography_button)
@@ -62,9 +64,10 @@ func _label(font_size: int) -> Label:
 	var l=Label.new();l.set_meta("base_size",font_size);l.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));l.add_theme_font_size_override("font_size",font_size);l.add_theme_color_override("font_color",Color("49392a"));l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;l.mouse_filter=Control.MOUSE_FILTER_IGNORE;return l
 func _button(value: String,callback: Callable) -> Button:
 	var b=Button.new();b.text=value;b.set_meta("base_size",18);b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));b.add_theme_font_size_override("font_size",18);b.custom_minimum_size=Vector2(0,44)
+	director.view.back_button(b,false)
 	b.pressed.connect(callback,CONNECT_DEFERRED);return b
 func open():
-	cancel_transition();show();modulate.a=0;last_world="";_refresh()
+	cancel_transition();reading_today=false;show();modulate.a=0;last_world="";_refresh()
 	transition=create_tween();transition.tween_property(self,"modulate:a",1.0,.65)
 func cancel_transition():
 	if transition and transition.is_valid():transition.kill()
@@ -76,10 +79,17 @@ func leave_to(callback: Callable):
 	transition.tween_callback(func():hide();leaving=false;callback.call())
 func select_resident(id: String):
 	if not people.has(id) or leaving:return
-	selected=id;notebook.scroll_vertical=0;_journal();request_diary()
+	selected=id;reading_today=false;notebook.scroll_vertical=0;_journal();request_diary()
+func _turn_page():
+	reading_today=not reading_today
+	notebook.scroll_vertical=0
+	_journal()
+	if reading_today:request_diary()
 func request_diary():
-	if selected in client.world.get("people",{}) and client.world.people[selected].get("alive",false) and client.has_method("request_diary"):
-		client.call("request_diary",selected)
+	if not client.world.get("people",{}).get(selected,{}).get("alive",false):return
+	for page in client.world.get("diaries",{}).get(selected,[]):
+		if page.get("night") == client.world.night:return
+	client.request_diary(selected)
 func _refresh():
 	if client.world.is_empty():return
 	var key=str(client.world.get("run_id",""))+"|"+str(client.world.get("epoch",""))+"|"+ResidentState.signature(client.world.get("history",[]))
@@ -100,16 +110,27 @@ func _journal():
 	for i in range(profiles.people.size()):
 		if profiles.people[i].id==selected:select_list.select(i);break
 	var state: Dictionary=client.world.people.get(selected,{})
+	var pages: Array=client.world.get("diaries",{}).get(selected,[])
+	var status=str(client.world.get("diary_status",{}).get(selected,""))
+	diary_button.text="返回个人手札" if reading_today else "翻今晨新页"
+	diary_button.disabled=not reading_today and not state.get("alive",false)
+	biography_button.visible=not reading_today and int(client.world.get("night",0))>=9
+	if reading_today:
+		journal_title.text=people[selected].name+" · 今晨新页"
+		for page in pages:
+			if page.get("night")==client.world.night:
+				journal.text=_page_text(page)
+				return
+		if status in ["failed","unknown_after_restart"]:journal.text="今晨没有收到新页，旧页仍收在手札里。"
+		elif not client.live or client.world.get("offline_mode",false):journal.text="今晨的新页尚未收到。离线时仍可翻阅已收录的手札。"
+		else:journal.text="今晨的新页还在写，写好后会显示在这里。"
+		return
 	journal_title.text=people[selected].name+" · "+("个人手札" if state.get("alive",false) else "留下的旧页")
 	var paragraphs=[]
 	paragraphs.append(map._observable(state))
-	var pages: Array=client.world.get("diaries",{}).get(selected,[])
 	for page in pages:
-		var date="无日期的旧页" if page.get("night")==null else "第"+ResidentStreetView.night_word(page.night)+"夜记"
-		var origin="在线生成" if page.get("mode","")=="live" else ("生前留字（在线生成）" if page.get("mode","")=="live-pre-event-fragment" else "既有离线旧页" if page.get("night")==null else "校对片段")
-		paragraphs.append(date+" · "+origin+"\n"+str(page.get("text","")))
+		paragraphs.append(_page_text(page))
 	if pages.is_empty():paragraphs.append("这一天，没有新留下的字。")
-	var status=str(client.world.get("diary_status",{}).get(selected,""))
 	if status in ["queued","submitted"]:paragraphs.append("今晨的新页还在写，旧页仍可翻阅。")
 	elif status in ["failed","unknown_after_restart"]:paragraphs.append("今晨没有收到新页，保留先前的字。")
 	paragraphs.append("他所知道的消息")
@@ -129,8 +150,10 @@ func _journal():
 	if not records.is_empty():paragraphs.append("已经发生的往来\n"+"\n\n".join(records))
 	if biographies.has(selected):paragraphs.append("九夜小传\n"+str(biographies[selected]))
 	journal.text="\n\n".join(paragraphs)
-	diary_button.disabled=not state.get("alive",false)
-	biography_button.visible=int(client.world.get("night",0))>=9
+func _page_text(page: Dictionary) -> String:
+	var date="无日期的旧页" if page.get("night")==null else "第"+ResidentStreetView.night_word(page.night)+"夜记"
+	var origin="在线生成" if page.get("mode","")=="live" else ("生前留字（在线生成）" if page.get("mode","")=="live-pre-event-fragment" else "既有离线旧页" if page.get("night")==null else "校对片段")
+	return date+" · "+origin+"\n"+str(page.get("text",""))
 func _process(delta):
 	if not visible:return
 	var s=get_viewport_rect().size;size=s
