@@ -17,6 +17,7 @@ var torches: GPUParticles2D
 var night_tint = Color.TRANSPARENT
 var moon_glow = 0.0
 var drowsiness = 0.0
+var alarm_village: TextureRect
 
 func setup(host: Node):
 	super.setup(host)
@@ -87,6 +88,17 @@ func setup(host: Node):
 	texture.gradient.colors = PackedColorArray([Color(1,.65,.24,.75),Color(1,.4,.12,0)])
 	torches.texture = texture
 	add_child(torches)
+	alarm_village = TextureRect.new()
+	alarm_village.texture = load("res://assets/art/village_dawn.jpg")
+	alarm_village.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	alarm_village.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVER
+	alarm_village.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var alarm_material = ShaderMaterial.new()
+	alarm_material.shader = load("res://shaders/alarm_village.gdshader")
+	alarm_village.material = alarm_material
+	add_child(alarm_village)
+	move_child(alarm_village,1) # Above the black veil, below all text and controls.
+	alarm_village.hide()
 
 func reset():
 	super.reset()
@@ -100,6 +112,7 @@ func reset():
 	for letter in glyphs: letter.hide()
 	if is_instance_valid(torches): torches.emitting = false; torches.hide()
 	night_tint = Color.TRANSPARENT
+	if is_instance_valid(alarm_village):alarm_village.hide()
 	moon_glow = 0
 	drowsiness = 0
 
@@ -107,6 +120,7 @@ func layout():
 	super.layout()
 	if not is_instance_valid(wash): return
 	var s = get_viewport_rect().size
+	if is_instance_valid(alarm_village):alarm_village.size=s
 	mallet_layer.size = s
 	mallet_layer.visible = director.step in ["trial_result","result"] and clock-ripple_at>=0 and clock-ripple_at<.7
 	mallet_layer.queue_redraw()
