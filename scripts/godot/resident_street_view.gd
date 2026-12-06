@@ -46,6 +46,7 @@ var scene_layout=ResidentSceneLayout.new()
 var hovered=""
 var name_label: Label
 var leave_tween: Tween
+var social_view: ResidentSocialView
 const PROP_FILES = {"medicine_package":"medicine","charcoal_gift":"charcoal","warm_bowl":"bowl_warm","cold_bowl":"bowl_cold","fresh_fish":"fish","folded_note":"note","gardenias":"flower","drum_wedge":"wedge"}
 func setup(host: Node,connection: ResidentClient):
 	director=host;client=connection;data=ResidentState.profiles()
@@ -62,6 +63,7 @@ func setup(host: Node,connection: ResidentClient):
 	for st in data.streets:
 		var id=str(st.id)
 		var b=_button(st.name,func():change_street(id));top.add_child(b)
+	top.add_child(_button("全镇",_show_town))
 	top.add_child(_button("街坊日记",show_diary))
 	top.add_child(_button("歇息 · 备更",leave))
 	dialogue=_label(26);aside=_label(21);footer=_label(17)
@@ -70,17 +72,38 @@ func setup(host: Node,connection: ResidentClient):
 	for l in [dialogue,aside]:l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	footer.modulate.a=.65
 	menu_panel=ColorRect.new();menu_panel.color=Color(0,0,0,.58);menu_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(menu_panel);move_child(menu_panel,0)
+	social_view=ResidentSocialView.new();add_child(social_view);social_view.setup(self)
+	social_view.z_index=1
 	hide()
 func _label(size: int) -> Label:
 	var l=Label.new();l.set_meta("base_size",size);l.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));l.add_theme_font_size_override("font_size",size);l.add_theme_color_override("font_color",Color("e8dfcc"));l.add_theme_color_override("font_shadow_color",Color(0,0,0,.9));l.add_theme_constant_override("shadow_offset_x",1);l.add_theme_constant_override("shadow_offset_y",2);l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;l.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(l);return l
 func _button(label: String,callback: Callable) -> Button:
 	var b=Button.new();b.text=label;b.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));b.add_theme_font_size_override("font_size",19);b.add_theme_color_override("font_color",Color("e5d3ac"));b.pressed.connect(callback);return b
 func open():
+	open_street("jing")
+func _show_town():
+	if director.has_method("show_town"):director.show_town()
+	else:show_diary() # Keep the entry valid before the dependent overview PR.
+func open_from_town(id: String):
+	open_street(id)
+func hide_for_town():
+	cancel_transition()
+	if is_instance_valid(social_view):social_view.cancel()
+	waiting=false;selected="";dialogue.text="";aside.text="";bystander={}
+	stop_labor()
+	director.sound.tower_levels(previous_tower_levels.x,previous_tower_levels.y,.65)
+	hide()
+func open_street(id: String):
+	# Independent navigation entry for the town overview. It selects a place,
+	# not a simulated walk or a new world event.
+	if not data.streets.any(func(st):return st.id==id):return
+	if visible:change_street(id);return
 	previous_tower_levels = Vector2(director.sound.sea_level,director.sound.wind_level)
-	show();entry_age=0;modulate.a=0;leaving=false;visits=0;selected="";waiting=false;dialogue.text="";aside.text="";fade_age=0;old_street=null;change_street("jing")
+	show();entry_age=0;modulate.a=0;leaving=false;visits=0;selected="";waiting=false;dialogue.text="";aside.text="";fade_age=0;old_street=null;change_street(id)
 func leave():
 	if not visible or leaving:return
 	leaving=true;waiting=false;selected="";stop_labor();client.shutdown()
+	if is_instance_valid(social_view):social_view.cancel()
 	director.sound.tower_levels(previous_tower_levels.x,previous_tower_levels.y,.65)
 	leave_tween=create_tween();leave_tween.tween_property(self,"modulate:a",0.0,.65)
 	leave_tween.tween_callback(func():
@@ -90,6 +113,8 @@ func cancel_transition():
 	leaving=false
 func change_street(id: String):
 	if not visible:return
+	if not data.streets.any(func(st):return st.id==id):return
+	if is_instance_valid(social_view):social_view.cancel()
 	old_street=_texture("res://assets/art/streets/"+street+"_peace.jpg") if visits>0 else null
 	fade_age=0
 	# The active interaction may already be billed. Let it finish, then the
@@ -166,12 +191,14 @@ func _grief_pause(id: String) -> bool:
 	var reaction: Dictionary=client.world.people.get(id,{}).get("reaction",{})
 	return reaction.get("gesture","")=="quiet_pause" and fmod(elapsed,12)<3
 func _stopped(id: String) -> bool:
+	if is_instance_valid(social_view) and social_view.listens(id):return true
 	var mood=str(client.world.people.get(id,{}).get("demeanor","working_calm"))
 	return _grief_pause(id) or _arrival_frame(id)>=0 or (selected==id and _reply_pose_active() and mood!="guarded_cold" and known_before)
 func _reply_pose_active() -> bool:
 	return waiting or reply_age<(REPLY_HOLD if director.game.settings.reduced_motion else RETURN_END)
 func select_person(id: String):
 	if waiting or client.busy or not client.world.people.get(id,{}).get("alive",false):return
+	if is_instance_valid(social_view):social_view.interrupt()
 	selected=id;waiting=true;talk_age=0;reply_age=0;dialogue.text="";aside.text="";bystander={}
 	var mood=str(client.world.people[id].demeanor)
 	known_before=client.world.people[id].get("demeanor_known",false)
@@ -193,6 +220,18 @@ func show_diary():
 	director.game._modal("resident-diary","街坊 · 灯火与旧事")
 	var body=director.game.overlay_body
 	biography_labels.clear()
+	var scenes: Array=client.world.get("social_archive",client.world.get("social_scenes",[])).duplicate(true)
+	for record in client.social_records:
+		if not scenes.any(func(item):return item.get("id")==record.get("id")):scenes.append(record)
+	if not scenes.is_empty():
+		director.game._text(body,"街边听闻",27,director.game.GOLD)
+		for event in scenes:
+			if not event is Dictionary or not event.get("lines") is Array:continue
+			var source="联网生成的交谈" if event.get("mode")=="live" else "离线预写的街坊片段"
+			director.game._text(body,source+" · "+str(event.get("source","同处一地的交谈")),18,director.game.MUTED)
+			for line in event.lines:
+				if line is Dictionary and people.has(line.get("resident_id")):
+					director.game._text(body,people[line.resident_id].name+"："+str(line.get("speech","")),20)
 	var atlas=ResidentLanternMap.new();atlas.setup(data,client.world);body.add_child(atlas)
 	for st in data.streets:
 		director.game._text(body,st.name,27,director.game.GOLD)
@@ -261,15 +300,24 @@ func _process(delta):
 	if not waiting and not bystander.is_empty() and reply_age>maxf(2.5,dialogue.text.length()/7.0)+.8:
 		var id=str(bystander.get("resident_id",""))
 		if people.has(id) and client.world.people[id].alive:aside.text=people[id].name+"："+str(bystander.get("aside",""))
+	if not waiting and selected!="":
+		var reply_hold=maxf(7,float(dialogue.text.length())/5+float(aside.text.length())/5+2)
+		if reply_age>reply_hold:
+			dialogue.modulate.a=1-clampf((reply_age-reply_hold)/.6,0,1)
+			aside.modulate.a=dialogue.modulate.a
+			if reply_age>=reply_hold+.6:selected="";dialogue.text="";aside.text="";bystander={};aside.modulate.a=1
 	for id in labor:
 		var p: AudioStreamPlayer=labor[id];var st: Dictionary=client.world.people[id]
 		var closed=st.get("window","open")=="closed";var half=st.get("window","open")=="half"
 		var volume=(-18 if closed else (-15 if half else -12))+float(st.get("labor_gain",0.0))
-		p.volume_db=move_toward(p.volume_db,volume,delta*35)
+		var social_stop=is_instance_valid(social_view) and social_view.listens(id)
+		p.volume_db=move_toward(p.volume_db,-80 if social_stop else volume,delta*(180 if social_stop else 35))
 		p.pitch_scale=float(st.get("labor_rate",1.0))
 		var f=AudioServer.get_bus_effect(AudioServer.get_bus_index(p.bus),0)
 		f.cutoff_hz=move_toward(f.cutoff_hz,1500 if closed else (5000 if half else 20000),delta*50000)
-		if _stopped(id):p.stop()
+		if social_stop:
+			if p.volume_db<=-60:p.stop()
+		elif _stopped(id):p.stop()
 		elif not p.playing:p.play()
 	queue_redraw()
 func _position(p: Dictionary,s: Vector2) -> Vector2:
@@ -290,6 +338,7 @@ func _actor_frame(id: String) -> int:
 	if id==selected and mood!="guarded_cold" and _reply_pose_active():frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<REPLY_HOLD else mini(15,11+int((reply_age-REPLY_HOLD)*4)))
 	if bystander.get("resident_id")==id and aside.text!="":frame=8
 	if director.game.settings.reduced_motion:frame=8 if (id==selected and mood!="guarded_cold" and _reply_pose_active()) or _arrival_frame(id)>=0 else (11 if _grief_pause(id) else 0)
+	if id!=selected and is_instance_valid(social_view) and social_view.listens(id):frame=social_view.pose_frame(id)
 	return frame
 func _paint_actor(id: String,tex: Texture2D,parts: Array):
 	var rect=scene_layout.rectangle(id)
