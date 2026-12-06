@@ -215,6 +215,11 @@ class SocialWorld:
         from .service import Invalid, DEMEANORS, text
         # Older sidecars need none of these optional fields. Rebuild evidence
         # from reports and validated saved utterances, never private client data.
+        death_dates = {}
+        for report in w["game"]["history"]:
+            for dead in report["lost"]:
+                death_dates.setdefault(dead["id"], int(report["night"]))
+        restored_notes = {}
         scenes = cached.get("social_archive", cached.get("social_scenes", []))
         if not isinstance(scenes, list) or len(scenes) > 36:
             raise Invalid("cache social scenes")
@@ -238,8 +243,12 @@ class SocialWorld:
                 lines.append({"resident_id": id, "speech": text(line.get("speech"), 40), "demeanor": line["demeanor"]})
             if not all(isinstance(item.get(k), str) for k in ["source", "mode"]):
                 raise Invalid("cache social metadata")
-            if any(any(dead.get("id") == id for report in w["game"]["history"]
-                       if report["night"] <= night for dead in report["lost"]) for id in pair["speakers"]):
+            if any((id in death_dates and death_dates[id] <= night)
+                   or (not w["people"][id]["alive"] and id not in death_dates)
+                   for id in pair["speakers"]):
+                # This is an after-night morning: someone lost that same night
+                # already cannot participate. Unknown death timing is not proof
+                # that a currently deceased person was alive for an old scene.
                 raise Invalid("cache social deceased speaker")
             scene = {**{k: copy.deepcopy(item[k]) for k in SCENE_FIELDS}, "epoch": w["epoch"], "night": night, "status": "pending", "source": "同处一地的交谈"}
             w.setdefault("social_scenes", {})[scene["id"]] = scene
@@ -257,16 +266,40 @@ class SocialWorld:
                         "known": {id: {"via": id, "night": night, "hop": 0} for id in pair["speakers"]}})
                     for i, id in enumerate(pair["speakers"]):
                         other = lines[1-i]
-                        w["people"][id]["memory"].append(
-                            f'第{night}晨，{PEOPLE[other["resident_id"]]["name"]}说：“{other["speech"]}”')
+                        note = f'第{night}晨，{PEOPLE[other["resident_id"]]["name"]}说：“{other["speech"]}”'
+                        w["people"][id]["memory"].append(note)
+                        restored_notes.setdefault(id, {})[scene["id"]] = (night, note)
         for morning in range(1, int(max(w["completed_reports"], default=0))+1):
             self._propagate(w, morning)
         for id, person in w["people"].items():
-            if not person["alive"] and person.get("last_alive_snapshot"):
-                # Restored old exchanges predate the death boundary; do not
-                # lose that person's last witnessed/heard words on import.
-                person["last_alive_snapshot"]["local_evidence"] = self.local(w, id)["local_evidence"]
-                person["last_alive_snapshot"]["committed_memory"] = person["memory"][-3:]
+            snapshot = person.get("last_alive_snapshot")
+            death_night = death_dates.get(id)
+            if person["alive"] or not snapshot or death_night is None:
+                continue
+            # Extend the actual pre-death snapshot only with archived exchanges
+            # witnessed/heard before death. Never replace it with today's local
+            # projection or today's committed-memory tail.
+            evidence = {e["id"]: copy.deepcopy(e)
+                        for e in snapshot.get("local_evidence", [])
+                        if e.get("night", death_night) < death_night
+                        and e.get("heard_night", e.get("night", death_night)) < death_night}
+            for event in w["events"]:
+                route = event.get("known", {}).get(id)
+                if (event["kind"] != "neighbor_exchange" or not route
+                        or event["night"] >= death_night or route["night"] >= death_night):
+                    continue
+                item = {k: copy.deepcopy(event[k]) for k in SAFE_EVIDENCE if k in event}
+                if route["hop"]:
+                    item.update(original_kind=event["kind"], kind="street_gossip",
+                                heard_from=route["via"], heard_night=route["night"])
+                evidence[event["id"]] = item
+            snapshot["local_evidence"] = sorted(evidence.values(),
+                key=lambda e: (e.get("heard_night", e["night"]), e["id"]))[-12:]
+            notes = list(snapshot.get("committed_memory", []))
+            for night, note in sorted(restored_notes.get(id, {}).values()):
+                if night < death_night and note not in notes:
+                    notes.append(note)
+            snapshot["committed_memory"] = notes[-3:]
         statuses = cached.get("diary_status", {})
         if not isinstance(statuses, dict):
             raise Invalid("cache diary status")

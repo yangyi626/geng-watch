@@ -8,7 +8,7 @@
 - `social_scenes`：当前晨已提交且双方仍存活的场景。每街至多一项，稳定ID为`social:<night>:<street>`。字段`id,night,street,speakers,status,mode,cause,source,lines`；status仅ready，mode仅live/authored，每句`resident_id,speech,demeanor`。
 - `knowledge`：按居民分组，只含其本地已知的安全证据字段（id/kind/original_kind/night/subject/street/summary/source/heard_from/heard_night）。死者使用生前最后的证据快照；不外发private_memory、prompt、关系秘密或未公开的守夜操作。
 - `provenance`：既有真实事件的安全投影。id/night/kind/summary/street/source/subject/known；known按居民给出via/night/hop。社会交流的summary仅记录“某人说过”，不证明所说的死亡/归来/送物已发生。每晨冻结来源，只沿关系边前进一步。
-- `social_archive`（可选，新增并已与前端/总览协调）：全部已提交场景的安全原话，同场景字段，最多36项，用于sidecar保留过去双方记忆。导入后以authored标记（当前服务无法验证旧供应商收据），不重新生成或声称live。老sidecar缺省空数组。
+- `social_archive`（可选，新增并已与前端/总览协调）：全部已提交场景的安全原话，同场景字段，最多36项，用于sidecar保留过去双方记忆。导入后以authored标记（当前服务无法验证旧供应商收据），不重新生成或声称live。老sidecar缺省空数组。恢复前按报告中的死亡日期检查双方在该晨仍活着，当夜已失去的人不能出现在翌晨交流；死者最后证据只追加死亡前已知的归档发言，保留原生前快照，不用当前晨的知识/记忆覆盖。
 - `diary_status`（可选）：按居民给出queued/submitted/completed/failed/unknown_after_restart/discarded_superseded，描述本晨生成状态，不替代日记正文的mode来源。已提交而不确定的页不自动重发。
 
 fixture在同目录`social-fixture.json`，是纯静态协议示例，不能当成真实供应商输出。
