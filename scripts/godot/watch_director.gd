@@ -901,12 +901,17 @@ func _report():
 	view.ledger = true
 	view.card.show()
 	view.set_text_size(view.main,25)
-	if outcome.night == 1: sound.say("chen_morning1_a" if alarm else "chen_morning1_b")
+	if outcome.night == 1: sound.say("chen_morning1_a" if outcome.alarm else "chen_morning1_b")
 	_report_tick()
+
+func _report_summary_time() -> float:
+	if outcome.night != 1: return 7.0
+	var voice = "chen_morning1_a" if outcome.alarm else "chen_morning1_b"
+	return maxf(7,sound.duration(voice)+1)
 
 func _report_tick():
 	var prefix = "第%s夜 · %s\n\n" % [NIGHT_WORDS[outcome.night-1],outcome.title]
-	var summary_time = maxf(7,sound.duration("chen_morning1_a")+1 if outcome.night == 1 else 7)
+	var summary_time = _report_summary_time()
 	if age < summary_time:
 		view.text(prefix+outcome.body+"\n\n"+_morning_shift_text(outcome))
 	else:
@@ -1328,7 +1333,7 @@ func _advance_read_step():
 		"result": _morning()
 		"morning": _report()
 		"report":
-			var summary_time = maxf(7,sound.duration("chen_morning1_a")+1 if outcome.night==1 else 7)
+			var summary_time = _report_summary_time()
 			if not ledger_lines.is_empty() and age < summary_time: age = summary_time+ledger_lines.size()*1.5
 			else: _residents()
 		"residents":
