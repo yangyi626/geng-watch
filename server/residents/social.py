@@ -258,6 +258,12 @@ class SocialWorld:
                             f'第{night}晨，{PEOPLE[other["resident_id"]]["name"]}说：“{other["speech"]}”')
         for morning in range(1, max(w["completed_reports"], default=0)+1):
             self._propagate(w, morning)
+        for id, person in w["people"].items():
+            if not person["alive"] and person.get("last_alive_snapshot"):
+                # Restored old exchanges predate the death boundary; do not
+                # lose that person's last witnessed/heard words on import.
+                person["last_alive_snapshot"]["local_evidence"] = self.local(w, id)["local_evidence"]
+                person["last_alive_snapshot"]["committed_memory"] = person["memory"][-3:]
         statuses = cached.get("diary_status", {})
         if not isinstance(statuses, dict):
             raise Invalid("cache diary status")
