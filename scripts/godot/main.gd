@@ -1125,7 +1125,7 @@ func _import_panel():
 			return
 		var data = JSON.parse_string(edit.text)
 		if opening is WatchDirector:
-			if opening.import_record(data): _notify("已恢复V7守夜进度；从本夜开头继续。")
+			if opening.import_record(data): _notify("已恢复守夜进度；从本夜开头继续。")
 			else: _notify("备份格式或进度不完整，未替换当前存档。")
 			return
 		if not WatchStore.validate_session(data):

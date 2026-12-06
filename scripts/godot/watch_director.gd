@@ -247,7 +247,7 @@ func settings():
 		toggle.toggled.connect(func(value): game.settings[setting]=value; game._apply_settings())
 		game.overlay_body.add_child(toggle)
 	game._button(game.overlay_body,"试听当前海浪",ds.preview_sea)
-	game._button(game.overlay_body,"导入V7存档备份",game._import_panel)
+	game._button(game.overlay_body,"导入存档备份",game._import_panel)
 	game._text(game.overlay_body,"试听使用当前海浪的音源、声层音量和遮挡。聆听阶段不播放背景音乐。",18,game.MUTED)
 
 func new_opening():
