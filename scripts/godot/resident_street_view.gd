@@ -3,6 +3,10 @@ extends Control
 ## A living street is a composed 2D scene, with no people baked into its plate.
 const REPLY_HOLD = 4.0
 const RETURN_END = 5.25 # Five return frames (11–15), at four frames per second.
+const NIGHT_WORDS = ["一","二","三","四","五","六","七","八","九"]
+static func night_word(value) -> String:
+	var number = int(value)
+	return NIGHT_WORDS[number-1] if number>=1 and number<=NIGHT_WORDS.size() else "未记"
 var director: Node
 var client: ResidentClient
 var data: Dictionary
@@ -123,7 +127,7 @@ func _rebuild():
 		add_child(b);controls.append(b)
 		if alive:_start_labor(id)
 		elif labor.has(id):labor[id].stop();labor[id].queue_free();labor.erase(id)
-	footer.text="清晨 · "+str(client.world.night)+"　　"+("晨光渐明，歇息后再上鼓楼。" if visits>=4 else "循着熟悉的声响，走近一些。")
+	footer.text="第"+night_word(client.world.night)+"夜之后的清晨　　"+("晨光渐明，歇息后再上鼓楼。" if visits>=4 else "循着熟悉的声响，走近一些。")
 func _start_labor(id: String):
 	if labor.has(id):return
 	var sound=str(people[id].sound)
@@ -181,7 +185,7 @@ func show_diary():
 				var picture=TextureRect.new();picture.texture=cover;picture.custom_minimum_size=Vector2(96,96);picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;body.add_child(picture)
 			director.game._text(body,p.name+("" if alive else " · 灯已熄"),23)
 			for entry in client.world.diaries.get(p.id,[]):
-				director.game._text(body,"旧页 · "+entry.text if entry.get("night")==null else "第%d夜 · %s"%[entry.night,entry.text],19,director.game.MUTED)
+				director.game._text(body,"旧页 · "+entry.text if entry.get("night")==null else "第%s夜 · %s"%[night_word(entry.night),entry.text],19,director.game.MUTED)
 			if alive and client.world.night>0 and not client.world.diaries.get(p.id,[]).any(func(entry):return entry.get("night")==client.world.night):
 				director.game._text(body,"（这一天，%s没有留下字。）"%p.name,19,director.game.MUTED)
 			var id=str(p.id)
@@ -189,7 +193,7 @@ func show_diary():
 			if client.world.night>=9:director.game._button(body,"翻阅"+p.name+"的九夜小传",func():client.biography(id))
 	for t in client.world.transfers:
 		if t.stage=="placed" and t["from"] in people and t.to in people:
-			director.game._text(body,"初%s晨 · %s留给%s一份%s"%[str(t.created_night),people[t["from"]].name,people[t.to].name,{"medicine_package":"草药","fresh_fish":"鲜鱼","charcoal_gift":"炭"}.get(t.prop,"东西")],19)
+			director.game._text(body,"第%s夜后 · %s留给%s一份%s"%[night_word(t.created_night),people[t["from"]].name,people[t.to].name,{"medicine_package":"草药","fresh_fish":"鲜鱼","charcoal_gift":"炭"}.get(t.prop,"东西")],19)
 func _process(delta):
 	if not visible or client.world.is_empty():return
 	if director.game.is_paused:
