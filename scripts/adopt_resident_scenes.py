@@ -71,6 +71,24 @@ def mask(points, size):
     return m.filter(ImageFilter.GaussianBlur(8))
 
 
+def pharmacy_closed(base):
+    """Close the medicine opening with matching shutters from the same plate."""
+    base = base.convert("RGBA")
+    leaf = base.crop((1093, 126, 1170, 395))
+    doors = Image.new("RGBA", base.size)
+    doors.paste(leaf.resize((74, 273), Image.Resampling.LANCZOS), (1171, 122))
+    doors.paste(leaf.transpose(Image.Transpose.FLIP_LEFT_RIGHT).resize(
+        (74, 273), Image.Resampling.LANCZOS), (1245, 122))
+    aperture = Image.new("L", base.size)
+    draw = ImageDraw.Draw(aperture)
+    draw.polygon([(1173, 125), (1318, 122), (1318, 395), (1171, 395)], fill=255)
+    # The stone bridge post is in front of the doorway, never part of a shutter.
+    draw.polygon([(1188, 377), (1210, 377), (1217, 382),
+                  (1215, 395), (1180, 395), (1185, 383)], fill=0)
+    doors.putalpha(aperture)
+    return Image.alpha_composite(base, doors)
+
+
 def adopt():
     target = ROOT / "assets/art/streets"
     (target / "layers").mkdir(exist_ok=True)
@@ -87,7 +105,8 @@ def adopt():
         )
         composite.save(target / (street + "_breach.jpg"), quality=95)
     for name, (street, job, polygon) in PATCHES.items():
-        image = source(job).convert("RGBA")
+        image = (pharmacy_closed(Image.open(target / "bridge_peace.jpg"))
+                 if name == "bridge_window_closed" else source(job).convert("RGBA"))
         image.putalpha(mask(polygon, image.size))
         image.save(target / "layers" / (name + ".png"))
         records.append(
