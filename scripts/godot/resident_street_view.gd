@@ -1,6 +1,8 @@
 class_name ResidentStreetView
 extends Control
 ## A living street is a composed 2D scene, with no people baked into its plate.
+const REPLY_HOLD = 4.0
+const RETURN_END = 5.25 # Five return frames (11–15), at four frames per second.
 var director: Node
 var client: ResidentClient
 var data: Dictionary
@@ -131,7 +133,9 @@ func stop_labor():
 	labor.clear()
 func _stopped(id: String) -> bool:
 	var mood=str(client.world.people.get(id,{}).get("demeanor","working_calm"))
-	return mood=="grieving_silent" or (selected==id and (waiting or reply_age<4) and mood!="guarded_cold" and known_before)
+	return mood=="grieving_silent" or (selected==id and _reply_pose_active() and mood!="guarded_cold" and known_before)
+func _reply_pose_active() -> bool:
+	return waiting or reply_age<(REPLY_HOLD if director.game.settings.reduced_motion else RETURN_END)
 func select_person(id: String):
 	if waiting or client.busy or not client.world.people.get(id,{}).get("alive",false):return
 	selected=id;waiting=true;talk_age=0;reply_age=0;dialogue.text="";aside.text="";bystander={}
@@ -242,11 +246,11 @@ func _texture(path: String):
 func _actor_frame(id: String) -> int:
 	var mood=str(client.world.people[id].demeanor)
 	var frame=int(fmod(elapsed*4,4))
-	if id==selected and mood!="guarded_cold":frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<4 else mini(15,11+int((reply_age-4)*4)))
-	elif mood=="grieving_silent":frame=8
-	elif mood=="anxious_watchful":frame=6+int(fmod(elapsed*1.5,4))
+	if mood=="anxious_watchful":frame=6+int(fmod(elapsed*1.5,4))
+	if mood=="grieving_silent":frame=8
+	elif id==selected and mood!="guarded_cold" and _reply_pose_active():frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<REPLY_HOLD else mini(15,11+int((reply_age-REPLY_HOLD)*4)))
 	if bystander.get("resident_id")==id and aside.text!="":frame=8
-	if director.game.settings.reduced_motion:frame=8 if id==selected and mood!="guarded_cold" else 0
+	if director.game.settings.reduced_motion:frame=8 if mood=="grieving_silent" or (id==selected and mood!="guarded_cold" and _reply_pose_active()) else 0
 	return frame
 func _paint_actor(id: String,tex: Texture2D):
 	var rect=scene_layout.rectangle(id)
