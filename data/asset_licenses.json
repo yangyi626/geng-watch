@@ -214,6 +214,12 @@
       "sha256": "336c9dbb895546c42dd2834fc70762819c3cce413039b8103598275a78a6f90e"
     },
     {
+      "file": "assets/art/streets/ning_overview.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "532251428068b5fa9044cdfe83e5c474121f01839b7bcdb99694cb352072e462"
+    },
+    {
       "file": "assets/art/streets/people/a-qing_A.png",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",

@@ -442,6 +442,20 @@
       "size": "1024x1024",
       "resident_id": "yuan",
       "stage": "correction"
+    },
+    {
+      "name": "ning-village-overview-v1-20261206",
+      "provider": "minimax-edit",
+      "purpose": "User-authorized new full-town ink-wash overview for issue81; one still image, not video",
+      "size": "1376x768",
+      "references": [
+        "assets/art/streets/jing_peace.jpg",
+        "assets/art/streets/bridge_peace.jpg",
+        "assets/art/streets/east_peace.jpg"
+      ],
+      "target": "assets/art/streets/ning_overview.jpg",
+      "stage": "town-overview",
+      "prompt": "Use the three reference pictures as exact art-direction references, not a collage. Paint ONE coherent high-angle birds-eye panoramic map illustration of a small early Ming Chinese coastal garrison town at misty dawn, 1376x768 landscape. Match the existing references' refined dark ink architectural linework, desaturated slate-blue shadows, weathered gray tiled roofs, pale plaster, restrained watercolor texture, and dim amber lamps. This is a playable geographic overview of the SAME five connected quarters, an elevated downward-looking view so paths and individual houses are clear. LEFT LOWER: stone waterfront quay and two small moored wooden fishing boats, market awnings and tofu stall. LOWER CENTER: a stone courtyard with an unmistakable old circular well, linked alleys of houses. CENTER: a small arched stone bridge crossing a narrow canal; apothecary wooden frontage and schoolhouse on opposite banks. UPPER CENTER: a modest stone and timber watchtower overlooking sea beyond the roofline. RIGHT: heavy arched stone gate and short crenellated garrison wall, a bakery courtyard and carpenter's yard. Around twenty distinct traditional house fronts with visible small windows naturally distributed within these quarters. Keep navigable alleys physically connected; a real settlement, not five separated panels. About70% of frame should show town, sea and silver-blue fog occupy the far upper-left quarter. Keep 8% safe margin for game navigation. No text, no labels, no borders, no UI, no people or human silhouettes baked into buildings, no perspective-grid diagram, no floating standalone prop stickers, no modern architecture. NO bright neon or fantasy light rings. Quiet, cinematic, inhabited through architecture and faint warm windows, but no fixed residents. Do not copy the street-level camera; this is a new geographic high-angle view with recognisable reference architectural forms."
     }
   ]
 }
