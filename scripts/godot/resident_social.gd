@@ -64,6 +64,10 @@ static func ensure_offline(world: Dictionary):
 static func _rebuild_evidence(world: Dictionary, profiles: Dictionary):
 	# Advance each saved dawn once. Freeze the previous known set before
 	# moving a rumor one relationship edge; a rumor never becomes eyewitness.
+	# Current alive flags describe the latest dawn, not every historical dawn.
+	var losses={}
+	for past in world.get("history",[]):
+		for person in past.get("lost",[]):losses[person.id]=int(past.night)
 	for report in world.get("history",[]):
 		var n=int(report.night)
 		if n<=int(world.get("_social_evidence_night",0)):continue
@@ -71,7 +75,9 @@ static func _rebuild_evidence(world: Dictionary, profiles: Dictionary):
 			var frozen: Dictionary=event.get("known",{}).duplicate(true)
 			for edge in ResidentState.profiles().edges:
 				for route in [[edge.a,edge.b],[edge.b,edge.a]]:
-					if frozen.has(route[0]) and int(frozen[route[0]].night)<n and not event.known.has(route[1]) and world.people[route[1]].alive:
+					var source_alive=not losses.has(route[0]) or int(losses[route[0]])>n
+					var listener_alive=not losses.has(route[1]) or int(losses[route[1]])>n
+					if source_alive and listener_alive and frozen.has(route[0]) and int(frozen[route[0]].night)<n and not event.known.has(route[1]):
 						event.known[route[1]]={"via":route[0],"night":n,"hop":int(frozen[route[0]].hop)+1}
 		var drafts=[]
 		if report.alarm:
@@ -83,9 +89,7 @@ static func _rebuild_evidence(world: Dictionary, profiles: Dictionary):
 			event["id"]="%s:%d:%s"%[event.kind,n,event.subject];event["night"]=n;event["known"]={}
 			if world.provenance.any(func(e):return e.get("id")==event.id):continue
 			for p in profiles.values():
-				var loss_night=0
-				for past in world.history:
-					if past.lost.any(func(person):return person.id==p.id):loss_night=int(past.night);break
+				var loss_night=int(losses.get(p.id,0))
 				if (loss_night==0 or loss_night>n) and (event.street=="all" or event.street==p.street_id):event.known[p.id]={"via":event.source,"night":n,"hop":0}
 			world.provenance.append(event)
 		world["_social_evidence_night"]=n
