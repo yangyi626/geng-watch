@@ -1402,6 +1402,11 @@ func input_event(event: InputEvent) -> bool:
 		if key == KEY_J: show_journal(); return true
 		if key == KEY_L: show_people(); return true
 		if step=="street":
+			# Let the focused street button receive its normal GUI activation.
+			# _input runs before GUI dispatch, so consuming ui_accept here
+			# would either swallow Space or leave the street on Enter.
+			var focused = get_viewport().gui_get_focus_owner()
+			if event.is_action("ui_accept") and is_instance_valid(focused) and street_view.is_ancestor_of(focused): return false
 			if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:street_view.change_street(str(ResidentState.profiles().streets[key-KEY_1].id));return true
 			if key==KEY_ENTER:street_view.leave();return true
 			if key==KEY_SPACE:return true
