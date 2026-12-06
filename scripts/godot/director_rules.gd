@@ -38,6 +38,9 @@ static func resolve(input: Dictionary, alarm: bool, rescue = false, missed = "")
 	if n == 6 and rescue:
 		change = 1 if danger == 0 else -5
 		count = 0 if danger == 0 else 3
+	elif n == 9 and before == 0:
+		# The mute ending is fixed on entry; quiet cannot restore lost trust.
+		change = 0
 	elif danger > 0:
 		change = 5 if alarm else -15
 		if not alarm: count = {4:4,6:3,7:6,9:3}.get(n,3)
