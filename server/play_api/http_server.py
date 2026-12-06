@@ -138,6 +138,7 @@ class Provider:
 
 
 class ResidentGateway:
+    fast_timeout = 10.0 # Foreground decision (2s) plus text (8s).
     def __init__(self, server, sid):
         self.server, self.sid = server, sid
         self.fast = self.slow = server.provider.text_model
@@ -145,6 +146,7 @@ class ResidentGateway:
 
     def complete(self, messages, slow=False, timeout=2.15):
         start = time.monotonic()
+        deadline = None if slow else start + timeout
         background = current_thread().name.startswith(("play-diary", "play-peer"))
         plan = {"demeanor": "working_calm", "action": "none"}
         decision_mode = "conservative"
@@ -161,7 +163,8 @@ class ResidentGateway:
             try:
                 local = json.loads(messages[-1]["content"])
                 decision = self.server.execute(self.sid, "decision", {"model": self.server.provider.decision_model,
-                    "state": local, "questions": questions}, timeout=2.0, background=background)
+                    "state": local, "questions": questions}, timeout=min(2.0, timeout / 4),
+                    background=background, deadline=deadline)
                 decision_mode = "live"
                 for name in plan:
                     answer = decision["answers"][name]
@@ -174,7 +177,7 @@ class ResidentGateway:
             payload["messages"].append({"role": "system", "content": "当前已校验的演出选择为" + json.dumps(plan, ensure_ascii=False) + "。只生成与它一致的简短居民回应，返回 speech、demeanor、action JSON。"})
             payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "resident_reply", "strict": True, "schema": REPLY_SCHEMA}}
         result = self.server.execute(self.sid, "text", payload, timeout=25 if slow else 8,
-                                     background=background)
+                                     background=background, deadline=deadline)
         content = result["choices"][0]["message"]["content"]
         if not slow:
             obj = parse_model(content)
@@ -216,27 +219,35 @@ class PlayServer(ThreadingHTTPServer):
             self.workers.release()
 
     @contextmanager
-    def admitted(self, sid, kind, inputs, outputs, background):
-        deadline = time.monotonic() + 120
+    def admitted(self, sid, kind, inputs, outputs, background, deadline=None):
+        admission_deadline = min(time.monotonic() + 120, deadline if deadline is not None else float("inf"))
         with ExitStack() as stack:
             while True:
+                if time.monotonic() >= admission_deadline:
+                    raise Rejected(504, "resident_deadline_exceeded", 0)
                 try:
                     bill = stack.enter_context(self.limits.call(sid, kind, inputs, outputs, background))
                     break
                 except Rejected as e:
-                    if not background or e.code not in ["background_minute_limit", "model_minute_limit", "model_concurrency_limit"] or time.monotonic() >= deadline:
+                    if not background or e.code not in ["background_minute_limit", "model_minute_limit", "model_concurrency_limit"] or time.monotonic() >= admission_deadline:
                         raise
-                    time.sleep(1)
+                    time.sleep(min(1, max(0, admission_deadline - time.monotonic())))
             # Only quota admission waits. Once submitted, a provider call is
             # never retried, even when its outcome is unknown.
             yield bill
 
-    def execute(self, sid, kind, payload, timeout=25, background=False):
+    def execute(self, sid, kind, payload, timeout=25, background=False, deadline=None):
         payload = validate(payload, kind, self.provider.text_model, self.provider.decision_model)
         input_reserve = len(encoded(payload)) + 512
         output_reserve = payload.get("max_tokens", 500) if kind == "text" else 0
-        with self.admitted(sid, kind, input_reserve, output_reserve, background) as billed:
+        with self.admitted(sid, kind, input_reserve, output_reserve, background, deadline) as billed:
+            if deadline is not None:
+                timeout = min(timeout, deadline - time.monotonic())
+                if timeout <= 0:
+                    raise Rejected(504, "resident_deadline_exceeded", 0)
             value = self.provider.send(kind, payload, timeout)
+            if deadline is not None and time.monotonic() > deadline:
+                raise Rejected(504, "resident_deadline_exceeded", 0)
             if not isinstance(value, dict):
                 raise Rejected(502, "invalid_provider_response", 5)
             if kind == "decision":

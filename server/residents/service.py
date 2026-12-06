@@ -818,11 +818,16 @@ class World:
                 if event:
                     event.set()
 
-    def _peer_reply(self, local):
+    def _peer_reply(self, local, deadline=None):
         try:
+            remaining = 2.05 if deadline is None else deadline - time.monotonic()
+            if remaining <= 0:
+                raise Invalid("bystander expired before start")
             raw, meta = self.gateway.complete(
-                self._messages(local, bystander=True), timeout=2.05
+                self._messages(local, bystander=True), timeout=min(2.05, remaining)
             )
+            if deadline is not None and time.monotonic() > deadline:
+                raise Invalid("bystander expired after provider")
             obj = parse_model(raw)
             aside = text(obj.get("speech"), 15)
             if obj.get("demeanor") not in DEMEANORS:
@@ -834,7 +839,10 @@ class World:
                 "demeanor": obj["demeanor"],
                 "mode": "live",
             }
-        except Exception:
+        except Exception as exc:
+            self.metrics.append({"kind": "bystander", "mode": "failed",
+                                 "resident_id": local["resident_id"],
+                                 "error": getattr(exc, "code", type(exc).__name__)})
             return None
 
     def _interact(self, body):
@@ -870,7 +878,7 @@ class World:
             peer = peers[0] if peers else None
             peer_local = self.local(w, peer) if peer else None
         peer_future = (
-            self.fast_pool.submit(self._peer_reply, peer_local)
+            self.fast_pool.submit(self._peer_reply, peer_local, started + 2.05)
             if peer and not offline
             else None
         )
@@ -879,7 +887,9 @@ class World:
         try:
             if offline:
                 raise Invalid("offline circuit open")
-            raw, info = self.gateway.complete(self._messages(local), timeout=2.15)
+            raw, info = self.gateway.complete(
+                self._messages(local), timeout=getattr(self.gateway, "fast_timeout", 2.15)
+            )
             obj = parse_model(raw)
             if set(obj) - set(REPLY_SCHEMA["properties"]):
                 raise Invalid("unexpected model fields")
@@ -901,6 +911,18 @@ class World:
                 )
             except Exception:
                 peer_future.cancel()
+                def record_discard(future):
+                    generated = False
+                    if not future.cancelled():
+                        try:
+                            generated = future.result() is not None
+                        except Exception:
+                            pass
+                    self.metrics.append({"kind": "bystander_delivery", "run_id": run_id,
+                        "event_id": eid, "epoch": epoch, "resident_id": peer,
+                        "outcome": "cancelled_before_start" if future.cancelled() else "discarded_after_wait",
+                        "generated": generated})
+                peer_future.add_done_callback(record_discard)
         with self.store.lock:
             w = self.store.load(run_id)
             if (
@@ -909,6 +931,9 @@ class World:
                 or not w["people"][id]["alive"]
                 or w["state_rev"] != rev
             ):
+                if peer_answer:
+                    self.metrics.append({"kind": "bystander_delivery", "event_id": eid,
+                                         "outcome": "discarded_superseded"})
                 raise Invalid("result superseded")
             if eid in w["receipts"]:
                 if w["receipts"][eid]["resident_id"] != id:
@@ -963,6 +988,9 @@ class World:
                 }
             w["receipts"][eid] = response
             self.store.save(w)
+            if peer_answer:
+                self.metrics.append({"kind": "bystander_delivery", "event_id": eid,
+                                     "outcome": "delivered"})
             self.metrics.append(
                 {
                     "kind": "interaction",
