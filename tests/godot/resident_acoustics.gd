@@ -10,7 +10,7 @@ func go():
  var game=load("res://scenes/main.tscn").instantiate();root.add_child(game)
  await create_timer(2.1).timeout
  game.set_process(false);var o=game.opening;o.set_process(false)
- o.run=DirectorRules.create("window-acoustics");var result=DirectorRules.resolve(o.run,false);o.run=result.state;o.outcome=result.report;o._after_morning()
+ o.run=DirectorRules.create("window-acoustics");var result=DirectorRules.resolve(o.run,false);o.run=result.state;o.outcome=result.report;game.state=o.run;o.step="residents";o._after_morning();o.enter_town_street("jing")
  var view=o.street_view
  var player=view.labor.qiu
  var bus=AudioServer.get_bus_index(player.bus)

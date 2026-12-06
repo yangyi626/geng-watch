@@ -21,7 +21,7 @@ func go():
  await create_timer(2).timeout
  game.set_process(false);o=game.opening;o.set_process(false)
  o.run=state_to(7);game.state=o.run;o.outcome=o.run.history[-1]
- o._after_morning();o.street_view.change_street("jing")
+ o.step="residents";o._after_morning();o.enter_town_street("jing");o.street_view.change_street("jing")
  frame_dir=OS.get_environment("GENG_RESIDENT_FRAMES")
  if frame_dir!="":DirAccess.make_dir_recursive_absolute(frame_dir)
  process_frame.connect(frame)

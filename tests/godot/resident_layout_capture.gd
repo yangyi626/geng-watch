@@ -18,7 +18,7 @@ func go():
  game.set_process(false);o=game.opening;o.set_process(false)
  o.run=DirectorRules.create("layout-capture");o.run.variant6="A"
  while o.run.night<8:o.run=DirectorRules.resolve(o.run,DirectorRules.threat(o.run)>0,o.run.night==6).state
- o.outcome=o.run.history[-1];game.state=o.run;o._after_morning()
+ o.outcome=o.run.history[-1];game.state=o.run;o.step="residents";o._after_morning();o.enter_town_street("jing")
  sample_dir=OS.get_environment("GENG_LAYOUT_FRAMES")
  if sample_dir!="":DirAccess.make_dir_recursive_absolute(sample_dir)
  process_frame.connect(frame)

@@ -60,10 +60,16 @@ func tick():
 			if o.age >= 5 and once(key):
 				var buttons = o.view.actions.get_children()
 				button(buttons[0 if route.teach else 1].text,o.view.actions)
+		"town":
+			if o.age>=3:
+				var key="%d"%o.outcome.night
+				if once("town-visit-"+key):
+					o.town_view.leave_to(func():o.enter_town_street("jing"));action("全镇 · 进入井巷")
+				elif done.has("street-return-"+key) and once("town-rest-"+key):
+					o.town_view.leave_to(Callable(o,"leave_town"));action("全镇 · 歇息备更")
+				if OS.get_environment("GENG_DIRECTOR_FAST")=="1" and o.town_view.transition and o.town_view.transition.is_valid():o.town_view.transition.custom_step(.7)
 		"street":
-			if o.age>=3 and once("street-%d"%o.outcome.night):
-				o.street_view.leave();action("歇息 · 备更")
-				if OS.get_environment("GENG_DIRECTOR_FAST")=="1" and o.street_view.leave_tween:o.street_view.leave_tween.custom_step(.7)
+			if o.age>=3 and once("street-return-%d"%o.outcome.night):button("全镇",o.street_view.top)
 		"next_gate":
 			if o.age >= 10 and once("gate-%d"%o.run.night): button("入　夜",o.view.actions)
 		"threshold":

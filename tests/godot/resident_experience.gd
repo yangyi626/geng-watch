@@ -44,8 +44,10 @@ func go():
 	var changed=last.duplicate(true);changed.history[-1].alarm=not changed.history[-1].alarm
 	check(ResidentState.advance(w,changed).history==changed.history,"same-size alternate history rebuilds")
 	o.run=state_to(2);game.state=o.run;o.outcome=o.run.history[-1]
-	o._after_morning();await process_frame
-	check(o.step=="street" and o.street_view.visible,"morning opens living streets")
+	o.step="residents";o._after_morning();await process_frame
+	check(o.step=="town" and o.town_view.visible,"morning opens the town overview")
+	o.enter_town_street("jing");await process_frame
+	check(o.step=="street" and o.street_view.visible,"town entry opens living streets")
 	for st in ResidentState.profiles().streets:
 		o.street_view.change_street(st.id);await process_frame
 		var expected=ResidentState.profiles().people.filter(func(p):return p.street_id==st.id and p.id!="chen").size()
@@ -54,10 +56,16 @@ func go():
 	o.street_view.change_street("jing");o.street_view.select_person("granny");await process_frame;await process_frame
 	check(not o.street_view.waiting and o.street_view.dialogue.text!="","offline response releases waiting state")
 	check(o.street_view.bystander.get("resident_id")=="fu","co-present offline bystander is alive and local")
-	o.street_view.leave()
+	o.show_town();await process_frame
+	check(o.step=="town" and o.town_view.visible and not o.street_view.visible,"street returns to the same town")
+	o.enter_town_street("jing");o.street_view.leave()
 	await create_timer(.8).timeout
 	check(o.step=="departure" and not o.street_view.visible,"street exit resumes first-night departure")
-	o.run=state_to(4);game.state=o.run;o._enter_night();o._night()
+	o.run=state_to(4);game.state=o.run;o.outcome=o.run.history[-1]
+	o.morning_street_done=false;o.step="residents";o._after_morning()
+	o.town_view.leave_to(Callable(o,"leave_town"));await create_timer(.8).timeout
+	check(o.step=="next_gate" and not o.town_view.visible,"town rest resumes the next-night gate")
+	o._enter_night();o._night()
 	o.sound.stop_speech();o.ds.stop_tracks(.01)
 	o._event({"sound":"dog_calm","gain":-12,"direction":"town"})
 	check(o.ds.incidental[-1].p.bus=="DirectorTown","town routing remains connected")

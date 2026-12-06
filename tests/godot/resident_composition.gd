@@ -34,7 +34,7 @@ func go():
  var game=load("res://scenes/main.tscn").instantiate();root.add_child(game)
  await create_timer(2).timeout
  game.set_process(false);var o=game.opening;o.set_process(false)
- o.run=DirectorRules.create("layout-input");var r=DirectorRules.resolve(o.run,false);o.run=r.state;o.outcome=r.report;game.state=o.run;o._after_morning()
+ o.run=DirectorRules.create("layout-input");var r=DirectorRules.resolve(o.run,false);o.run=r.state;o.outcome=r.report;game.state=o.run;o.step="residents";o._after_morning();o.enter_town_street("jing")
  var view=o.street_view
  view.change_street("bridge");await process_frame;view.focus_scale=1.035;view._process(0)
  var s=root.get_visible_rect().size
