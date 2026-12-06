@@ -357,7 +357,7 @@
       {
         "at": 10,
         "sound": "oar_tap",
-        "gain": -18,
+        "gain": -6,
         "direction": "sea",
         "variant": "B",
         "channel": "second_oar",
