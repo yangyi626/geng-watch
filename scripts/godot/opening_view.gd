@@ -117,9 +117,20 @@ func setup(host: Node):
 	skip_button = button("跳过 ▸" if DisplayServer.is_touchscreen_available() else "跳过  Space",director.skip)
 	set_text_size(skip_button,15)
 	add_child(skip_button)
+	# All three morning clips are 16:9. Keep their proportions while filling
+	# a resized viewport; crop excess edges symmetrically instead of stretching.
+	var movie_frame = AspectRatioContainer.new()
+	movie_frame.ratio = 16.0/9.0
+	movie_frame.stretch_mode = AspectRatioContainer.STRETCH_COVER
+	movie_frame.alignment_horizontal = AspectRatioContainer.ALIGNMENT_CENTER
+	movie_frame.alignment_vertical = AspectRatioContainer.ALIGNMENT_CENTER
+	movie_frame.clip_contents = true
+	movie_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(movie_frame)
+	move_child(movie_frame,0)
+	movie_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	movie = VideoStreamPlayer.new()
-	add_child(movie)
-	move_child(movie,0)
+	movie_frame.add_child(movie)
 	movie.expand=true
 	movie.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	movie.hide()

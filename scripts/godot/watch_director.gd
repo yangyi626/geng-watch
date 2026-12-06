@@ -904,8 +904,6 @@ func _morning():
 		view.movie.stream=load(video_path)
 		view.movie.expand=true
 		view.movie.volume_db=-80
-		view.movie.size=get_viewport_rect().size
-		view.movie.position=Vector2.ZERO
 		view.movie.show();view.movie.play();morning_video_active=true
 	note("settlement",outcome)
 
