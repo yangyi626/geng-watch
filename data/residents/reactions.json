@@ -1,0 +1,501 @@
+{
+  "version": 2,
+  "scope": "Authored morning reactions selected once from each resident's audible alarm and locally known losses. Durations are character- and relationship-specific; settled grief resumes work instead of freezing forever.",
+  "people": {
+    "chen": {
+      "false_alarm": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": 0,
+        "gesture": "greet"
+      },
+      "quiet": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "greet"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "lin": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0,
+        "trust_delta": -1,
+        "gesture": "look_out"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 5,
+        "familiar_days": 4,
+        "neighbor_days": 1,
+        "settle_days": 2,
+        "labor_rate": 0.62,
+        "labor_gain": -4.0,
+        "gesture": "quiet_pause"
+      }
+    },
+    "granny": {
+      "false_alarm": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": 0,
+        "gesture": "greet"
+      },
+      "quiet": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "greet"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "stone": {
+      "false_alarm": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": 0,
+        "gesture": "greet"
+      },
+      "quiet": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "greet"
+      },
+      "grief": {
+        "family_days": 4,
+        "familiar_days": 3,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "lin-cheng": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0,
+        "trust_delta": -1,
+        "gesture": "look_out"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 4,
+        "familiar_days": 3,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "a-qing": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0,
+        "window": "closed",
+        "trust_delta": -1,
+        "gesture": "look_out"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 2,
+        "familiar_days": 1,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "xu": {
+      "false_alarm": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": 0,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "he": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.12,
+        "labor_gain": 2.0,
+        "trust_delta": -1,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "qiu": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "window": "half",
+        "trust_delta": -1,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 4,
+        "familiar_days": 3,
+        "neighbor_days": 2,
+        "settle_days": 2,
+        "labor_rate": 0.62,
+        "labor_gain": -4.0,
+        "gesture": "quiet_pause"
+      }
+    },
+    "luo": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0,
+        "trust_delta": -1,
+        "gesture": "look_out"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 2,
+        "settle_days": 1,
+        "labor_rate": 0.62,
+        "labor_gain": -4.0,
+        "gesture": "quiet_pause"
+      }
+    },
+    "hong": {
+      "false_alarm": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": 0,
+        "gesture": "greet"
+      },
+      "quiet": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "greet"
+      },
+      "grief": {
+        "family_days": 2,
+        "familiar_days": 1,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.62,
+        "labor_gain": -4.0,
+        "gesture": "quiet_pause"
+      }
+    },
+    "zhou": {
+      "false_alarm": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": 0,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 4,
+        "familiar_days": 3,
+        "neighbor_days": 1,
+        "settle_days": 2,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "yue": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "window": "closed",
+        "trust_delta": -1,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "deng": {
+      "false_alarm": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": 0,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "song": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0,
+        "trust_delta": -1,
+        "gesture": "look_out"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 5,
+        "familiar_days": 4,
+        "neighbor_days": 2,
+        "settle_days": 2,
+        "labor_rate": 0.62,
+        "labor_gain": -4.0,
+        "gesture": "quiet_pause"
+      }
+    },
+    "bao": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": -1,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 2,
+        "familiar_days": 1,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "fu": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.12,
+        "labor_gain": 2.0,
+        "trust_delta": -1,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "yan": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0,
+        "trust_delta": -1,
+        "gesture": "look_out"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 3,
+        "familiar_days": 2,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "yuan": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0,
+        "trust_delta": -1,
+        "gesture": "look_out"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 2,
+        "familiar_days": 1,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    },
+    "tian": {
+      "false_alarm": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "trust_delta": -1,
+        "gesture": "work"
+      },
+      "quiet": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "gesture": "work"
+      },
+      "grief": {
+        "family_days": 2,
+        "familiar_days": 1,
+        "neighbor_days": 1,
+        "settle_days": 1,
+        "labor_rate": 0.72,
+        "labor_gain": -2.5,
+        "gesture": "slow_work"
+      }
+    }
+  },
+  "close_relations": [
+    "夫妻",
+    "母子"
+  ],
+  "familiar_relations": [
+    "师徒",
+    "老友",
+    "邻里照料",
+    "井边熟识",
+    "邻里暗助",
+    "军旅往来"
+  ]
+}

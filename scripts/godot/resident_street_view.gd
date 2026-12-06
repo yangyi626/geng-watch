@@ -30,6 +30,7 @@ var menu_panel: ColorRect
 var pause_was = false
 var reply_age = 0.0
 var known_before = false
+var arrival_started: Dictionary = {}
 var fade_age = 0.0
 var old_street: Texture2D
 var poll_age = 0.0
@@ -110,6 +111,10 @@ func _rebuild():
 	for id in people:
 		var p: Dictionary=people[id]
 		if p.street_id!=street:continue
+		var state: Dictionary=client.world.people.get(id,{})
+		if state.get("reaction",{}).get("gesture","")=="greet" and state.get("alive",false):
+			var key=_arrival_key(id)
+			if not arrival_started.has(key):arrival_started[key]=elapsed+.35+float(controls.size())*.18
 		var alive=client.world.people.get(id,{}).get("alive",false)
 		if id=="chen" and client.world.night not in [3,5,7,8]:continue
 		var b=_button("",func():select_person(id))
@@ -146,9 +151,23 @@ func stop_labor():
 			var fade=create_tween();fade.tween_property(p,"volume_db",-80.0,.65);fade.tween_callback(p.queue_free)
 		elif is_instance_valid(p):p.queue_free()
 	labor.clear()
+func _arrival_key(id: String) -> String:
+	return str(client.world.get("run_id",""))+":"+ResidentState.signature(client.world.get("history",[]))+":"+id
+func _arrival_frame(id: String) -> int:
+	if id==selected or client.world.people.get(id,{}).get("demeanor","")!="attentive_warm":return -1
+	var key=_arrival_key(id)
+	if not arrival_started.has(key):return -1
+	var t=elapsed-float(arrival_started[key])
+	if t<0 or t>=RETURN_END:return -1
+	if t<.75:return mini(8,4+int(t*6))
+	if t<REPLY_HOLD:return 8
+	return mini(15,11+int((t-REPLY_HOLD)*4))
+func _grief_pause(id: String) -> bool:
+	var reaction: Dictionary=client.world.people.get(id,{}).get("reaction",{})
+	return reaction.get("gesture","")=="quiet_pause" and fmod(elapsed,12)<3
 func _stopped(id: String) -> bool:
 	var mood=str(client.world.people.get(id,{}).get("demeanor","working_calm"))
-	return mood=="grieving_silent" or (selected==id and _reply_pose_active() and mood!="guarded_cold" and known_before)
+	return _grief_pause(id) or _arrival_frame(id)>=0 or (selected==id and _reply_pose_active() and mood!="guarded_cold" and known_before)
 func _reply_pose_active() -> bool:
 	return waiting or reply_age<(REPLY_HOLD if director.game.settings.reduced_motion else RETURN_END)
 func select_person(id: String):
@@ -245,9 +264,9 @@ func _process(delta):
 	for id in labor:
 		var p: AudioStreamPlayer=labor[id];var st: Dictionary=client.world.people[id]
 		var closed=st.get("window","open")=="closed";var half=st.get("window","open")=="half"
-		var volume=(-18 if closed else (-15 if half else -12))+(2 if st.demeanor=="guarded_cold" else 0)
+		var volume=(-18 if closed else (-15 if half else -12))+float(st.get("labor_gain",0.0))
 		p.volume_db=move_toward(p.volume_db,volume,delta*35)
-		p.pitch_scale=1.1 if st.demeanor=="guarded_cold" else 1.0
+		p.pitch_scale=float(st.get("labor_rate",1.0))
 		var f=AudioServer.get_bus_effect(AudioServer.get_bus_index(p.bus),0)
 		f.cutoff_hz=move_toward(f.cutoff_hz,1500 if closed else (5000 if half else 20000),delta*50000)
 		if _stopped(id):p.stop()
@@ -260,13 +279,17 @@ func _texture(path: String):
 	if not textures.has(path):textures[path]=load(path) if ResourceLoader.exists(path) else null
 	return textures[path]
 func _actor_frame(id: String) -> int:
-	var mood=str(client.world.people[id].demeanor)
-	var frame=int(fmod(elapsed*4,4))
+	var state: Dictionary=client.world.people[id]
+	var mood=str(state.demeanor)
+	var frame=int(fmod(elapsed*4*float(state.get("labor_rate",1.0)),4))
 	if mood=="anxious_watchful":frame=6+int(fmod(elapsed*1.5,4))
-	if mood=="grieving_silent":frame=8
-	elif id==selected and mood!="guarded_cold" and _reply_pose_active():frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<REPLY_HOLD else mini(15,11+int((reply_age-REPLY_HOLD)*4)))
+	# Lowered return poses and a quiet work cadence distinguish mourning from
+	# listening (frame 8). Even grief pauses return to slow daily movement.
+	if _grief_pause(id):frame=11+int(fmod(elapsed*.7,2))
+	if _arrival_frame(id)>=0:frame=_arrival_frame(id)
+	if id==selected and mood!="guarded_cold" and _reply_pose_active():frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<REPLY_HOLD else mini(15,11+int((reply_age-REPLY_HOLD)*4)))
 	if bystander.get("resident_id")==id and aside.text!="":frame=8
-	if director.game.settings.reduced_motion:frame=8 if mood=="grieving_silent" or (id==selected and mood!="guarded_cold" and _reply_pose_active()) else 0
+	if director.game.settings.reduced_motion:frame=8 if (id==selected and mood!="guarded_cold" and _reply_pose_active()) or _arrival_frame(id)>=0 else (11 if _grief_pause(id) else 0)
 	return frame
 func _paint_actor(id: String,tex: Texture2D,parts: Array):
 	var rect=scene_layout.rectangle(id)

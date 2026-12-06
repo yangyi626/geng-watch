@@ -1255,7 +1255,7 @@ func _end(id: String):
 	if id == "legacy": ds.music_track("music_ending_legacy",-14,2)
 	else: sound.fade(sound.music,-80,2)
 	view.main.text = DirectorRules.ENDINGS[id]
-	view.choice_second.text = {"refused":"鼓楼上的灯，今夜是别人点的。","abandoned":"八夜长风，止于黎明之前。","mute":"鼓槌落下时，巷子里已经没有信你的人。","empty":"鼓还在，听鼓的人不在了。","unfinished":"有人走散在夜里，有人等到了天光。","hearth":"窗后的灯，替你记住了这一夜。","legacy":"鼓点之间的空白，也是在守。"}.get(id,"")
+	view.choice_second.text = {"refused":"鼓楼上的灯，今夜是别人点的。","abandoned":"八夜长风，止于黎明之前。","mute":"到最后，巷子里已经没有信你的人。","empty":"鼓还在，听鼓的人不在了。","unfinished":"有人走散在夜里，有人等到了天光。","hearth":"窗后的灯，替你记住了这一夜。","legacy":"鼓点之间的空白，也是在守。"}.get(id,"")
 	ending_done = false
 	var stories = {
 		"refused":["你没有接更。","海会照常涨落。镇子会照常过日子。","只是今夜起，鼓楼上的灯，是陈伯自己点的。","那人不会是你。"],
@@ -1269,7 +1269,10 @@ func _end(id: String):
 	var canonical = WatchRules.story().ENDINGS.get(canonical_id,{})
 	var narrative = canonical.paragraphs.duplicate() if canonical.has("paragraphs") else stories[id]
 	if id == "legacy": narrative.append("陈伯：这孩子，比你当年稳。")
-	var heritage_tail = ["守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里。\n领头的鼓点，和那一夜一样。","他们守的人叫汤和。\n他们自己，就是守望。"]
+	# The game's opening is 1387; this elapsed time is not the origin date
+	# of the festival. The official entry dates its listing to 2008.
+	var history_tail = ["六百多年后，温州龙湾。\n每逢农历七月十五，人们举行汤和出巡，\n追悼倭难亡魂。","他们纪念的人叫汤和。\n明初，他曾奉命在沿海筑城设卫。"]
+	var heritage_tail = history_tail if id in ["mute","empty"] else ["守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。"]+history_tail
 	ending_pages = narrative if id in ["refused","abandoned"] else narrative+heritage_tail
 	note("ending",id)
 	if id!="refused":
@@ -1402,6 +1405,11 @@ func input_event(event: InputEvent) -> bool:
 		if key == KEY_J: show_journal(); return true
 		if key == KEY_L: show_people(); return true
 		if step=="street":
+			# Let the focused street button receive its normal GUI activation.
+			# _input runs before GUI dispatch, so consuming ui_accept here
+			# would either swallow Space or leave the street on Enter.
+			var focused = get_viewport().gui_get_focus_owner()
+			if event.is_action("ui_accept") and is_instance_valid(focused) and street_view.is_ancestor_of(focused): return false
 			if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:street_view.change_street(str(ResidentState.profiles().streets[key-KEY_1].id));return true
 			if key==KEY_ENTER:street_view.leave();return true
 			if key==KEY_SPACE:return true
