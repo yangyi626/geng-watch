@@ -1029,7 +1029,7 @@ func _residents():
 	# This recording says "last night's boat": it belongs immediately after
 	# the second watch, before the infant-cry watch can make "last night" false.
 	if outcome.night==2 and not outcome.alarm and DirectorRules.alive(run).any(func(p):return p.id=="lin-cheng") and DirectorRules.alive(run).any(func(p):return p.id=="lin"): morning_voice_queue.append("lin_lin_cheng")
-	if outcome.night>=4 and "lin_soy" not in run.get("heard_voices",[]) and resident_client.world.people.get("lin",{}).get("alive",false) and resident_client.world.people.lin.trust>=7:morning_voice_queue.append("lin_soy")
+	if outcome.night>=4 and outcome.lost.is_empty() and "lin_soy" not in run.get("heard_voices",[]) and resident_client.world.people.get("lin",{}).get("alive",false) and resident_client.world.people.lin.trust>=7:morning_voice_queue.append("lin_soy")
 	var n = outcome.night
 	if n == 4 and run.trust >= 40 and outcome.alarm: sound.say("chen_morning4")
 	if n == 5:
