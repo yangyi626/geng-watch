@@ -46,8 +46,10 @@ func setup(host: Node):
 	moon_button.hide()
 	replay_button = button("回听  R",director.replay_focused)
 	add_child(replay_button)
+	replay_button.hide()
 	neutral_button = button("环听  0",func(): director.focus_at(""))
 	add_child(neutral_button)
+	neutral_button.hide()
 	end_watch_button = button("不敲鼓，收更  E",director.ask_end_watch)
 	add_child(end_watch_button)
 	back_button(end_watch_button,false)
@@ -55,6 +57,7 @@ func setup(host: Node):
 	for control in [moon_button,replay_button,neutral_button]:back_button(control,false)
 	next_button = button("继续  Space",director.advance_read)
 	add_child(next_button)
+	next_button.hide()
 	mute_label = label(17)
 	mute_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	mallet_layer = Control.new()

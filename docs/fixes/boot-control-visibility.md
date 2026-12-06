@@ -1,0 +1,5 @@
+# 启动时隐藏尚未启用的派生控件（#143）
+
+OpeningView.setup已经调用reset，随后DirectorView才创建回听、环听和继续按钮；新Button默认可见，因此正常boot的资源加载期间会漏出这些操作。三个按钮现在在创建并加入后立即隐藏，与现有方向、借光、收更按钮采用相同初始可见性。夜间和可阅读阶段仍由现有更新路径显式设置visible，不改变按钮功能或判断条件。
+
+没有在setup末尾盲目再reset，也没有把所有派生控件统一隐藏；加载鼓轮廓、标题和序幕所需的通用显示保留。已静态核查父类setup/reset、WatchDirector的boot入口、_update_listen_controls及can_advance_read对应显式显示路径。按用户要求未运行Godot、自动测试、正常启动录屏或慢加载复验；实际启动和守夜操作尚未实测。
