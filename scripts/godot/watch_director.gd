@@ -799,7 +799,24 @@ func _result_tick():
 	if age >= 2: view.blackness = clampf((age-2)/.5,0,1)
 	if age >= 2.5: view.text("长夜"); view.main.modulate.a = clampf(age-2.5,0,1)
 	var n = run.night
-	if n == 2:
+	if n == 1:
+		# Households wake and check the lane; the scripted "no reinforcements" stays true.
+		view.blackness = clampf((age-1)/1.2,0,1)
+		dv.alarm_village.visible = age>=2 and not game.settings.pure_audio
+		dv.alarm_village.material.set_shader_parameter("response_age",age)
+		dv.alarm_village.material.set_shader_parameter("opacity",minf(clampf((age-2)/1.2,0,1),clampf((15.2-age)/1.2,0,1)))
+		if once("first-alarm-ambience",2):sound.tower_levels(-26,-30,1.2)
+		for item in [[3,"door_open",-18,-.5],[4.2,"footsteps_gravel",-21,-.3],[6.8,"whisper_group",-22,-.3],[10.2,"footsteps_gravel",-24,-.5]]:
+			if once("first-alarm-%s"%item[0],item[0]):
+				var response_sound=sound.effect(item[1],-80,false,item[3])
+				if is_instance_valid(response_sound):sound.fade(response_sound,item[2],.25)
+		if age<3:view.text("")
+		else:
+			var start = 3.0 if age<7 else (7.0 if age<11 else 11.0)
+			view.text("几户人家的灯亮了。\n门开了，巷里传来脚步。" if age<7 else ("有人隔着门低声问询。\n巷子里没有敌情。" if age<11 else "人们又回了屋。\n鼓声散去，镇子重新安静下来。"))
+			view.main.modulate.a = minf(clampf((age-start)/.6,0,1),clampf((15.8-age)/.8,0,1))
+		if age>=16:_morning()
+	elif n == 2:
 		for item in [[2,"door_open",-12],[2.8,"door_open",-12],[3.6,"door_open",-12],[4,"footsteps_gravel",-10],[6,"crowd_night",-14],[12,"fisherman_who",0]]:
 			if once("result-%s-%s"%[item[0],item[1]],item[0]):
 				if item[1] == "fisherman_who": sound.say(item[1])
