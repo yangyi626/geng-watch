@@ -46,6 +46,30 @@ def alpha_white(im):
     return rgba
 
 
+def clean_registered_matte(frame, resident_id):
+    """Remove paper holes and white spill without altering registered poses."""
+    if resident_id not in {"qiu", "deng", "granny", "yue", "a-qing", "bao", "zhou"}:
+        return frame
+    rgba = np.array(frame.convert("RGBA"), dtype=np.float32)
+    rgb, alpha = rgba[:, :, :3], rgba[:, :, 3] / 255.0
+    neutral_paper = (rgb.min(axis=2) > 221) & (np.ptp(rgb, axis=2) < 24)
+    if resident_id == "qiu":
+        # The warp is genuinely pale thread, not screen. Its loom stays in
+        # the upper-right region of the uniformly registered source cells.
+        neutral_paper[:128, 145:240] = False
+    alpha[neutral_paper] = 0.0
+    # Source antialias pixels contain a mixture with white backing. Remove
+    # that white contribution using the retained matte, rather than painting
+    # a dark outline or relying on the street shader to guess it at runtime.
+    edge = (alpha > 0.0) & (alpha < 1.0)
+    unbacked = (rgb - 255.0 * (1.0 - alpha[:, :, None])) / np.maximum(alpha[:, :, None], .01)
+    rgb[edge] = np.clip(unbacked[edge], 0, 255)
+    rgba[:, :, :3] = rgb
+    rgba[:, :, 3] = alpha * 255
+    rgba[alpha == 0, :3] = 0
+    return Image.fromarray(rgba.astype(np.uint8), "RGBA")
+
+
 def registered_frames(im, resident_id="sample"):
     """Keep one scale for the whole performance. Tools changing height must
     never cause the actor to inflate or shrink between source cells."""
@@ -75,7 +99,7 @@ def registered_frames(im, resident_id="sample"):
         resized = cell.resize((round(cw*scale), round(ch*scale)), Image.Resampling.LANCZOS)
         tx, ty = round(128-m["foot_x"]*scale), round(238-m["foot_y"]*scale)
         frame=Image.new("RGBA",(256,256)); frame.alpha_composite(resized,(tx,ty))
-        frames.append(frame)
+        frames.append(clean_registered_matte(frame, resident_id))
         entries.append({"cell":i,"original_box":[(i%4)*cw,(i//4)*ch,cw,ch],
                         "scale":scale,"translation":[tx,ty]})
     return frames, entries
