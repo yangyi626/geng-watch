@@ -109,6 +109,8 @@ func setup(host: Node):
 
 func _image() -> TextureRect:
 	var image = TextureRect.new()
+	# Both plates crossfade behind this node's ink, vignette and mallet.
+	image.show_behind_parent = true
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
