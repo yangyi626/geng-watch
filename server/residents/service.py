@@ -1345,19 +1345,21 @@ class World(SocialWorld):
             w = self.store.load(run_id)
             if not w or not w["people"][id]["alive"]:
                 return
-            n = max(w["completed_reports"], default=0)
+            n = int(max(w["completed_reports"], default=0))
             if n < 1 or any(d["night"] == n for d in w["people"][id]["diaries"]):
                 return
             identity = f"diary:{n}:{id}"
             key = (run_id, w["epoch"], identity)
             if identity in w.setdefault("background_jobs", {}) or key in self.diary_futures:
                 return
-            pending = w["pending"].get(identity)
+            aliases = [identity, f"diary:{float(n)}:{id}"]
+            pending = next((w["pending"][alias] for alias in aliases if alias in w["pending"]), None)
             if pending and pending.get("phase") != "queued":
                 # Reconcile an old process's uncertain paid submission without
                 # replaying it. The old page remains the readable fallback.
                 w["background_jobs"][identity] = {"status": "unknown_after_restart"}
-                w["pending"].pop(identity, None)
+                for alias in aliases:
+                    w["pending"].pop(alias, None)
                 self.store.save(w)
                 return
             if sum(1 for x in w["pending"] if x.startswith("diary:")) >= 2:

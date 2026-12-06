@@ -20,7 +20,7 @@ class SocialWorld:
                 w["pending"].pop(identity, None)
 
     def diary_status_public(self, w):
-        night = max(w["completed_reports"], default=0)
+        night = int(max(w["completed_reports"], default=0))
         result = {}
         for id, person in w["people"].items():
             identity = f"diary:{night}:{id}"
@@ -34,7 +34,7 @@ class SocialWorld:
 
     def _social_valid(self, w, scene):
         return (w and w["epoch"] == scene["epoch"]
-                and max(w["completed_reports"], default=0) == scene["night"]
+                and int(max(w["completed_reports"], default=0)) == scene["night"]
                 and all(w["people"][id]["alive"] for id in scene["speakers"]))
 
     def _social_pair(self, street):
@@ -88,7 +88,7 @@ class SocialWorld:
             w = self.store.load(run_id)
             if not w:
                 raise Invalid("unknown run")
-            n = max(w["completed_reports"], default=0)
+            n = int(max(w["completed_reports"], default=0))
             w["visible_street"] = street
             if not n or not pair or not all(w["people"][id]["alive"] for id in pair["speakers"]):
                 self.store.save(w)
@@ -191,7 +191,7 @@ class SocialWorld:
             return self.public(self.store.load(run_id))
 
     def social_public(self, w, archive=False):
-        night = max(w["completed_reports"], default=0)
+        night = int(max(w["completed_reports"], default=0))
         return [{field: copy.deepcopy(s[field]) for field in SCENE_FIELDS}
                 for s in w.get("social_scenes", {}).values()
                 if (archive or s["night"] == night) and s["status"] == "ready"
@@ -226,7 +226,7 @@ class SocialWorld:
             if type(night) not in (int, float) or not float(night).is_integer():
                 raise Invalid("cache social night")
             night = int(night)
-            if (not pair or not 1 <= night <= max(w["completed_reports"], default=0)
+            if (not pair or not 1 <= night <= int(max(w["completed_reports"], default=0))
                     or item.get("speakers") != pair["speakers"] or item.get("id") != f'social:{night}:{pair["street"]}'
                     or item.get("status") != "ready" or item.get("cause") not in ["quiet", "alarm", "grief"]
                     or not isinstance(item.get("lines"), list) or len(item["lines"]) != 2):
@@ -259,7 +259,7 @@ class SocialWorld:
                         other = lines[1-i]
                         w["people"][id]["memory"].append(
                             f'第{night}晨，{PEOPLE[other["resident_id"]]["name"]}说：“{other["speech"]}”')
-        for morning in range(1, max(w["completed_reports"], default=0)+1):
+        for morning in range(1, int(max(w["completed_reports"], default=0))+1):
             self._propagate(w, morning)
         for id, person in w["people"].items():
             if not person["alive"] and person.get("last_alive_snapshot"):
@@ -270,7 +270,7 @@ class SocialWorld:
         statuses = cached.get("diary_status", {})
         if not isinstance(statuses, dict):
             raise Invalid("cache diary status")
-        night = max(w["completed_reports"], default=0)
+        night = int(max(w["completed_reports"], default=0))
         for id, status in statuses.items():
             if id not in w["people"] or status not in ["queued", "submitted", "completed", "failed", "unknown_after_restart", "discarded_superseded"]:
                 raise Invalid("cache diary status")
