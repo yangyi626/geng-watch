@@ -189,7 +189,10 @@ func _arrival_frame(id: String) -> int:
 	return mini(15,11+int((t-REPLY_HOLD)*4))
 func _grief_pause(id: String) -> bool:
 	var reaction: Dictionary=client.world.people.get(id,{}).get("reaction",{})
-	return reaction.get("gesture","")=="quiet_pause" and fmod(elapsed,12)<3
+	return reaction.get("gesture","")=="quiet_pause" and fmod(_actor_time(id),12)<3
+func _actor_time(id: String) -> float:
+	# Identity supplies a stable phase; never reroll when streets are revisited.
+	return elapsed+float(posmod(id.hash(),997))/113.0
 func _stopped(id: String) -> bool:
 	if is_instance_valid(social_view) and social_view.listens(id):return true
 	var mood=str(client.world.people.get(id,{}).get("demeanor","working_calm"))
@@ -329,11 +332,12 @@ func _texture(path: String):
 func _actor_frame(id: String) -> int:
 	var state: Dictionary=client.world.people[id]
 	var mood=str(state.demeanor)
-	var frame=int(fmod(elapsed*4*float(state.get("labor_rate",1.0)),4))
-	if mood=="anxious_watchful":frame=6+int(fmod(elapsed*1.5,4))
+	var actor_time=_actor_time(id)
+	var frame=int(fmod(actor_time*4*float(state.get("labor_rate",1.0)),4))
+	if mood=="anxious_watchful":frame=6+int(fmod(actor_time*1.5,4))
 	# Lowered return poses and a quiet work cadence distinguish mourning from
 	# listening (frame 8). Even grief pauses return to slow daily movement.
-	if _grief_pause(id):frame=11+int(fmod(elapsed*.7,2))
+	if _grief_pause(id):frame=11+int(fmod(actor_time*.7,2))
 	if _arrival_frame(id)>=0:frame=_arrival_frame(id)
 	if id==selected and mood!="guarded_cold" and _reply_pose_active():frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<REPLY_HOLD else mini(15,11+int((reply_age-REPLY_HOLD)*4)))
 	if bystander.get("resident_id")==id and aside.text!="":frame=8
