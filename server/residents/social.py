@@ -223,7 +223,10 @@ class SocialWorld:
                 raise Invalid("cache social scene")
             pair = self._social_pair(item.get("street"))
             night = item.get("night")
-            if (not pair or type(night) is not int or not 1 <= night <= max(w["completed_reports"], default=0)
+            if type(night) not in (int, float) or not float(night).is_integer():
+                raise Invalid("cache social night")
+            night = int(night)
+            if (not pair or not 1 <= night <= max(w["completed_reports"], default=0)
                     or item.get("speakers") != pair["speakers"] or item.get("id") != f'social:{night}:{pair["street"]}'
                     or item.get("status") != "ready" or item.get("cause") not in ["quiet", "alarm", "grief"]
                     or not isinstance(item.get("lines"), list) or len(item["lines"]) != 2):
@@ -238,7 +241,7 @@ class SocialWorld:
             if any(any(dead.get("id") == id for report in w["game"]["history"]
                        if report["night"] <= night for dead in report["lost"]) for id in pair["speakers"]):
                 raise Invalid("cache social deceased speaker")
-            scene = {**{k: copy.deepcopy(item[k]) for k in SCENE_FIELDS}, "epoch": w["epoch"], "status": "pending", "source": "同处一地的交谈"}
+            scene = {**{k: copy.deepcopy(item[k]) for k in SCENE_FIELDS}, "epoch": w["epoch"], "night": night, "status": "pending", "source": "同处一地的交谈"}
             w.setdefault("social_scenes", {})[scene["id"]] = scene
             # Imported text has no verifiable provider receipt in this server;
             # preserve the attributed conversation as authored, never fake live.
