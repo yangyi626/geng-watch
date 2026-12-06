@@ -1048,7 +1048,9 @@ func _end(id: String):
 	var heritage_tail = ["守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里。\n领头的鼓点，和那一夜一样。","他们守的人叫汤和。\n他们自己，就是守望。"]
 	ending_pages = narrative if id in ["refused","abandoned"] else narrative+heritage_tail
 	note("ending",id)
-	if id != "refused" and FileAccess.file_exists(SAVE_FILE): DirAccess.remove_absolute(SAVE_FILE)
+	if id!="refused":
+		for path in [SAVE_FILE,SAVE_FILE+".bak"]:
+			if FileAccess.file_exists(path):DirAccess.remove_absolute(path)
 
 func _ending_tick():
 	view.blackness = .55*clampf(age/1.2,0,1)
