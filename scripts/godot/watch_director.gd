@@ -831,12 +831,26 @@ func _report_tick():
 	var prefix = "第%s夜 · %s\n\n" % [NIGHT_WORDS[outcome.night-1],outcome.title]
 	var summary_time = maxf(7,sound.duration("chen_morning1_a")+1 if outcome.night == 1 else 7)
 	if age < summary_time:
-		view.text(prefix+outcome.body+"\n\n信任  %d → %d（%+d）\n存活  %d / 20"%[outcome.trust_before,outcome.trust_after,outcome.delta,outcome.alive])
+		view.text(prefix+outcome.body+"\n\n"+_morning_shift_text(outcome))
 	else:
 		var count = mini(ledger_lines.size(),int((age-summary_time)/1.5)+1)
 		var shown = ledger_lines.slice(maxi(0,count-6),count)
 		view.text(prefix+("这夜，失去的是：\n" if not outcome.lost.is_empty() else "这一夜的记事：\n")+"\n".join(shown))
 	if age >= summary_time+ledger_lines.size()*1.5+2 and sound.speaking.is_empty(): _residents()
+
+func _morning_shift_text(o: Dictionary) -> String:
+	var lost: Array = o.get("lost",[])
+	var delta = int(o.get("delta",0))
+	var alarmed = bool(o.get("alarm",false))
+	var line = ""
+	if not lost.is_empty():
+		line = "你带她回来了。巷子里，却还有人在等另一个人。" if o.get("rescue",false) else ("鼓声护住了城墙。井边的那个人，却没有回来。" if alarmed else "天亮了。有人等了一夜，没有等到鼓响。")
+	elif delta > 0: line = "街面上看你的眼神，比昨日稳了一些。"
+	elif delta < 0: line = "早市有人低声议论昨晚的鼓响，见你下来便住了口。" if alarmed else "你经过楼下，巷口的人把话收住了。"
+	else: line = "镇子照常生火做饭，没人提起昨晚的夜色。" if int(o.get("trust_after",50))>=60 else "巷子里各走各的路，没人抬头看鼓楼。"
+	if lost.is_empty(): return line+"\n"+("满镇的烟火都在。" if int(o.get("alive",20))==20 else "昨夜没有再添新熄的灯。")
+	var numbers = ["零","一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十"]
+	return line+"\n巷子里少了%s盏灯。"%numbers[clampi(lost.size(),0,20)]
 
 func _residents():
 	_enter("residents")
