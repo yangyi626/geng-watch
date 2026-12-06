@@ -36,15 +36,15 @@
       "street_id": "bridge",
       "anchor": "bridge-road",
       "position": [
-        0.48,
-        0.82
+        0.734012,
+        0.753906
       ],
       "sound": "footsteps_soft",
       "pose": "背手站立，听见声音后轻侧肩",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.25
+      "height": 0.356771
     },
     {
       "id": "lin",
@@ -59,15 +59,15 @@
       "street_id": "quay",
       "anchor": "tofu",
       "position": [
-        0.16,
-        0.82
+        0.146076,
+        0.917969
       ],
       "sound": "lin_grinding",
       "pose": "站在摊后，两手捞豆，停手抬头",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.31
+      "height": 0.579427
     },
     {
       "id": "granny",
@@ -82,15 +82,15 @@
       "street_id": "jing",
       "anchor": "well",
       "position": [
-        0.28,
-        0.85
+        0.333576,
+        0.964844
       ],
       "sound": "net_pull",
       "pose": "坐矮凳补小片渔网，停针微抬头",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.26
+      "height": 0.429688
     },
     {
       "id": "stone",
@@ -105,15 +105,15 @@
       "street_id": "tower",
       "anchor": "wall",
       "position": [
-        0.51,
-        0.65
+        0.565407,
+        0.557292
       ],
       "sound": "oar_tap",
       "pose": "坐在石阶上，手指敲衣角，停手抬头",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.19
+      "height": 0.178385
     },
     {
       "id": "lin-cheng",
@@ -128,15 +128,15 @@
       "street_id": "quay",
       "anchor": "berth",
       "position": [
-        0.49,
-        0.63
+        0.465116,
+        0.470052
       ],
       "sound": "rope_pull",
       "pose": "站立拉缆绳，听见声音直起背",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.23
+      "height": 0.195312
     },
     {
       "id": "a-qing",
@@ -151,15 +151,15 @@
       "street_id": "bridge",
       "anchor": "pharmacy",
       "position": [
-        0.81,
-        0.5
+        0.886628,
+        0.55599
       ],
       "sound": "drawer",
       "pose": "窗内抓药，手停后稍偏头",
       "visual": "window",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.2
+      "height": 0.360677
     },
     {
       "id": "xu",
@@ -174,15 +174,15 @@
       "street_id": "east",
       "anchor": "woodshop",
       "position": [
-        0.14,
-        0.86
+        0.21657,
+        0.907552
       ],
       "sound": "plane_wood",
       "pose": "双手扶小木刨做工，停刨直身",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.28
+      "height": 0.498698
     },
     {
       "id": "he",
@@ -197,15 +197,15 @@
       "street_id": "quay",
       "anchor": "berth",
       "position": [
-        0.58,
-        0.63
+        0.545785,
+        0.470052
       ],
       "sound": "crate_drag",
       "pose": "站在矮货箱旁搬一小件，停手望",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.23
+      "height": 0.196615
     },
     {
       "id": "qiu",
@@ -220,15 +220,15 @@
       "street_id": "jing",
       "anchor": "loom-window",
       "position": [
-        0.884,
-        0.56
+        0.890262,
+        0.63151
       ],
       "sound": "loom",
       "pose": "坐织机旁穿梭，梭停偏头",
       "visual": "window",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.25
+      "height": 0.359375
     },
     {
       "id": "luo",
@@ -243,15 +243,15 @@
       "street_id": "bridge",
       "anchor": "school",
       "position": [
-        0.115,
-        0.75
+        0.137355,
+        0.795573
       ],
       "sound": "page_turn",
       "pose": "站立持书，合书侧听",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.29
+      "height": 0.46224
     },
     {
       "id": "hong",
@@ -266,15 +266,15 @@
       "street_id": "tower",
       "anchor": "flowers",
       "position": [
-        0.13,
-        0.85
+        0.250727,
+        0.958333
       ],
       "sound": "leaves",
       "pose": "站立摆两三朵花，停手抬头",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.28
+      "height": 0.436198
     },
     {
       "id": "zhou",
@@ -289,15 +289,15 @@
       "street_id": "east",
       "anchor": "woodshop",
       "position": [
-        0.28,
-        0.86
+        0.391715,
+        0.955729
       ],
       "sound": "knife_grind",
       "pose": "坐在磨刀石后磨刀，停手擦衣袖",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.28
+      "height": 0.455729
     },
     {
       "id": "yue",
@@ -312,15 +312,15 @@
       "street_id": "bridge",
       "anchor": "pharmacy",
       "position": [
-        0.89,
-        0.5
+        0.954215,
+        0.546875
       ],
       "sound": "abacus",
       "pose": "柜台后执笔记账，笔停抬头",
       "visual": "window",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.2
+      "height": 0.360677
     },
     {
       "id": "deng",
@@ -335,15 +335,15 @@
       "street_id": "jing",
       "anchor": "charcoal",
       "position": [
-        0.13,
-        0.84
+        0.09811,
+        0.977865
       ],
       "sound": "charcoal_clink",
       "pose": "站在炭篓旁码炭，放下后直身",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.27
+      "height": 0.442708
     },
     {
       "id": "song",
@@ -358,15 +358,15 @@
       "street_id": "tower",
       "anchor": "sewing",
       "position": [
-        0.84,
-        0.81
+        0.890262,
+        0.886719
       ],
       "sound": "cloth_rub",
       "pose": "门廊下坐着缝衣，停针",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.29
+      "height": 0.455729
     },
     {
       "id": "bao",
@@ -381,15 +381,15 @@
       "street_id": "east",
       "anchor": "oven",
       "position": [
-        0.82,
-        0.86
+        0.914971,
+        0.864583
       ],
       "sound": "stove",
       "pose": "站在矮炉边贴饼，停手侧身",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.3
+      "height": 0.520833
     },
     {
       "id": "fu",
@@ -404,15 +404,15 @@
       "street_id": "jing",
       "anchor": "well",
       "position": [
-        0.39,
-        0.85
+        0.497093,
+        0.923177
       ],
       "sound": "bucket_set",
       "pose": "立着扶扁担与水桶，放下桶后侧听",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.27
+      "height": 0.442708
     },
     {
       "id": "yan",
@@ -427,15 +427,15 @@
       "street_id": "quay",
       "anchor": "fishrack",
       "position": [
-        0.74,
-        0.79
+        0.740552,
+        0.834635
       ],
       "sound": "fish_slap",
       "pose": "站在矮架旁翻鱼，停手望向海",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.28
+      "height": 0.446615
     },
     {
       "id": "yuan",
@@ -450,15 +450,15 @@
       "street_id": "east",
       "anchor": "gate",
       "position": [
-        0.22,
-        0.64
+        0.25436,
+        0.570312
       ],
       "sound": "",
       "pose": "守门兵轻按旧刀鞘，微侧身听",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.16
+      "height": 0.205729
     },
     {
       "id": "tian",
@@ -473,15 +473,15 @@
       "street_id": "bridge",
       "anchor": "rice",
       "position": [
-        0.32,
-        0.8
+        0.359738,
+        0.65625
       ],
       "sound": "scoop_rice",
       "pose": "站在矮米筐旁量米，停量抬头",
       "visual": "body",
       "demeanor": "working_calm",
       "alive": true,
-      "height": 0.27
+      "height": 0.47526
     }
   ],
   "edges": [
@@ -616,7 +616,8 @@
       1376,
       768
     ],
-    "basis": "Measured from adopted same-camera street plates; positions are per-person foot anchors, not shared popup centers.",
-    "version": 1
+    "version": 2,
+    "layout_source": "data/residents/composition.json",
+    "basis": "Position and height are compatibility mirrors of composition foot/size; aperture, depth and input use that source directly."
   }
 }

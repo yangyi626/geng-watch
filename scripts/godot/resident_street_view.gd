@@ -7,10 +7,7 @@ var data: Dictionary
 var street = "jing"
 var people: Dictionary = {}
 var textures: Dictionary = {}
-var props: Dictionary = {}
-var patches: Dictionary = {}
 var labor: Dictionary = {}
-var masks: Dictionary = {}
 var controls: Array = []
 var top: HBoxContainer
 var dialogue: Label
@@ -36,6 +33,9 @@ var ambience_ducked = false
 var navigation_shade: ColorRect
 var entry_age = 0.0
 var leaving = false
+var scene_layout=ResidentSceneLayout.new()
+var hovered=""
+var name_label: Label
 var leave_tween: Tween
 const PROP_FILES = {"medicine_package":"medicine","charcoal_gift":"charcoal","warm_bowl":"bowl_warm","cold_bowl":"bowl_cold","fresh_fish":"fish","folded_note":"note","gardenias":"flower","drum_wedge":"wedge"}
 func setup(host: Node,connection: ResidentClient):
@@ -54,6 +54,7 @@ func setup(host: Node,connection: ResidentClient):
 	top.add_child(_button("歇息 · 备更",leave))
 	dialogue=_label(26);aside=_label(21);footer=_label(17)
 	mute_tag=_label(17);mute_tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	name_label=_label(18);name_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;name_label.hide()
 	for l in [dialogue,aside]:l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	footer.modulate.a=.65
 	menu_panel=ColorRect.new();menu_panel.color=Color(0,0,0,.58);menu_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(menu_panel);move_child(menu_panel,0)
@@ -79,7 +80,7 @@ func change_street(id: String):
 	old_street=_texture("res://assets/art/streets/"+street+"_peace.jpg") if visits>0 else null
 	fade_age=0
 	if waiting: client.shutdown();client.live=false
-	waiting=false;selected="";dialogue.text="";aside.text="";bystander={};focus_scale=1.0
+	waiting=false;selected="";hovered="";dialogue.text="";aside.text="";bystander={};focus_scale=1.0
 	stop_labor();street=id;visits+=1
 	client.visit(street)
 	_rebuild()
@@ -88,16 +89,23 @@ func _rebuild():
 	if not visible or client.world.is_empty():return
 	for b in controls:b.queue_free()
 	controls.clear()
-	var taken={}
 	for id in people:
 		var p: Dictionary=people[id]
 		if p.street_id!=street:continue
 		var alive=client.world.people.get(id,{}).get("alive",false)
 		if id=="chen" and client.world.night not in [3,5,7,8]:continue
-		var b=_button(p.name if alive else "·",func():select_person(id))
+		var b=_button("",func():select_person(id))
+		b.tooltip_text=p.name if alive else p.name+" · 灯已熄"
+		b.mouse_entered.connect(func():hovered=id)
+		b.mouse_exited.connect(func():
+			if hovered==id:hovered="")
+		b.focus_entered.connect(func():hovered=id)
+		b.focus_exited.connect(func():
+			if hovered==id:hovered="")
 		b.disabled=not alive
+		var focus=StyleBoxFlat.new();focus.bg_color=Color(0,0,0,0);focus.border_color=Color(.82,.68,.43,.7);focus.set_border_width_all(1);focus.set_corner_radius_all(5);b.add_theme_stylebox_override("focus",focus)
 		b.flat=true;b.add_theme_color_override("font_disabled_color",Color("8a8275"));b.add_theme_font_size_override("font_size",17)
-		b.set_meta("resident_id",id);b.set_meta("anchor",p.anchor);b.set_meta("pair_offset",int(taken.get(p.anchor,0)));taken[p.anchor]=int(taken.get(p.anchor,0))+1
+		b.set_meta("resident_id",id)
 		add_child(b);controls.append(b)
 		if alive:_start_labor(id)
 		elif labor.has(id):labor[id].stop();labor[id].queue_free();labor.erase(id)
@@ -185,16 +193,24 @@ func _process(delta):
 	var s=get_viewport_rect().size
 	navigation_shade.size=Vector2(s.x,s.y*.17)
 	top.position=s*Vector2(.025,.025);top.size=s*Vector2(.95,.065)
-	dialogue.position=s*Vector2(.15,.85);dialogue.size=s*Vector2(.7,.09)
-	aside.position=s*Vector2(.18,.94);aside.size=s*Vector2(.64,.06)
+	dialogue.position=s*Vector2(.12,.86);dialogue.size=s*Vector2(.76,.08)
+	aside.position=s*Vector2(.16,.94);aside.size=s*Vector2(.68,.06)
 	footer.position=s*Vector2(.025,.12);footer.size=s*Vector2(.9,.04)
 	mute_tag.position=s*Vector2(.80,.12);mute_tag.size=s*Vector2(.17,.04);mute_tag.text="静音 · M 恢复" if director.game.settings.mute else ""
 	for label in [dialogue,aside,footer,mute_tag]:label.add_theme_font_size_override("font_size",roundi(int(label.get_meta("base_size"))*(1.2 if director.game.settings.large_text else 1.0)))
-	menu_panel.position=s*Vector2(0,.83);menu_panel.size=s*Vector2(1,.17);menu_panel.visible=selected!=""
+	menu_panel.color=Color(0,0,0,.40);menu_panel.position=s*Vector2(0,.85);menu_panel.size=s*Vector2(1,.15);menu_panel.visible=selected!=""
 	for b in controls:
-		var id=str(b.get_meta("resident_id"));var p: Dictionary=people[id];var offset=int(b.get_meta("pair_offset"))
-		b.position=(_position(p,s)-s*.5)*focus_scale+s*.5+Vector2(-48,-12);b.size=Vector2(96,36)
-		if not b.disabled:b.modulate.a=.72+.2*sin(elapsed*PI)
+		var id=str(b.get_meta("resident_id"))
+		var hit=scene_layout.hit_rectangle(id)
+		b.position=scene_layout.project(hit.position,s,focus_scale)
+		b.size=hit.size*scene_layout.scale_for(s)*focus_scale
+	var named=hovered if hovered!="" else selected
+	name_label.visible=named!="" and people.has(named)
+	if name_label.visible:
+		var hit=scene_layout.hit_rectangle(named)
+		name_label.text=people[named].name
+		name_label.position=scene_layout.project(Vector2(hit.get_center().x,hit.position.y-30),s,focus_scale)-Vector2(70,0)
+		name_label.size=Vector2(140,28)
 	var motion=not director.game.settings.reduced_motion and not director.game.settings.low_quality
 	var mood=str(client.world.people.get(selected,{}).get("demeanor","working_calm"))
 	var duck=selected!="" and mood!="guarded_cold" and known_before and (waiting or reply_age<4)
@@ -217,75 +233,96 @@ func _process(delta):
 		elif not p.playing:p.play()
 	queue_redraw()
 func _position(p: Dictionary,s: Vector2) -> Vector2:
-	var pos=Vector2(p.position[0],p.position[1])*s
-	var peers=data.people.filter(func(other):return other.id!=p.id and other.anchor==p.anchor and other.position==p.position)
-	if not peers.is_empty():pos.x+=(-.035 if p.id<peers[0].id else .035)*s.x
-	return pos
+	var point=scene_layout.actor(p.id).foot
+	return scene_layout.project(Vector2(point[0],point[1]),s,focus_scale)
 func _texture(path: String):
 	if not textures.has(path):textures[path]=load(path) if ResourceLoader.exists(path) else null
 	return textures[path]
+func _actor_frame(id: String) -> int:
+	var mood=str(client.world.people[id].demeanor)
+	var frame=int(fmod(elapsed*4,4))
+	if id==selected and mood!="guarded_cold":frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<4 else mini(15,11+int((reply_age-4)*4)))
+	elif mood=="grieving_silent":frame=8
+	elif mood=="anxious_watchful":frame=6+int(fmod(elapsed*1.5,4))
+	if bystander.get("resident_id")==id and aside.text!="":frame=8
+	if director.game.settings.reduced_motion:frame=8 if id==selected and mood!="guarded_cold" else 0
+	return frame
+func _paint_actor(id: String,tex: Texture2D):
+	var rect=scene_layout.rectangle(id)
+	var frame=_actor_frame(id)
+	var frame_origin=Vector2(frame%4,int(frame/4))
+	for polygon in scene_layout.visible_parts(id):
+		var uv=PackedVector2Array()
+		for point in polygon:uv.append((frame_origin+(point-rect.position)/rect.size)/4.0)
+		draw_polygon(polygon,PackedColorArray([Color(.94,.96,.98,clampf(fade_age,0,1))]),uv,tex)
+func _paint_plate_polygon(plate: Texture2D,points: Array):
+	var polygon=scene_layout.polygon(points)
+	var uv=PackedVector2Array()
+	for point in polygon:uv.append(point/ResidentSceneLayout.CANVAS)
+	draw_polygon(polygon,PackedColorArray([Color.WHITE]),uv,plate)
 func _draw():
 	if not visible:return
 	var s=get_viewport_rect().size
-	draw_set_transform(s*.5-s*.5*focus_scale,0,Vector2.ONE*focus_scale)
+	draw_rect(Rect2(Vector2.ZERO,s),Color("11191f"))
+	var scale=scene_layout.scale_for(s)*focus_scale
+	draw_set_transform(scene_layout.origin_for(s,focus_scale),0,Vector2.ONE*scale)
+	var canvas=Rect2(Vector2.ZERO,ResidentSceneLayout.CANVAS)
 	var mourning = data.people.any(func(p):return p.street_id==street and client.world.people.has(p.id) and not client.world.people[p.id].alive) if not client.world.is_empty() else false
 	var plate=_texture("res://assets/art/streets/"+street+("_breach.jpg" if mourning else "_peace.jpg"))
 	if not plate:plate=_texture("res://assets/art/streets/"+street+"_peace.jpg")
-	if plate:draw_texture_rect(plate,Rect2(Vector2.ZERO,s),false,Color(.93,.96,1))
-	else:draw_rect(Rect2(Vector2.ZERO,s),Color("25313a"))
-	if old_street and fade_age<1.0:draw_texture_rect(old_street,Rect2(Vector2.ZERO,s),false,Color(1,1,1,1-fade_age))
+	if plate:draw_texture_rect(plate,canvas,false)
 	if client.world.is_empty():return
+	for id in scene_layout.ordered(street):
+		if not client.world.people[id].alive:continue
+		if id=="chen" and client.world.night not in [3,5,7,8]:continue
+		if id in ["qiu","a-qing","yue"] and client.world.people[id].get("window","open")=="closed":continue
+		var tex=_texture("res://assets/art/streets/people/"+id+"_sheet.png")
+		if not tex:continue
+		var p=scene_layout.actor(id)
+		if not p.has("clip"):
+			var foot=Vector2(p.foot[0],p.foot[1])
+			var width=float(p.size)*.30
+			for i in range(4,0,-1):
+				draw_set_transform(scene_layout.origin_for(s,focus_scale)+(foot-Vector2(0,2))*scale,0,Vector2(scale,scale*.12))
+				draw_circle(Vector2.ZERO,width*.5*i/4.0,Color(.02,.04,.06,.022))
+			draw_set_transform(scene_layout.origin_for(s,focus_scale),0,Vector2.ONE*scale)
+		_paint_actor(id,tex)
+		for foreground in scene_layout.data.streets[street].foreground:
+			if foreground.after==id and plate:_paint_plate_polygon(plate,foreground.polygon)
+		for prop in client.world.people[id].get("props",[]):
+			var key=PROP_FILES.get(prop,"")
+			var item=_texture("res://assets/art/streets/props/prop_"+key+".png")
+			var surface=_prop_surface(people[id].anchor,prop)
+			if item:draw_texture_rect(item,surface,false)
 	if street=="bridge" and client.world.people["a-qing"].get("window","open")=="closed":
 		var patch=_texture("res://assets/art/streets/layers/bridge_window_closed.png")
-		if patch:draw_texture_rect(patch,Rect2(Vector2.ZERO,s),false)
+		if patch:draw_texture_rect(patch,canvas,false)
 	if street=="quay" and not client.world.people.lin.alive:
 		var patch=_texture("res://assets/art/streets/layers/quay_stall_closed.png")
-		if patch:draw_texture_rect(patch,Rect2(Vector2.ZERO,s),false)
-
+		if patch:draw_texture_rect(patch,canvas,false)
 	if street=="jing":
 		var mode=client.world.people.get("qiu",{}).get("window","open")
 		if mode in ["half","closed"]:
 			var patch=_texture("res://assets/art/streets/layers/jing_window_"+mode+".png")
-			if patch:draw_texture_rect(patch,Rect2(Vector2.ZERO,s),false)
-	for p in data.people:
-		if p.street_id!=street or not client.world.people.has(p.id):continue
-		var marker=_position(p,s)
-		if not client.world.people[p.id].alive:draw_circle(marker,3,Color(.54,.51,.46,.4));continue
-		var breath=.15 if director.game.settings.reduced_motion else .12+.05*sin(elapsed*PI)
-		draw_circle(marker,24,Color(.78,.60,.35,breath*.4));draw_circle(marker,4,Color(.78,.60,.35,.65))
-		if p.id=="chen" and client.world.night not in [3,5,7,8]:continue
-		if p.id=="qiu" and client.world.people[p.id].get("window","open")=="closed":continue
-		if p.id in ["a-qing","yue"] and client.world.people[p.id].get("window","open")=="closed":continue
-		var tex=_texture("res://assets/art/streets/people/"+p.id+"_sheet.png")
-		if not tex:continue
-		var mood=str(client.world.people[p.id].demeanor)
-		var frame=int(fmod(elapsed*4,4))
-		if p.id==selected and mood!="guarded_cold":frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<4 else mini(15,11+int((reply_age-4)*4)))
-		elif mood=="grieving_silent":frame=8
-		elif mood=="anxious_watchful":frame=6+int(fmod(elapsed*1.5,4))
-		if bystander.get("resident_id")==p.id and aside.text!="":frame=8
-		if director.game.settings.reduced_motion:frame=8 if p.id==selected and mood!="guarded_cold" else 0
-		var pos=_position(p,s)
-		var height=s.y*float(p.get("height",.27 if p.visual=="body" else .25));var size=Vector2(height,height)
-		draw_texture_rect_region(tex,Rect2(pos-Vector2(size.x*.5,size.y*.91),size),Rect2(Vector2(frame%4,frame/4)*Vector2(tex.get_width()/4.0,tex.get_height()/4.0),Vector2(tex.get_width()/4.0,tex.get_height()/4.0)),Color(.86,.90,.95,clampf(fade_age,0,1)))
-		for prop in client.world.people[p.id].get("props",[]):
-			var key=PROP_FILES.get(prop,"")
-			var item=_texture("res://assets/art/streets/props/prop_"+key+".png")
-			var point=Vector2(.15,.66)*s if p.id=="lin" else pos+Vector2(26,-36)
-			if item:draw_texture_rect(item,Rect2(point-Vector2(20,20),Vector2(40,40)),false)
+			if patch:draw_texture_rect(patch,canvas,false)
+
 	for t in client.world.transfers:
 		if t.stage in ["interrupted","in_transit"]:continue
 		var holder=str(t.get("holder",""));var anchor=holder
-		var point=Vector2(.38,.77)
 		if people.has(holder):
 			if people[holder].street_id!=street:continue
 			anchor=people[holder].anchor
-			point=Vector2(people[holder].position[0],people[holder].position[1])
 		else:
 			var matches=data.people.filter(func(p):return p.anchor==anchor and p.street_id==street)
 			if matches.is_empty():continue
-			point=Vector2(matches[0].position[0],matches[0].position[1])
-		var places={"well":[.31,.73],"tofu":[.11,.66],"wall":[.51,.64],"school":[.12,.54],"pharmacy":[.85,.45],"berth":[.53,.61],"woodshop":[.20,.76],"charcoal":[.13,.73]}
-		if places.has(anchor):point=Vector2(places[anchor][0],places[anchor][1])
 		var key=PROP_FILES.get(t.prop,"");var texture=_texture("res://assets/art/streets/props/prop_"+key+".png")
-		if texture:draw_texture_rect(texture,Rect2(point*s-Vector2(20,20),Vector2(40,40)),false)
+		if texture:draw_texture_rect(texture,_prop_surface(anchor,t.prop),false)
+
+	if old_street and fade_age<1.0:draw_texture_rect(old_street,canvas,false,Color(1,1,1,1-fade_age))
+
+func _prop_surface(anchor: String,prop: String) -> Rect2:
+	var surfaces=scene_layout.data.surfaces.get(anchor,{})
+	var surface=surfaces.get(prop,surfaces.get("default",{"point":[0,0],"size":0}))
+	var point=Vector2(surface.point[0],surface.point[1])
+	var side=float(surface.size)
+	return Rect2(point-Vector2.ONE*side*.5,Vector2.ONE*side)
