@@ -24,10 +24,14 @@ class BackgroundQueue:
 
     def _work(self):
         while True:
-            _, _, future, function, args = self.queue.get()
             try:
-                if function is None:
-                    return
+                _, _, future, function, args = self.queue.get(timeout=.25)
+            except Empty:
+                with self.lock:
+                    if self.stopped and self.queue.empty():
+                        return
+                continue
+            try:
                 if future.set_running_or_notify_cancel():
                     try:
                         future.set_result(function(*args))
@@ -37,17 +41,20 @@ class BackgroundQueue:
                 self.queue.task_done()
 
     def shutdown(self, wait=True, cancel_futures=False):
+        cancelled = []
         with self.lock:
-            if not self.stopped:
-                self.stopped = True
-                if cancel_futures:
-                    while True:
-                        try:
-                            _, _, future, _, _ = self.queue.get_nowait()
-                        except Empty:
-                            break
-                        future.cancel()
-                        self.queue.task_done()
-                self.queue.put((1000000, next(self.order), Future(), None, ()))
+            self.stopped = True
+            if cancel_futures:
+                while True:
+                    try:
+                        _, _, future, _, _ = self.queue.get_nowait()
+                    except Empty:
+                        break
+                    cancelled.append(future)
+        # No blocking sentinel insertion into a full bounded queue, and no
+        # user-supplied Future callbacks run while the submission lock is held.
+        for future in cancelled:
+            future.cancel()
+            self.queue.task_done()
         if wait:
             self.thread.join()
