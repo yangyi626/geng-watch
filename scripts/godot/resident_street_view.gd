@@ -141,11 +141,11 @@ func select_person(id: String):
 	if mood!="guarded_cold" and known_before and director.resources.has("harbor_plank"):director.sound.effect("harbor_plank",-24,true)
 	if not client.interact(id):waiting=false;selected=""
 func _answered(response: Dictionary):
-	if not visible:return
 	if response.has("biography"):
 		var label=biography_labels.get(response.get("resident_id"))
 		if is_instance_valid(label):label.text=str(response.biography)
 		return
+	if not visible:return
 	if response.get("resident_id")!=selected or not waiting:return
 	waiting=false;reply_age=0
 	dialogue.text=people[selected].name+"："+str(response.get("speech",""))
