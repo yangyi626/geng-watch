@@ -14,6 +14,7 @@ var street = "jing"
 var people: Dictionary = {}
 var textures: Dictionary = {}
 var labor: Dictionary = {}
+var labor_wait: Dictionary = {}
 var controls: Array = []
 var top: HBoxContainer
 var dialogue: Label
@@ -184,7 +185,7 @@ func _rebuild():
 		b.set_meta("resident_id",id)
 		add_child(b);controls.append(b)
 		if alive:_start_labor(id)
-		elif labor.has(id):labor[id].stop();labor[id].queue_free();labor.erase(id)
+		elif labor.has(id):labor[id].stop();labor[id].queue_free();labor.erase(id);labor_wait.erase(id)
 	footer.text="第"+night_word(client.world.night)+"夜之后的清晨　　"+("晨光渐明，歇息后再上鼓楼。" if visits>=4 else "循着熟悉的声响，走近一些。")
 func _start_labor(id: String):
 	if labor.has(id):return
@@ -195,15 +196,26 @@ func _start_labor(id: String):
 	if AudioServer.get_bus_index(bus)<0:
 		AudioServer.add_bus();AudioServer.set_bus_name(AudioServer.bus_count-1,bus);AudioServer.set_bus_send(AudioServer.get_bus_index(bus),"Ambience");var f=AudioEffectLowPassFilter.new();f.cutoff_hz=20000;AudioServer.add_bus_effect(AudioServer.get_bus_index(bus),f)
 	player.bus=bus
-	labor[id]=player
-	player.finished.connect(func(): if visible and labor.get(id)==player and not _stopped(id): player.play())
-	if not _stopped(id):player.play()
+	# Recordings always retain their original speed and pitch. A slower work
+	# rate inserts quiet time between complete takes, never stretches a take.
+	player.pitch_scale=1.0
+	labor[id]=player;labor_wait[id]=0.0
+	player.finished.connect(func():
+		if labor.get(id)==player:labor_wait[id]=_labor_gap(id,player))
+	if _labor_available(id) and not director.game.is_paused and not _stopped(id):player.play()
 func stop_labor():
 	for p in labor.values():
 		if is_instance_valid(p) and p.playing:
 			var fade=create_tween();fade.tween_property(p,"volume_db",-80.0,.65);fade.tween_callback(p.queue_free)
 		elif is_instance_valid(p):p.queue_free()
-	labor.clear()
+	labor.clear();labor_wait.clear()
+func _labor_available(id: String) -> bool:
+	return visible and not leaving and people.has(id) and people[id].street_id==street and client.world.people.get(id,{}).get("alive",false)
+func _labor_gap(id: String,player: AudioStreamPlayer) -> float:
+	# A complete recording followed by this rest gives the requested slower
+	# event density. Fast animation never forces an audio sample above pitch1.
+	var rate=clampf(float(client.world.people.get(id,{}).get("labor_rate",1.0)),.5,1.0)
+	return player.stream.get_length()*(1.0/rate-1.0) if player.stream else 0.0
 func _arrival_key(id: String) -> String:
 	return str(client.world.get("run_id",""))+":"+ResidentState.signature(client.world.get("history",[]))+":"+id
 func _arrival_frame(id: String) -> int:
@@ -347,13 +359,18 @@ func _process(delta):
 		var volume=(-18 if closed else (-15 if half else -12))+float(st.get("labor_gain",0.0))
 		var social_stop=is_instance_valid(social_view) and social_view.listens(id)
 		p.volume_db=move_toward(p.volume_db,-80 if social_stop else volume,delta*(180 if social_stop else 35))
-		p.pitch_scale=float(st.get("labor_rate",1.0))
+		p.pitch_scale=1.0
 		var f=AudioServer.get_bus_effect(AudioServer.get_bus_index(p.bus),0)
 		f.cutoff_hz=move_toward(f.cutoff_hz,1500 if closed else (5000 if half else 20000),delta*50000)
+		if not _labor_available(id):p.stop();continue
 		if social_stop:
 			if p.volume_db<=-60:p.stop()
 		elif _stopped(id):p.stop()
-		elif not p.playing:p.play()
+		elif not p.playing:
+			# The surrounding pause return and stop guards freeze this rest;
+			# no Timer/finished callback can restart labor in a hidden scene.
+			labor_wait[id]=maxf(0,float(labor_wait.get(id,0.0))-delta)
+			if labor_wait[id]<=0:p.play()
 	queue_redraw()
 func _position(p: Dictionary,s: Vector2) -> Vector2:
 	var point=scene_layout.actor(p.id).foot
