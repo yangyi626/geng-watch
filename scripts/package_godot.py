@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import zipfile
+from source_snapshot import git_source, source_path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,12 +23,12 @@ def main():
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    commit, generated = git_source(ROOT)
     info = json.loads((ROOT / 'data/build_info.json').read_text())
     if info['commit'] != commit or not info['godot'].startswith('4.7.stable.'):
         raise RuntimeError('Export this exact commit with Godot 4.7 before packaging')
-    if subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip():
-        raise RuntimeError('Source must remain clean after export')
+    if info.get('generated_import_files') != generated:
+        raise RuntimeError('Godot import metadata changed after export; export this exact source again')
     license_manifest = json.loads((ROOT / 'data/asset_licenses.json').read_text())
     common = [ROOT / name for name in ['README.md', 'START_HERE.txt', 'LICENSE', 'NOTICE.md',
               'ASSET_LICENSE.md', 'AUDIO_CREDITS.md', 'MEDIA_CREDITS.md', 'docs/BUILD_GODOT47.md']]
@@ -54,6 +55,11 @@ def main():
     subprocess.run(['git', 'archive', '--format=zip', '--prefix=Geng-Godot47-source/',
                     '-o', str(source), commit], cwd=ROOT, check=True)
     with zipfile.ZipFile(source, 'a', zipfile.ZIP_DEFLATED) as package:
+        for relative, expected in generated.items():
+            path = source_path(ROOT, relative)
+            if digest(path) != expected:
+                raise RuntimeError('Godot import metadata changed while packaging: ' + relative)
+            package.write(path, 'Geng-Godot47-source/' + relative)
         snapshot = {name.removeprefix('Geng-Godot47-source/'):
                     hashlib.sha256(package.read(name)).hexdigest()
                     for name in package.namelist() if not name.endswith('/')}

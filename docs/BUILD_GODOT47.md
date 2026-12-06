@@ -35,7 +35,9 @@ GENG_GODOT=/path/to/Godot_v4.7-stable_linux.x86_64 bash scripts/export_godot.sh
 python3 scripts/package_godot.py
 ```
 
-脚本拒绝使用其他引擎版本，写入对应提交及引擎版本，然后依次导出 Linux x86_64、Windows x86_64 和单线程 Web。输出在 `builds/linux`、`builds/windows`、`builds/web`；ZIP 默认在工作区 `deliverables/geng-watch-godot47`。
+脚本拒绝使用其他引擎版本，写入对应提交及引擎版本，先完成导入并记录导入后元数据，再依次导出 Linux x86_64、Windows x86_64 和单线程 Web。输出在 `builds/linux`、`builds/windows`、`builds/web`；ZIP 默认在工作区 `deliverables/geng-watch-godot47`。
+
+导入过程可能为已提交的脚本、shader和图片生成未跟踪的`.gd.uid`、`.gdshader.uid`或`.import`旁文件。发布检查只允许与已提交资源严格配对、内容结构合法且不是符号链接的这些旁文件；所有已跟踪文件的暂存/工作区改动、普通未跟踪文件仍会被拒绝。导入结束时将允许的旁文件路径及SHA-256写进忽略的`data/build_info.json`；导出到打包之间若文件集合或内容再改变，打包会拒绝，需重新从该提交导出。
 
 Web 本地启动脚本使用 Python 3 提供 HTTP 服务。Godot 的 WebAssembly、JavaScript 加载器是 Godot 导出内容；它们不依赖 Three.js。Web 音频需要首次用户交互；浏览器须支持 WebGL 2 / WebAssembly。
 
@@ -46,9 +48,9 @@ Web 本地启动脚本使用 Python 3 提供 HTTP 服务。Godot 的 WebAssembly
 - 第三方录音、字体、Godot 引擎保留原许可与必要署名，见 `AUDIO_CREDITS.md`、`NOTICE.md` 和 `LICENSES/`。
 - 历史 MIT 许可只说明早期版本，不改变本版本的 AGPL 许可。
 
-每个运行包附带可独立阅读的许可文本、逐文件素材清单和 `SOURCE_VERSION.json`。同目录提供由该确切 Git 提交生成的完整源码 ZIP、`release.json` 及 `SHA256SUMS.txt`。游戏制作页可打开对应提交的源码页面。分发运行包时，应一并提供对应源码 ZIP 及本构建说明；不要只链接随时变化的 main 分支。
+每个运行包附带可独立阅读的许可文本、逐文件素材清单和 `SOURCE_VERSION.json`。同目录提供由该确切 Git 提交及本次导入旁文件共同构成的完整源码 ZIP、`release.json` 及 `SHA256SUMS.txt`。旁文件纳入源码ZIP并与其余源码一起登记在`SOURCE_FILES.json`，不会只让运行包依赖本机未登记的UID。游戏制作页可打开对应提交的源码页面。分发运行包时，应一并提供对应源码 ZIP 及本构建说明；不要只链接随时变化的 main 分支。
 
-源码 ZIP 不需要 Git 历史也能导出：保留其中的 `SOURCE_VERSION.json` 与 `SOURCE_FILES.json`，安装官方引擎及模板后运行同一个导出命令；工具先校验源码快照，再记录原提交。若要修改代码后发布新版本，请先建立 Git 仓库并提交修改。重新制作全部分发 ZIP 的打包命令需要 Git 工作区。
+源码 ZIP 不需要 Git 历史也能导出：保留其中的 `SOURCE_VERSION.json` 与 `SOURCE_FILES.json`，安装官方引擎及模板后运行同一个导出命令；工具先校验源码快照（包括已记录的导入旁文件）再记录原提交。已入快照的文件内容改变仍会被拒绝；只有为快照内资源合法配对的新生成旁文件可以被记录，普通额外源码不允许混入。若要修改代码后发布新版本，请先建立 Git 仓库并提交修改。重新制作全部分发 ZIP 的打包命令需要 Git 工作区。
 
 源包不包含 `.env`、密钥、缓存、个人授权记录或历史视频；已交付历史视频另行保留。
 
