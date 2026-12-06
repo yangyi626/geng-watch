@@ -44,6 +44,7 @@ func setup(host: Node):
 	add_child(replay_button)
 	neutral_button = button("环听  0",func(): director.focus_at(""))
 	add_child(neutral_button)
+	for control in [moon_button,replay_button,neutral_button]:back_button(control,false)
 	next_button = button("继续  Space",director.advance_read)
 	add_child(next_button)
 	mute_label = label(17)
@@ -139,7 +140,7 @@ func layout():
 	moon_button.position = s*Vector2(.79,.79)
 	moon_button.size = s*Vector2(.18,.07)
 	moon_button.custom_minimum_size.x = 0
-	moon_button.modulate.a = .45
+	moon_button.modulate.a = 1
 	next_button.position = s*Vector2(.79,.92)
 	next_button.size = s*Vector2(.19,.06)
 	next_button.custom_minimum_size.x = 0
