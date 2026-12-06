@@ -5,7 +5,7 @@ provider prompts are projected from local evidence, never raw watch traces.
 """
 
 from __future__ import annotations
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, Future
 from dataclasses import dataclass
 from pathlib import Path
 from threading import RLock, Event
@@ -294,6 +294,7 @@ class World:
             max_workers=4, thread_name_prefix="resident-fast"
         )
         self.inflight = {}
+        self.biography_inflight = {}
 
     def new(self, run_id, game):
         return {
@@ -1306,6 +1307,34 @@ class World:
             w = self.store.load(run_id)
             if not w or id not in PEOPLE:
                 raise Invalid("unknown resident")
+            epoch = w["epoch"]
+            key = (run_id, id, epoch)
+            pending = self.biography_inflight.get(key)
+            owner = pending is None
+            if owner:
+                pending = self.biography_inflight[key] = Future()
+        if owner:
+            try:
+                pending.set_result(self._biography(run_id, id, epoch))
+            except BaseException as exc:
+                pending.set_exception(exc)
+            finally:
+                with self.store.lock:
+                    self.biography_inflight.pop(key, None)
+        result = pending.result()
+        with self.store.lock:
+            current = self.store.load(run_id)
+            if not current or current["epoch"] != epoch:
+                raise Invalid("biography superseded")
+        return copy.deepcopy(result)
+
+    def _biography(self, run_id, id, expected_epoch):
+        with self.store.lock:
+            w = self.store.load(run_id)
+            if not w or id not in PEOPLE:
+                raise Invalid("unknown resident")
+            if w["epoch"] != expected_epoch:
+                raise Invalid("biography superseded")
             if max(w["completed_reports"], default=0) < 9:
                 return {"text": "（这本日记还没有写完。）", "mode": "offline"}
             p = w["people"][id]
