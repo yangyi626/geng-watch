@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "file": "assets/audio/v7/main_theme.ogg",
+  "sha256": "8054a226bd5752caa0bc471d57ab2588b762fdc53e717914a0169e6a1456e505",
+  "duration": 83.85,
+  "loop": true,
+  "source_file": "assets/audio/v7/main_theme.ogg",
+  "source_git_commit": "be2ff26",
+  "source_sha256": "12ca5eab672feb82aced6dfccf6c6ad55a2bd628daa28f1c743ee5d7d17fcc6e",
+  "original_generation": "director-v7-main-theme",
+  "source_task_id": "task_CsA8RgqgrJP663Uqr01qtADLeXDS6rnm",
+  "license": "CC-BY-4.0",
+  "attribution": "望秦社 / Geng contributors",
+  "edit": "Source 0.15–85.2 sec, 1.2 sec equal-power wrap crossfade, rotate joint to tail; retain amplitude, stereo44100 Vorbisq5",
+  "purpose": "Remove title/preface loop head silence and fading/padded tail without new composition"
+}
