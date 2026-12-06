@@ -20,6 +20,14 @@ var anonymous = false
 var interaction_timeout = 2.5
 var control_timeout = 2.5
 var needs_sync = false
+const SOCIAL_SEEN_FILE = "user://watch-social-seen-v1.json"
+var social_scope = ""
+var social_seen: Dictionary = {}
+var social_records: Array = []
+var social_cache: Dictionary = {}
+var social_cache_loaded = false
+var pending_diary = ""
+var diary_in_flight = ""
 func setup(run: Dictionary):
 	shutdown()
 	game_run=run.duplicate(true)
@@ -39,6 +47,10 @@ func setup(run: Dictionary):
 	var saved_session=WatchStore.read_json("user://watch-play-session.json")
 	if saved_session is Dictionary and saved_session.get("base_url")==base_url:play_session=str(saved_session.get("session_id",""))
 	live=base_url!=""
+	if not live:
+		ResidentSocial.ensure_offline(world)
+		ResidentState.save_world(world,game_run)
+	_load_social_seen()
 	updated.emit(world)
 	if live:
 		if anonymous:_send("session",{},control_timeout)
@@ -75,19 +87,26 @@ func _send(kind: String,payload: Dictionary,timeout: float):
 			_failed(kind,payload)
 		else:
 			_accept(kind,payload,data)
+		if kind=="diary":diary_in_flight=""
 		if pending_street!="" and not needs_sync:
 			var street=pending_street
 			pending_street=""
-			visit(street))
+			visit(street)
+		elif pending_diary!="" and not needs_sync:
+			var resident=pending_diary
+			pending_diary=""
+			request_diary(resident))
 	var url=base_url.trim_suffix("/residents")+"/session" if kind=="session" else base_url+"/"+kind
 	if request_node.request(url,_headers(),HTTPClient.METHOD_POST,JSON.stringify(payload))!=OK:
 		request_node.queue_free();busy=false;_failed(kind,payload)
 func _failed(kind: String,payload: Dictionary):
+	if kind=="diary":diary_in_flight=""
 	failures+=1
 	# Reconcile with the saved server checkpoint before the next interaction.
 	# Never replay an uncertain model transaction.
 	needs_sync=true
 	world.offline_mode=true
+	if kind=="social":ResidentSocial.ensure_offline(world);ResidentState.save_world(world,game_run)
 	if kind=="interact": _offline(payload)
 	else: updated.emit(world)
 func _accept(kind: String,payload: Dictionary,data: Dictionary):
@@ -98,7 +117,7 @@ func _accept(kind: String,payload: Dictionary,data: Dictionary):
 		WatchStore.atomic_json("user://watch-play-session.json",{"base_url":base_url,"session_id":sid})
 		_sync()
 		return
-	if kind in ["sync","visit","state"]:
+	if kind in ["sync","visit","state","social","diary"]:
 		if not _valid_world(data): _failed(kind,payload);return
 		if kind!="sync" and int(data.state_rev)<int(world.state_rev): return
 		world=data
@@ -153,9 +172,50 @@ func visit(street: String):
 	if live and needs_sync:pending_street=street;_recover();return
 	if live: _send("visit",{"run_id":world.run_id,"street":street},control_timeout)
 	else:
+		var previous: Array=world.get("transfers",[]).duplicate(true)
 		ResidentState.visit(world,street)
+		ResidentSocial.ensure_offline(world)
+		ResidentSocial.record_arrivals(world,previous)
 		ResidentState.save_world(world,game_run)
 		updated.emit(world)
+func request_social(street: String):
+	if not live or busy or world.is_empty():return
+	if needs_sync:_recover();return
+	_send("social",{"run_id":world.run_id,"street":street},control_timeout)
+func request_diary(id: String):
+	if not live or not world.people.get(id,{}).get("alive",false) or id==diary_in_flight:return
+	if busy:pending_diary=id;return # At most the currently requested page, not twenty jobs.
+	if needs_sync:pending_diary=id;_recover();return
+	diary_in_flight=id
+	_send("diary",{"run_id":world.run_id,"resident_id":id},control_timeout)
+func _load_social_seen():
+	var next_scope=ResidentSocial.scope(world)
+	if social_scope==next_scope:return
+	social_scope=next_scope;social_seen={};social_records=[]
+	if not social_cache_loaded:
+		social_cache_loaded=true
+		var saved=WatchStore.read_json(SOCIAL_SEEN_FILE)
+		if saved is Dictionary:
+			if saved.get("scopes") is Dictionary:social_cache=saved.scopes
+			elif saved.get("scope") is String:social_cache[saved.scope]={"seen":saved.get("seen",{}),"records":saved.get("records",[])}
+	var saved_scope=social_cache.get(social_scope,{})
+	if saved_scope is Dictionary:
+		if saved_scope.get("seen") is Dictionary:social_seen=saved_scope.seen
+		if saved_scope.get("records") is Array:social_records=saved_scope.records
+func has_seen_social(id: String) -> bool:
+	_load_social_seen()
+	return social_seen.has(id)
+func remember_social(id: String, event: Dictionary = {}):
+	_load_social_seen()
+	if social_seen.has(id):return
+	social_seen[id]=true
+	if not event.is_empty():social_records.append(event.duplicate(true))
+	social_cache[social_scope]={"seen":social_seen,"records":social_records}
+	while social_cache.size()>24:
+		var oldest=social_cache.keys()[0]
+		if oldest==social_scope:oldest=social_cache.keys()[1]
+		social_cache.erase(oldest)
+	WatchStore.atomic_json(SOCIAL_SEEN_FILE,{"version":1,"scopes":social_cache})
 func poll_world():
 	if live and not busy:
 		if needs_sync:_recover()
@@ -201,7 +261,7 @@ func request_stone():
 	if node.request(base_url+"/stone",_headers(),HTTPClient.METHOD_POST,JSON.stringify({"run_id":world.run_id}))!=OK:node.queue_free()
 func shutdown():
 	generation+=1
-	busy=false;pending_street=""
+	busy=false;pending_street="";pending_diary="";diary_in_flight=""
 	for node in [http,biography_http]:
 		if is_instance_valid(node): node.cancel_request();node.queue_free()
 func _exit_tree():

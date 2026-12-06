@@ -147,8 +147,8 @@ class ResidentGateway:
 
     def complete(self, messages, slow=False, timeout=2.15):
         start = time.monotonic()
-        deadline = None if slow else start + timeout
-        background = current_thread().name.startswith(("play-diary", "play-peer"))
+        deadline = start + (min(timeout, 30.0) if slow else timeout)
+        background = current_thread().name.startswith(("play-diary", "play-peer", "resident-background"))
         plan = {"demeanor": "working_calm", "action": "none"}
         decision_mode = "conservative"
         if not slow:
@@ -163,6 +163,8 @@ class ResidentGateway:
             }
             try:
                 local = json.loads(messages[-1]["content"])
+                if "neighbor_exchange" in local:
+                    questions["action"]["criteria"] = {"none": "邻里交谈只说话，不请求玩家动作"}
                 decision = self.server.execute(self.sid, "decision", {"model": self.server.provider.decision_model,
                     "state": local, "questions": questions}, timeout=min(2.0, timeout / 4),
                     background=background, deadline=deadline)
@@ -307,9 +309,7 @@ class PlayServer(ThreadingHTTPServer):
                     w.fast_pool.shutdown(wait=False, cancel_futures=True)
             if sid not in self.worlds:
                 world = World(self.storage / "worlds" / sid, ResidentGateway(self, sid))
-                world.pool.shutdown(wait=False)
                 world.fast_pool.shutdown(wait=False)
-                world.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="play-diary")
                 world.fast_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="play-peer")
                 self.worlds[sid] = world
             return self.worlds[sid]
@@ -394,7 +394,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/session":
                 self.sid = self.server.limits.session(ip, supplied, fresh=not supplied)
                 return self.reply(200, {"session_id": self.sid, "idle_seconds": self.server.limits.quotas.idle_seconds})
-            if self.path not in ["/v1/chat/completions", "/v1/systemone", "/residents/sync", "/residents/interact", "/residents/visit", "/residents/state", "/residents/biography", "/residents/stone"]:
+            if self.path not in ["/v1/chat/completions", "/v1/systemone", "/residents/sync", "/residents/interact", "/residents/visit", "/residents/state", "/residents/biography", "/residents/stone", "/residents/social", "/residents/diary"]:
                 raise Rejected(404, "not_found", 0)
             self.sid = self.server.limits.session(ip, supplied)
             if self.path.startswith("/v1/"):
@@ -409,6 +409,10 @@ class Handler(BaseHTTPRequestHandler):
                 value = w.interact(body)
             elif self.path == "/residents/visit":
                 value = w.visit(run_id, body.get("street", ""))
+            elif self.path == "/residents/social":
+                value = w.prepare_social(run_id, body.get("street", "jing"))
+            elif self.path == "/residents/diary":
+                value = w.diary(run_id, body.get("resident_id", ""))
             elif self.path == "/residents/state":
                 with w.store.lock:
                     saved = w.store.load(run_id)

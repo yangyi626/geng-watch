@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "run_id": "fixture-social-only",
+  "epoch": "fixture-epoch-1",
+  "night": 1,
+  "social_scenes": [{"id":"social:1:jing","night":1,"street":"jing","speakers":["granny","fu"],"status":"ready","mode":"authored","cause":"quiet","source":"同处一地的交谈","lines":[{"resident_id":"granny","speech":"水别倒满，肩膀也得留口气。","demeanor":"attentive_warm"},{"resident_id":"fu","speech":"我倒一点。您也别总往井边挪。","demeanor":"working_calm"}]}],
+  "knowledge": {"granny": [{"id":"social:1:jing","kind":"neighbor_exchange","night":1,"street":"jing","subject":"granny","summary":"婆婆说：水别倒满，肩膀也得留口气。；阿福说：我倒一点。您也别总往井边挪。","source":"granny"}], "fu": [{"id":"social:1:jing","kind":"neighbor_exchange","night":1,"street":"jing","subject":"granny","summary":"婆婆说：水别倒满，肩膀也得留口气。；阿福说：我倒一点。您也别总往井边挪。","source":"granny"}]},
+  "provenance": [{"id":"social:1:jing","night":1,"kind":"neighbor_exchange","summary":"婆婆说：水别倒满，肩膀也得留口气。；阿福说：我倒一点。您也别总往井边挪。","street":"jing","source":"granny","subject":"granny","known":{"granny":{"via":"granny","night":1,"hop":0},"fu":{"via":"granny","night":1,"hop":0}}}]
+}

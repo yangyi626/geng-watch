@@ -24,6 +24,10 @@ static func valid(w, run: Dictionary) -> bool:
 		if not state.get("trust") is float and not state.get("trust") is int:return false
 		if state.trust<0 or state.trust>10 or state.get("window") not in ["open","half","closed"] or not state.get("props") is Array:return false
 		if not state.get("last_line") is String or not w.diaries.get(p.id) is Array:return false
+		var rate=state.get("labor_rate",1.0);var gain=state.get("labor_gain",0.0)
+		if (not rate is float and not rate is int) or rate<.5 or rate>1.25:return false
+		if (not gain is float and not gain is int) or gain< -6 or gain>3:return false
+		if not state.get("reaction",{}) is Dictionary:return false
 	for t in w.transfers:
 		if not t is Dictionary or not t.get("transfer_id") is String or not t.get("holder") is String or not t.get("prop") is String:return false
 		if t.get("stage") not in ["created","in_transit","delivered","placed","interrupted"]:return false
@@ -32,7 +36,7 @@ static func create(run: Dictionary) -> Dictionary:
 	var w = {"version":1,"run_id":identity(run),"state_rev":0,"night":0,"people":{},"transfers":[],"diaries":{},"events":[],"history":[],"offline_mode":true}
 	var diaries: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/residents/offline_diaries.json")).entries
 	for p in profiles().people:
-		w.people[p.id] = {"id":p.id,"alive":true,"trust":p.trust,"demeanor":"working_calm","demeanor_known":false,"last_line":"","window":"open","props":[],"grieving_nights":0}
+		w.people[p.id] = {"id":p.id,"alive":true,"trust":p.trust,"demeanor":"working_calm","demeanor_known":false,"last_line":"","window":"open","props":[],"grieving_nights":0,"labor_rate":1.0,"labor_gain":0.0,"reaction":{},"morning_window":false}
 		w.diaries[p.id] = [{"night":null,"text":diaries[p.id],"mode":"offline-prior-fragment"}]
 	return advance(w,run)
 static func advance(input: Dictionary, run: Dictionary) -> Dictionary:
@@ -46,15 +50,11 @@ static func advance(input: Dictionary, run: Dictionary) -> Dictionary:
 		var dead = r.lost.map(func(p):return p.id)
 		for id in dead:
 			w.people[id].alive = false
+		var losses=ResidentReactions.local_losses(w.history+[r],profiles())
 		for p in w.people.values():
 			if not p.alive: continue
-			var local_loss = w.people.values().any(func(other):return not other.alive and map[other.id].street_id==map[p.id].street_id)
-			if local_loss: p.demeanor="grieving_silent"; p.grieving_nights+=1
-			elif r.alarm and r.threat==0: p.trust=maxi(0,p.trust-1); p.demeanor="guarded_cold"
-			else:
-				p.trust=mini(10,p.trust+1)
-				p.demeanor="attentive_warm" if p.trust>=7 else "working_calm"
-			p.demeanor_known=true
+			_apply_reaction(p,ResidentReactions.select(p.id,losses[p.id],r,profiles()))
+		_normalize_windows(w)
 		if n==2 and not r.alarm: transfer(w,"fresh_fish","lin-cheng","","lin",n)
 		if n==6 and r.rescue: transfer(w,"medicine_package","a-qing","fu","granny",n)
 		for t in w.transfers.duplicate():
@@ -71,10 +71,35 @@ static func advance(input: Dictionary, run: Dictionary) -> Dictionary:
 		if w.people.xu.alive and w.people.xu.demeanor=="attentive_warm": place(w,"drum_wedge","wall",n)
 		w.night=n
 		w.history.append(r.duplicate(true))
+	# Old sidecars gain the new visible fields without changing their choices.
+	if not w.history.is_empty():
+		var losses=ResidentReactions.local_losses(w.history,profiles())
+		for p in w.people.values():
+			if p.get("reaction",{}).is_empty() and p.alive:
+				var old_trust=p.trust
+				_apply_reaction(p,ResidentReactions.select(p.id,losses[p.id],w.history[-1],profiles()))
+				p.trust=old_trust
+	_normalize_windows(w)
 	# Current life flags are authoritative, including old saves lacking lostOn.
 	for p in run.residents: w.people[p.id].alive=p.alive
 	w.state_rev+=1
 	return w
+static func _apply_reaction(p: Dictionary,response: Dictionary):
+	if response.kind in ["grief","grief_settling"]:p.grieving_nights+=1
+	elif response.kind=="false_alarm":p.trust=maxi(0,p.trust+int(response.get("trust_delta",-1)))
+	else:p.trust=mini(10,p.trust+1)
+	for key in ["demeanor","labor_rate","labor_gain"]:p[key]=response[key]
+	p.reaction={}
+	for key in ["night","kind","source_night","subject","gesture"]:p.reaction[key]=response[key]
+	if response.has("window"):p.window=response.window;p.morning_window=true
+	elif p.get("morning_window",false):p.window="open";p.morning_window=false
+	p.demeanor_known=true
+static func _normalize_windows(w: Dictionary):
+	var pharmacy=[w.people["a-qing"],w.people.yue]
+	var living=pharmacy.filter(func(p):return p.alive)
+	var closed=living.is_empty() or living.any(func(p):return p.window in ["closed","half"])
+	var morning=living.any(func(p):return p.get("morning_window",false))
+	for p in pharmacy:p.window="closed" if closed else "open";p.morning_window=morning
 static func transfer(w: Dictionary, prop: String, sender: String, carrier: String, recipient: String, night: int) -> bool:
 	for id in [sender,recipient]+([carrier] if carrier!="" else []):
 		if not w.people.has(id) or not w.people[id].alive: return false
@@ -111,7 +136,7 @@ static func line(w: Dictionary,id: String,run: Dictionary) -> String:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/residents/offline_lines.json"))
 	var p: Dictionary = w.people[id]
 	var kind="quiet"
-	if p.demeanor=="grieving_silent": kind="grief"
+	if p.get("reaction",{}).get("kind","") in ["grief","grief_settling"] or p.demeanor=="grieving_silent": kind="grief"
 	elif not run.history.is_empty() and run.history[-1].alarm: kind="alarm"
 	var choices: Array=data.people[id].get(kind,data.people[id].quiet)
 	for s in choices:

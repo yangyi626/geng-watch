@@ -97,17 +97,64 @@ static func valid(run) -> bool:
 	for key in ["seed","night","trust","residents","history","variant6","stone_progress","stone_closed","stone_complete","moon_left","moon_lesson","finished","ending","false_streak","quiet_streak"]:
 		if not run.has(key): return false
 	if not run.seed is String or run.seed.length() > 200: return false
-	if not (run.night is int or run.night is float) or run.night != floor(run.night) or run.night < 1 or run.night > 10: return false
-	if not (run.trust is int or run.trust is float) or run.trust < 0 or run.trust > 100: return false
+	if not _integer_in_range(run.night,1,10) or not _integer_in_range(run.trust,0,100): return false
+	if not _integer_in_range(run.moon_left,0,3) or not _integer_in_range(run.stone_progress,0,3): return false
+	for field in ["stone_closed","stone_complete","moon_lesson","finished"]:
+		if not run[field] is bool: return false
+	if not run.ending is String or (run.ending != "" and not ENDINGS.has(run.ending)): return false
+	if run.stone_complete and run.stone_progress != 3: return false
 	if not run.residents is Array or run.residents.size() != 20 or not run.history is Array: return false
 	if run.history.size() != run.night-1 or run.variant6 not in ["A","B"]: return false
-	if run.moon_left < 0 or run.moon_left > 3 or run.stone_progress < 0 or run.stone_progress > 3: return false
+	for field in ["false_streak","quiet_streak"]:
+		if not _integer_in_range(run[field],0,run.history.size()): return false
+	var expected = WatchRules.story().RESIDENTS.map(func(p): return p.id)
 	var ids = []
 	for person in run.residents:
 		if not person is Dictionary or not person.get("id") is String or not person.get("alive") is bool or not person.get("name") is String: return false
-		if person.id in ids: return false
+		if person.id not in expected or person.id in ids: return false
+		if not person.get("role") is String or not person.get("street") is String: return false
+		if not _integer_in_range(person.get("lostOn"),0,run.history.size()): return false
 		ids.append(person.id)
-	return true
+	return _valid_history(run,expected)
+
+static func _integer_in_range(value, minimum: int, maximum: int) -> bool:
+	# JSON represents whole numbers as floats. Accept those, but reject
+	# strings, booleans, fractions and non-finite values before conversion.
+	if not (value is int or value is float): return false
+	return is_finite(value) and value >= minimum and value <= maximum and value == floor(value)
+
+static func _valid_history(run: Dictionary, expected: Array) -> bool:
+	var trust = 70
+	var false_streak = 0
+	var quiet_streak = 0
+	var lost_on = {}
+	for i in range(run.history.size()):
+		var report = run.history[i]
+		if not report is Dictionary or not _integer_in_range(report.get("night"),i+1,i+1): return false
+		for field in ["title","body","missed"]:
+			if not report.get(field) is String: return false
+		for field in ["alarm","rescue"]:
+			if not report.get(field) is bool: return false
+		for field in ["trust_before","trust_after"]:
+			if not _integer_in_range(report.get(field),0,100): return false
+		if not _integer_in_range(report.get("delta"),-100,100) or not _integer_in_range(report.get("threat"),0,3): return false
+		if not _integer_in_range(report.get("alive"),0,20): return false
+		for field in ["false_streak","quiet_streak"]:
+			if not _integer_in_range(report.get(field),0,i+1): return false
+		if report.trust_before != trust or report.delta != report.trust_after-report.trust_before: return false
+		trust = int(report.trust_after)
+		false_streak = false_streak+1 if report.alarm and report.threat == 0 else 0
+		quiet_streak = quiet_streak+1 if not report.alarm and report.threat == 0 else 0
+		if report.false_streak != false_streak or report.quiet_streak != quiet_streak: return false
+		if not report.get("lost") is Array or report.lost.size() > 20: return false
+		for person in report.lost:
+			if not person is Dictionary or person.get("id") not in expected or not person.get("name") is String: return false
+			if lost_on.has(person.id): return false
+			lost_on[person.id] = i+1
+		if report.alive != 20-lost_on.size(): return false
+	for person in run.residents:
+		if person.alive != (not lost_on.has(person.id)) or person.lostOn != lost_on.get(person.id,0): return false
+	return run.trust == trust and run.false_streak == false_streak and run.quiet_streak == quiet_streak
 
 static func normalize(input: Dictionary) -> Dictionary:
 	var run = input.duplicate(true)

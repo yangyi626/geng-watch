@@ -75,6 +75,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = w.interact(body)
             elif self.path == "/visit":
                 result = w.visit(body.get("run_id", ""), body.get("street", ""))
+            elif self.path == "/social":
+                result = w.prepare_social(body.get("run_id", ""), body.get("street", "jing"))
+            elif self.path == "/diary":
+                result = w.diary(body.get("run_id", ""), body.get("resident_id", ""))
             elif self.path == "/biography":
                 result = w.biography(
                     body.get("run_id", ""), body.get("resident_id", "")

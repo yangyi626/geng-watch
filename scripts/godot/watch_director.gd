@@ -722,10 +722,9 @@ func focus_at(direction: String):
 	moon_target = direction
 	_update_moon_controls()
 	ds.focus_clues(direction)
-	if direction == "sea": sound.focus_sea(1)
-	else:
-		sound.tower_levels(night_data.sea-3,night_data.wind,.5)
-		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("OpeningSea"),0,true)
+	# Focus the clues without raising or opening up their sea noise floor.
+	# Neutral listening returns to this night's exact authored ambience.
+	sound.focus_tower_environment(night_data.sea-(0 if direction.is_empty() else 3),night_data.wind,.5)
 	_update_listen_controls()
 
 func _update_listen_controls():
@@ -1228,7 +1227,7 @@ func finish_streets():
 func _next_gate():
 	_enter("next_gate")
 	shot("morning",1.2)
-	view.blackness = .22
+	view.blackness = .65
 	view.text("第%s夜 · %s"%[NIGHT_WORDS[run.night-1],DirectorRules.NAMES[run.night-1]],"今夜起，只有你。" if run.night == 2 else "")
 	view.choices([["入　夜",_enter_night]])
 	view.back_choices()
@@ -1349,29 +1348,22 @@ static func valid_record(record) -> bool:
 	if record.get("gate") not in ["threshold","night"] or not DirectorRules.valid(record.get("state")): return false
 	var state = record.state
 	if state.finished or state.night > 9 or (record.gate == "threshold" and state.night != 9): return false
-	if state.history.size() != int(state.night)-1: return false
-	var expected = WatchRules.story().RESIDENTS.map(func(p): return p.id)
-	for p in state.residents:
-		if p.id not in expected or not p.get("role") is String or not p.get("street") is String: return false
-		if not (p.get("lostOn") is int or p.get("lostOn") is float) or p.lostOn < 0 or p.lostOn > 9: return false
-	for i in range(state.history.size()):
-		var report = state.history[i]
-		if not report is Dictionary or report.get("night") != i+1: return false
-		for field in ["title","body"]:
-			if not report.get(field) is String: return false
-		for field in ["alarm","rescue"]:
-			if not report.get(field) is bool: return false
-		if not report.get("lost") is Array: return false
-		for p in report.lost:
-			if not p is Dictionary or p.get("id") not in expected or not p.get("name") is String: return false
 	return true
 
 func export_record() -> Dictionary:
-	# Mid-watch backups use the same start-of-night checkpoint as Continue.
+	# A morning is not committed until its choices and street visit finish.
+	# Replay from the watch's start rather than skipping its pending choices.
 	if run.is_empty() or run.finished: return load_director_save()
-	var state = night_start_checkpoint if step in ["night","night_entry","well_choice","result","sunrise"] and not night_start_checkpoint.is_empty() else run
+	var replay_watch = step in ["night","night_entry","well_choice","result","sunrise","morning","report","residents","stone","stone_response","street","departure"]
+	var state = night_start_checkpoint if replay_watch and not night_start_checkpoint.is_empty() else run
 	var record = {"format":"geng-director","version":7,"state":state.duplicate(true),"gate":"threshold" if step=="threshold" else "night"}
 	_attach_residents(record)
+	if not record.has("resident_world"):
+		# The current world may already contain this morning. Retain the
+		# saved world's matching past, never attach its future to the replay.
+		var saved = load_director_save()
+		if ResidentState.valid(saved.get("resident_world"),state) and ResidentState.signature(saved.resident_world.history)==ResidentState.signature(state.history):
+			record["resident_world"] = saved.resident_world.duplicate(true)
 	return record if valid_record(record) else {}
 
 func _attach_residents(record: Dictionary):
@@ -1388,7 +1380,6 @@ func import_record(record) -> bool:
 	if not valid_record(record): return false
 	var normalized = record.duplicate(true)
 	normalized.state = DirectorRules.normalize(record.state)
-	_restore_residents(normalized)
 	if not WatchStore.atomic_json(SAVE_FILE,normalized): return false
 	game._close_modal()
 	_resume(normalized)
@@ -1434,6 +1425,11 @@ func input_event(event: InputEvent) -> bool:
 			if key==KEY_ENTER:town_view.leave_to(leave_town);return true
 			if key==KEY_SPACE:return true
 		if step=="street":
+			# Let the focused street button receive its normal GUI activation.
+			# _input runs before GUI dispatch, so consuming ui_accept here
+			# would either swallow Space or leave the street on Enter.
+			var focused = get_viewport().gui_get_focus_owner()
+			if event.is_action("ui_accept") and is_instance_valid(focused) and street_view.is_ancestor_of(focused): return false
 			if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:street_view.change_street(str(ResidentState.profiles().streets[key-KEY_1].id));return true
 			if key==KEY_ENTER:street_view.leave();return true
 			if key==KEY_SPACE:return true
