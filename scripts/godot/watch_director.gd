@@ -66,6 +66,8 @@ var direction_changes: Array = []
 var residents_service: DirectorResidents
 var generated_reactions: Array = []
 var morning_from = ""
+var night_entry_line = ""
+var night_entry_age = 0.0
 
 func setup(host: Node, boot = true, saved: Dictionary = {}):
 	game = host
@@ -301,8 +303,12 @@ func _tick(delta: float):
 				_invitation()
 		"night_entry":
 			view.blackness = .3*(1-clampf(age/1.2,0,1))
+			view.lower.text = night_entry_line
+			if sound.speaking.is_empty():night_entry_age+=delta
+			view.lower.modulate.a = .75*minf(clampf(night_entry_age,0,1),clampf(5.5-night_entry_age,0,1))
+			if not sound.speaking.is_empty():view.lower.modulate.a=0
 			if once("first-night-line",1.0) and run.night == 1: sound.say("chen_night1_01")
-			if age >= 5 and sound.speaking.is_empty(): _night()
+			if age >= 7 and night_entry_age>=5.5 and sound.speaking.is_empty(): _night()
 		"night": _night_tick(delta)
 		"well_choice": view.blackness = .55*clampf(age/.8,0,1)
 		"result": _result_tick()
@@ -391,17 +397,31 @@ func _enter_night():
 	ds.night_scene(run.night,night_data)
 	if run.night == 9:
 		sound.tower_levels(night_data.sea,night_data.wind,1.2)
-	if run.night == 1 and game.settings.refused_return_pending:
+	var returning=run.night==1 and game.settings.refused_return_pending
+	if returning:
 		game.settings.refused_return_pending = false
 		WatchStore.atomic_json(WatchStore.SETTINGS,game.settings)
 		sound.say("chen_return_after_refusal") if resources.has("chen_return_after_refusal") else _return_line()
+	night_entry_age=0
+	night_entry_line = "陈伯：昨夜的话，就当我没说。灯还在。" if returning and not resources.has("chen_return_after_refusal") else _resolve_opening()
+	view.lower.text = night_entry_line
+	view.lower.modulate.a = 0
 	night_start_checkpoint = run.duplicate(true)
 	checkpoint("night-start")
+
+func _resolve_opening() -> String:
+	if run.night==3 and run.history.size()>=2:
+		return "白天，街上有人问昨夜那声鼓。林嫂站在摊后，听了一会儿。" if run.history[1].alarm else "白天，林嫂说西埠的船回来了。锅沿的热气，遮住了她的笑。"
+	var openings: Array = WatchRules.story().get("NIGHT_OPENINGS",[])
+	return str(openings[run.night-1]) if run.night>=1 and run.night<=openings.size() else ""
 
 func _return_line():
 	view.lower.text = "陈伯：昨夜的话，就当我没说。灯还在。"
 
 func _night():
+	night_entry_line = ""
+	view.lower.text=""
+	view.lower.modulate.a = 1
 	step = "night"
 	age = 0
 	view.blackness = 0

@@ -154,7 +154,7 @@ func layout():
 	tally.size = s*Vector2(.24,.05)
 	if director.step in ["night","night_entry"]:
 		lower.position.y = s.y*.91
-		lower.modulate.a = .6
+		if director.step=="night":lower.modulate.a = .6
 		caption.position.y = s.y*.87
 		actions.position.y = s.y*.50
 
