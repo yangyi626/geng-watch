@@ -75,6 +75,10 @@ var morning_video_active = false
 var morning_video_skip = -1.0
 var morning_voice_queue: Array = []
 var stone_voice_gap = -1.0
+var stone_response_ready = 0.0
+var stone_response_duration = 0.0
+var stone_response_beats: Array = []
+var stone_response_teaching = false
 var morning_video_ending = false
 
 func setup(host: Node, boot = true, saved: Dictionary = {}):
@@ -359,6 +363,7 @@ func _tick(delta: float):
 			else:
 				if stone_voice_gap<0:stone_voice_gap=age
 				if age-stone_voice_gap>=.8:view.card.show()
+		"stone_response": _stone_response_tick()
 		"departure":
 			if once("steps",sound.duration("chen_morning1_leave")+.3): sound.departure()
 			if age >= sound.duration("chen_morning1_leave")+8.3: _next_gate()
@@ -1072,13 +1077,40 @@ func _stone():
 	resident_client.request_stone()
 
 func stone_choice(id: String):
-	if step != "stone" or game.is_paused: return
+	if step != "stone" or game.is_paused or id not in ["teach","close"]: return
 	if id == "teach":
 		run.stone_progress += 1
 		run.stone_complete = run.stone_progress == 3
 	else: run.stone_closed = true
 	note("choice","stone-"+id)
-	_after_morning()
+	# Commit the choice once, then leave the input state before presenting it.
+	sound.fade(sound.speech,-80,.3)
+	_enter("stone_response")
+	view.ledger = true
+	view.card.show()
+	stone_response_teaching = id=="teach"
+	var replies = {
+		1:["你把鼓槌倒过来递给他。\n“先听，再敲。”\n他的第一声很轻，却认真等了许久才落下。","他点了点头，跑到巷口，\n又回头看了一眼鼓。"],
+		5:["你没有急着回答，陪他听了一阵海。\n他把两声鼓点放慢，在中间留出一段潮声。\n“原来不敲的时候，也要听。”","他把手里的木棍藏回怀里。\n这回没有再问，独自走下了鼓楼。"],
+		8:["你教他起鼓，教他收声，\n也教他哪一拍要留给海。\n他又试了一遍，落槌比先前稳了些。","“好。”他说。\n临走前，他把鼓绳又系紧了一遍。"]}
+	view.text(replies[int(outcome.night)][0 if stone_response_teaching else 1])
+	stone_response_beats = {1:[1.2],5:[1.0,3.2],8:[1.0,1.8,4.2]}.get(int(outcome.night),[]) if stone_response_teaching else []
+	stone_response_ready = 1.0
+	if not stone_response_beats.is_empty():stone_response_ready=float(stone_response_beats.back())+sound.duration("drum_trial")+.3
+	elif outcome.night in [1,5]:stone_response_ready=1.0+sound.duration("footsteps_gravel")+.3
+	stone_response_duration = maxf(stone_response_ready+1,maxf(6,float(view.main.text.length())/6+1))
+	view.drum_visible = stone_response_teaching
+	view.drum_enabled = false
+	view.main.modulate.a = 0
+
+func _stone_response_tick():
+	view.main.modulate.a = clampf(read_delay/.3,0,1) if read_pending==step else clampf((age-.35)/.6,0,1)
+	for i in range(stone_response_beats.size()):
+		if once("stone-practice-%d"%i,float(stone_response_beats[i])):
+			sound.effect("drum_trial",-22)
+			view.ripple(false)
+	if not stone_response_teaching and outcome.night in [1,5] and once("stone-leaves",1):sound.effect("footsteps_gravel",-24,true)
+	if age>=stone_response_duration:advance_read()
 
 func _after_morning():
 	if not morning_street_done:
@@ -1324,6 +1356,7 @@ func skip():
 
 func can_advance_read() -> bool:
 	if game.is_paused: return false
+	if step == "stone_response": return age>=stone_response_ready
 	if step == "handover": return stage == 4
 	if step == "choice": return age < 9.5
 	if step == "threshold": return not buttons_shown
@@ -1359,6 +1392,7 @@ func _advance_read_step():
 			else:
 				resident_index += 1
 				resident_elapsed = 0
+		"stone_response": _after_morning()
 		"departure": _next_gate()
 		"next_gate": _enter_night()
 		"threshold": age = minf(25,(floorf(age/5)+1)*5)

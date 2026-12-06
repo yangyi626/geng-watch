@@ -302,10 +302,10 @@ func sway():
 	tween.tween_property(self,"drum_offset",-4.0,.2)
 	tween.tween_property(self,"drum_offset",0.0,.1)
 
-func ripple():
+func ripple(impact = true):
 	ripple_at = clock
 	pulse_at = clock
-	director.game.presentation.trigger_impact()
+	if impact:director.game.presentation.trigger_impact()
 
 func drum_contains(point: Vector2) -> bool:
 	return drum_visible and drum_enabled and drum_shape.collide(Transform2D(0,drum_rect.get_center()),_point_shape(),Transform2D(0,point))
