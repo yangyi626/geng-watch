@@ -169,6 +169,7 @@ func biography(id: String):
 	if not live:
 		answered.emit({"resident_id":id,"biography":"（这本日记还没有写完。）"});return
 	var request_node=HTTPRequest.new()
+	request_node.process_mode=Node.PROCESS_MODE_ALWAYS
 	biography_http=request_node
 	request_node.timeout=47
 	request_node.body_size_limit=64*1024
