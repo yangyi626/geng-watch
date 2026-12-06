@@ -22,7 +22,6 @@ var ds: DirectorAudio
 var nights: Dictionary
 var night_data: Dictionary
 var night_elapsed = 0.0
-var end_watch_at = 0.0
 var event_index = 0
 var night_flags = {}
 var direction_light = {}
@@ -428,11 +427,6 @@ func _enter_night():
 	game.state = run
 	night_data = nights[str(run.night)].duplicate(true)
 	if run.night == 9: _final_night_data()
-	# Use the published timeline, including both well variants. Never consult the threat.
-	end_watch_at = 0.0
-	for cue in night_data.cues:
-		var listen_time = 2.0 if cue.has("channel") else maxf(1.0,sound.duration(cue.get("sound","")))
-		end_watch_at = maxf(end_watch_at,float(cue.at)+listen_time)
 	night_elapsed = 0
 	event_index = 0
 	night_flags.clear()
@@ -493,6 +487,7 @@ func _night():
 	view.lower.text=""
 	view.lower.modulate.a = 1
 	step = "night"
+	dv.end_watch_button.visible = can_end_watch()
 	age = 0
 	view.blackness = 0
 	view.show_clock = not game.settings.pure_audio
@@ -569,12 +564,10 @@ func _night_tick(delta: float):
 			night_flags["decision"] = true
 			sound.start_heart()
 			view.breathe(1)
-			if run.night == 1: view.lower.text = "继续听海　　不敲鼓，收更 E"
 		var window = 15 if run.night in [1,8] else 20
 		var ratio = clampf((window-view.remaining)/window,0,1)
 		sound.heartbeat.volume_db = lerpf(-22 if run.night == 8 else -20,-12 if run.night == 8 else (-6 if run.night == 7 else -10),ratio)
 		if run.night in [4,7]: vignette = .10+.05*ratio
-	if run.night == 1 and view.remaining < 10: view.lower.text = ""
 	if run.night == 2 and night_elapsed >= 60: direction_light.west = maxf(0,(70-night_elapsed)/10)
 	_update_moon_controls()
 	_update_listen_controls()
@@ -592,9 +585,7 @@ func _night_tick(delta: float):
 	if night_elapsed >= night_data.duration and not hold: _quiet_dawn()
 
 func can_end_watch() -> bool:
-	return step == "night" and not alarm and not rescue and night_elapsed >= end_watch_at \
-		and (run.night != 6 or well_decided) \
-		and (run.night != 1 or (cue_index == 4 and not lesson_pending and not explanation_pending and sound.speaking.is_empty() and not chen_notice_active()))
+	return step == "night" and not alarm and not rescue
 
 func chen_notice_active() -> bool:
 	return step == "night" and run.night == 1 and age < chen_notice_until
@@ -603,7 +594,6 @@ func _chen_notice(value: String, seconds = 6.0):
 	chen_notice_at = age
 	chen_notice_until = age+seconds
 	dv.chen_notice.text = value
-	dv.end_watch_button.hide()
 
 func _chen_prevent_strike():
 	if chen_notice_active(): return # Repeated clicks cannot restart the beat.
@@ -621,7 +611,11 @@ func ask_end_watch():
 	game._button(game.overlay_body,"确认收更",func():
 		if game.overlay_id != "end-watch": return
 		game._close_modal()
-		if can_end_watch(): _quiet_dawn())
+		if can_end_watch():
+			lesson_pending = false
+			explanation_pending = false
+			sound.stop_speech()
+			_quiet_dawn())
 
 func _event(event: Dictionary):
 	if event.get("variant",run.variant6) != run.variant6: return
@@ -809,6 +803,7 @@ func _update_thought(delta: float):
 
 func _well_choice():
 	step = "well_choice"
+	dv.end_watch_button.hide()
 	age = 0
 	view.actions.hide()
 	view.lower.text = ""
@@ -831,6 +826,7 @@ func choose_well(go: bool):
 	view.drum_enabled = not go
 	for id in dv.directions: dv.directions[id].visible = not go
 	step = "night"
+	dv.end_watch_button.visible = can_end_watch()
 	age = 0
 	activity()
 	note("choice","rescue" if go else "stay-at-drum")
