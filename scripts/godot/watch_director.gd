@@ -1002,8 +1002,9 @@ func _morning_shift_text(o: Dictionary) -> String:
 	if not lost.is_empty():
 		if o.get("rescue",false): line = "你带她回来了。巷子里，却还有人在等另一个人。"
 		elif alarmed and int(o.get("threat",0))>0: line = "鼓声护住了城墙。井边的那个人，却没有回来。"
-		elif alarmed: line = "这一更没有敌情，鼓却敲错了。井边的那个人，也没有回来。"
-		else: line = "天亮了。有人等了一夜，没有等到鼓响。"
+		elif alarmed: line = "井边的那个人，没有回来。"
+		elif int(o.get("night",0))==6 and int(o.get("threat",0))==0: line = "天亮了。有人等了一夜，没有等回该回来的人。"
+		else: line = "有人等了一夜，没有等到鼓响。"
 	elif delta > 0: line = "街面上看你的眼神，比昨日稳了一些。"
 	elif delta < 0: line = "早市有人低声议论昨晚的鼓响，见你下来便住了口。" if alarmed else "你经过楼下，巷口的人把话收住了。"
 	else: line = "镇子照常生火做饭，没人提起昨晚的夜色。" if int(o.get("trust_after",50))>=60 else "巷子里各走各的路，没人抬头看鼓楼。"
