@@ -46,6 +46,41 @@ def alpha_white(im):
     return rgba
 
 
+def registered_frames(im, resident_id="sample"):
+    """Keep one scale for the whole performance. Tools changing height must
+    never cause the actor to inflate or shrink between source cells."""
+    cw, ch = im.width // 4, im.height // 4
+    cells = []
+    metrics = []
+    for i in range(16):
+        cell = alpha_white(im.crop(((i % 4) * cw, (i // 4) * ch,
+                                    (i % 4 + 1) * cw, (i // 4 + 1) * ch)))
+        alpha = np.asarray(cell.getchannel("A"))
+        yy, xx = np.where(alpha > 128)
+        if len(yy) < 80:
+            raise ValueError((resident_id, i, "empty cell"))
+        foot_y = float(np.quantile(yy, .998))
+        bottom = (alpha > 128) & (np.indices(alpha.shape)[0] >= foot_y - 3)
+        _, bx = np.where(bottom)
+        foot_x = (np.quantile(bx, .05) + np.quantile(bx, .95)) / 2
+        metrics.append({"width":int(xx.max()-xx.min()+1),
+                        "height":int(yy.max()-yy.min()+1),
+                        "foot_x":float(foot_x), "foot_y":foot_y})
+        cells.append(cell)
+    scale = min(220 / float(np.median([m["height"] for m in metrics])),
+                230 / max(m["width"] for m in metrics),
+                232 / max(m["height"] for m in metrics))
+    frames, entries = [], []
+    for i, (cell, m) in enumerate(zip(cells, metrics)):
+        resized = cell.resize((round(cw*scale), round(ch*scale)), Image.Resampling.LANCZOS)
+        tx, ty = round(128-m["foot_x"]*scale), round(238-m["foot_y"]*scale)
+        frame=Image.new("RGBA",(256,256)); frame.alpha_composite(resized,(tx,ty))
+        frames.append(frame)
+        entries.append({"cell":i,"original_box":[(i%4)*cw,(i//4)*ch,cw,ch],
+                        "scale":scale,"translation":[tx,ty]})
+    return frames, entries
+
+
 def people(names=None):
     data = json.loads((ROOT / "data/residents/profiles.json").read_text())
     records = []
@@ -74,45 +109,7 @@ def people(names=None):
             continue
         im = Image.open(raw)
         cw, ch = im.width // 4, im.height // 4
-        frames = []
-        entries = []
-        for i in range(16):
-            cell = alpha_white(
-                im.crop(
-                    ((i % 4) * cw, (i // 4) * ch, (i % 4 + 1) * cw, (i // 4 + 1) * ch)
-                )
-            )
-            alpha = np.asarray(cell.getchannel("A"))
-            yy, xx = np.where(alpha > 128)
-            if len(yy) < 80:
-                raise ValueError((id, i, "empty cell"))
-            x0, x1 = xx.min(), xx.max()
-            y0, y1 = yy.min(), yy.max()
-            foot_y = float(np.quantile(yy, 0.998))
-            bottom = (alpha > 128) & (np.indices(alpha.shape)[0] >= foot_y - 3)
-            by, bx = np.where(bottom)
-            foot_x = (
-                (np.quantile(bx, 0.05) + np.quantile(bx, 0.95)) / 2
-                if len(bx)
-                else (x0 + x1) / 2
-            )
-            scale = min(220 / (y1 - y0 + 1), 230 / (x1 - x0 + 1))
-            res = cell.resize(
-                (round(cw * scale), round(ch * scale)), Image.Resampling.LANCZOS
-            )
-            tx = round(128 - foot_x * scale)
-            ty = round(238 - foot_y * scale)
-            frame = Image.new("RGBA", (256, 256))
-            frame.alpha_composite(res, (tx, ty))
-            frames.append(frame)
-            entries.append(
-                {
-                    "cell": i,
-                    "original_box": [(i % 4) * cw, (i // 4) * ch, cw, ch],
-                    "scale": scale,
-                    "translation": [tx, ty],
-                }
-            )
+        frames, entries = registered_frames(im, id)
         sheet = Image.new("RGBA", (1024, 1024))
         for i, f in enumerate(frames):
             sheet.alpha_composite(f, ((i % 4) * 256, (i // 4) * 256))
