@@ -26,6 +26,8 @@ var social_seen: Dictionary = {}
 var social_records: Array = []
 var social_cache: Dictionary = {}
 var social_cache_loaded = false
+var pending_diary = ""
+var diary_in_flight = ""
 func setup(run: Dictionary):
 	shutdown()
 	game_run=run.duplicate(true)
@@ -85,10 +87,15 @@ func _send(kind: String,payload: Dictionary,timeout: float):
 			_failed(kind,payload)
 		else:
 			_accept(kind,payload,data)
+		if kind=="diary":diary_in_flight=""
 		if pending_street!="" and not needs_sync:
 			var street=pending_street
 			pending_street=""
-			visit(street))
+			visit(street)
+		elif pending_diary!="" and not needs_sync:
+			var resident=pending_diary
+			pending_diary=""
+			request_diary(resident))
 	var url=base_url.trim_suffix("/residents")+"/session" if kind=="session" else base_url+"/"+kind
 	if request_node.request(url,_headers(),HTTPClient.METHOD_POST,JSON.stringify(payload))!=OK:
 		request_node.queue_free();busy=false;_failed(kind,payload)
@@ -175,8 +182,10 @@ func request_social(street: String):
 	if needs_sync:_recover();return
 	_send("social",{"run_id":world.run_id,"street":street},control_timeout)
 func request_diary(id: String):
-	if not live or busy or not world.people.get(id,{}).get("alive",false):return
-	if needs_sync:_recover();return
+	if not live or not world.people.get(id,{}).get("alive",false) or id==diary_in_flight:return
+	if busy:pending_diary=id;return # At most the currently requested page, not twenty jobs.
+	if needs_sync:pending_diary=id;_recover();return
+	diary_in_flight=id
 	_send("diary",{"run_id":world.run_id,"resident_id":id},control_timeout)
 func _load_social_seen():
 	var next_scope=ResidentSocial.scope(world)
@@ -251,7 +260,7 @@ func request_stone():
 	if node.request(base_url+"/stone",_headers(),HTTPClient.METHOD_POST,JSON.stringify({"run_id":world.run_id}))!=OK:node.queue_free()
 func shutdown():
 	generation+=1
-	busy=false;pending_street=""
+	busy=false;pending_street="";pending_diary="";diary_in_flight=""
 	for node in [http,biography_http]:
 		if is_instance_valid(node): node.cancel_request();node.queue_free()
 func _exit_tree():

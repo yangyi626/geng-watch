@@ -147,7 +147,7 @@ func _select_residue():
 	for event in connection.world.get("provenance",[]):
 		if not event is Dictionary or event.get("street")!=street_view.street:continue
 		if int(event.get("night",0))!=int(connection.world.get("night",0)):continue
-		if event.get("kind") not in ["transfer_arrived","visit","gossip_delivered"]:continue
+		if event.get("kind") not in ["transfer_arrived","gift_received","visit","gossip_delivered"]:continue
 		var marker="residue:"+str(event.get("id",""))
 		if processed_residue.has(marker) or connection.has_seen_social(marker):continue
 		var subject=str(event.get("subject",""))

@@ -63,7 +63,7 @@ func setup(host: Node,connection: ResidentClient):
 	for st in data.streets:
 		var id=str(st.id)
 		var b=_button(st.name,func():change_street(id));top.add_child(b)
-	top.add_child(_button("全镇",func():director.show_town()))
+	top.add_child(_button("全镇",_show_town))
 	top.add_child(_button("街坊日记",show_diary))
 	top.add_child(_button("歇息 · 备更",leave))
 	dialogue=_label(26);aside=_label(21);footer=_label(17)
@@ -81,6 +81,9 @@ func _button(label: String,callback: Callable) -> Button:
 	var b=Button.new();b.text=label;b.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));b.add_theme_font_size_override("font_size",19);b.add_theme_color_override("font_color",Color("e5d3ac"));b.pressed.connect(callback);return b
 func open():
 	open_street("jing")
+func _show_town():
+	if director.has_method("show_town"):director.show_town()
+	else:show_diary() # Keep the entry valid before the dependent overview PR.
 func open_from_town(id: String):
 	open_street(id)
 func hide_for_town():
