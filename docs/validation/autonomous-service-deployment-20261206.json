@@ -1,0 +1,64 @@
+{
+  "source_commit": "66e5659073255c4d43f9bd9d6d12a11f02cdc80d",
+  "deployed_at": "2026-12-06T12:33:56.220213+00:00",
+  "files": [
+    {
+      "file": "server/residents/service.py",
+      "sha256": "eb6c92ab471243afede1fd2d7b22841e567e7a193c133a4ae6f387596bee4a44",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "server/residents/social.py",
+      "sha256": "882184162eedcae56bd885080b75e4fe1ba948f78cb25a1831a8a729ff6c4ff3",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "server/residents/background.py",
+      "sha256": "4718ea61b2510ddb9c09b4d650c1023d4f8754fd90f65c7c083fd20be7179dd4",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "server/residents/http_server.py",
+      "sha256": "729ae332f5cc9aa7d4ea86b1dee52cc8e9d79a5e3104dffae02c813c01e1dfff",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "server/play_api/http_server.py",
+      "sha256": "7b3be50d9582562002d6a6896ec5389c6fda1be5b3c201a8db65387f784f0d90",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "server/play_api/limits.py",
+      "sha256": "ddbb4982db330c9cb4a4f2db678a46e6369c294d57a962bc49f6dc7943931835",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "data/residents/profiles.json",
+      "sha256": "85191e33780f56611d36a4fb1c0dae5dea0ce90dc92001998db1b9f1b08dfd6c",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "data/residents/offline_lines.json",
+      "sha256": "f3952a6f317b0bc8539a9efea23bb88beab7ad3f8ff6f41a6a6012fa05d14f68",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "data/residents/offline_diaries.json",
+      "sha256": "a1a0d2a668817d4e4c34af254e1ae1702d5b4bfbc43a6ee004eea4fdd33a457d",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "data/residents/reactions.json",
+      "sha256": "47a09bc41eb8f9b16ddf200d8e7f13af8bd89f379f2fc360d532525a40f47d2d",
+      "matches_deployed_record": true
+    },
+    {
+      "file": "data/residents/social_scenes.json",
+      "sha256": "a34c2451e61f4fb94ad2b7fdb1b1656a02d1d8123ee0290c6386dff971041820",
+      "matches_deployed_record": true
+    }
+  ],
+  "scope": "Existing anonymous relay backend and required resident data only; sessions/quotas/worlds/config retained",
+  "validation": "systemd active, installed source hashes and public GET health; no paid model/social/diary POST or end-to-end/game tests",
+  "routes": "/residents/social and /residents/diary are in the installed handler source; behavior not exercised with a new model request"
+}
