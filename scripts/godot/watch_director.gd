@@ -53,6 +53,7 @@ var resident_index = 0
 var resident_elapsed = 0.0
 var resident_last_age = 0.0
 var resident_waiting_voice = false
+var resident_voice_gap = -1.0
 var ending_id = ""
 var ending_pages: Array = []
 var ending_done = false
@@ -861,6 +862,7 @@ func _residents():
 	resident_elapsed = 0
 	resident_last_age = 0
 	resident_waiting_voice = false
+	resident_voice_gap = -1
 	var n = outcome.night
 	if n == 4 and run.trust >= 40 and outcome.alarm: sound.say("chen_morning4")
 	if n == 5:
@@ -875,38 +877,45 @@ func _residents():
 
 func _resident_reactions() -> Array:
 	if not generated_reactions.is_empty(): return generated_reactions.duplicate()
-	# The specified offline fallback. Dead residents never speak or reappear.
-	var reactions = []
-	var alive_ids = DirectorRules.alive(run).map(func(p): return p.id)
-	var n = outcome.night
-	if n == 2 and "lin" in alive_ids:
-		reactions.append("林嫂：豆腐摊今早没开。" if alarm else "林嫂多盛了一勺。没说话，只是笑了。")
-	if n == 6 and rescue and "granny" in alive_ids:
-		reactions.append("井边婆婆：碗还是昨晚那只。" if outcome.threat == 0 else "井边婆婆活了下来。可是那夜，你不在。")
-	if n == 8 and alarm: reactions.append("孩子学着鼓声，跑散在巷口。")
-	# Offline authored scenes are explicitly different from the future real
-	# resident Agent. Rotate by actual outcome and remember shown vignette IDs.
-	var category = "breach" if not outcome.get("lost",[]).is_empty() else ("defended" if outcome.threat>0 else ("false-alarm" if alarm else "quiet"))
-	var pool = WatchRules.story().MORNING_POOLS[category]
-	var seen = run.get("morning_seen",[])
-	if not seen is Array: seen = []
+	var reactions: Array = []
+	var alive_ids: Array = DirectorRules.alive(run).map(func(p):return p.id)
+	var n = int(outcome.night)
+	var seen: Array = run.get("morning_seen",[])
+	if n==2 and "lin" in alive_ids:
+		reactions.append("林嫂今早没开摊。昨夜鼓楼那一声，惊得她半宿没有睡。" if alarm else "林嫂多盛了一勺，没说话，只是笑了。")
+	if n==6 and rescue and "granny" in alive_ids:
+		reactions.append("井边婆婆：碗还是昨晚那只。温的。")
+	elif n==6 and "granny" not in alive_ids:
+		reactions.append("井台上摆着一只没有收走的碗。你等了一会儿。水凉了，也没有人来。")
+		if "unclaimed-bowl" not in seen: seen.append("unclaimed-bowl")
+	if n==8 and alarm and "stone" in alive_ids: reactions.append("石头学着鼓声，在衣角上敲了两下，又停住了。")
+	var target_total = 3 if reactions.is_empty() else 2
+	var category = "breach" if not outcome.get("lost",[]).is_empty() else ("defended" if outcome.threat>0 and alarm else ("false-alarm" if alarm else "quiet"))
+	var pool: Array = WatchRules.story().MORNING_POOLS.get(category,[])
 	for offset in range(pool.size()):
-		var item = pool[(n-1+offset)%pool.size()]
+		if reactions.size()>=target_total: break
+		var item: Dictionary = pool[(n-1+offset)%pool.size()]
 		if item.id in seen: continue
-		if item.get("actor","")!="" and item.actor not in alive_ids: continue
+		var actors: Array = item.get("actors",[]).duplicate()
+		if not item.get("actor","").is_empty(): actors.append(item.actor)
+		if actors.any(func(id):return id not in alive_ids): continue
 		if item.id=="chen-warning" and run.false_streak<2: continue
 		if item.id=="unclaimed-bowl" and "granny" in alive_ids: continue
+		if item.id=="q-boat" and (run.history.size()<2 or run.history[1].alarm or "lin-cheng" not in alive_ids): continue
 		reactions.append(item.text)
 		seen.append(item.id)
-		break
 	run["morning_seen"] = seen
 	return reactions
 
 func _residents_tick():
 	var delta = maxf(0,age-resident_last_age)
 	resident_last_age = age
-	if not sound.speaking.is_empty(): return
+	if not sound.speaking.is_empty():
+		resident_voice_gap = -1
+		return
 	if resident_waiting_voice:
+		if resident_voice_gap<0: resident_voice_gap = age
+		if age-resident_voice_gap<.8: return
 		resident_waiting_voice = false
 		resident_elapsed = 0
 		delta = 0
