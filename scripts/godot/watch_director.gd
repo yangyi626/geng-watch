@@ -958,6 +958,7 @@ func _morning():
 		view.movie.stream=load(video_path)
 		view.movie.expand=true
 		view.movie.volume_db=-80
+		view.movie.modulate.a=0
 		view.movie.show();view.movie.play();morning_video_active=true
 	note("settlement",outcome)
 
