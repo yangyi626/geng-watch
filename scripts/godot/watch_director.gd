@@ -363,7 +363,7 @@ func _tick(delta: float):
 		"report": _report_tick()
 		"residents": _residents_tick()
 		"stone":
-			if not sound.speaking.is_empty():view.card.hide();stone_voice_gap=-1
+			if not sound.speaking.is_empty():stone_voice_gap=-1
 			else:
 				if stone_voice_gap<0:stone_voice_gap=age
 				if age-stone_voice_gap>=.8:view.card.show()
@@ -1128,7 +1128,7 @@ func _stone():
 	view.choices(items)
 	view.back_choices()
 	var voice={5:"stone_q1",8:"stone_q3"}.get(int(outcome.night),"")
-	if voice!="" and resources.has(voice):sound.say(voice);view.card.hide()
+	if voice!="" and resources.has(voice):sound.say(voice)
 	resident_client.request_stone()
 
 func stone_choice(id: String):
