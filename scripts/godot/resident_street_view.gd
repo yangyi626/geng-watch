@@ -26,6 +26,8 @@ var talk_age = 0.0
 var elapsed = 0.0
 var visits = 0
 var bystander = {}
+var bystander_speaker = ""
+var bystander_returns: Dictionary = {}
 var focus_scale = 1.0
 var menu_panel: ColorRect
 var pause_was = false
@@ -98,6 +100,7 @@ func hide_for_town():
 	cancel_transition()
 	if is_instance_valid(social_view):social_view.cancel()
 	waiting=false;selected="";dialogue.text="";aside.text="";bystander={}
+	bystander_speaker="";bystander_returns.clear()
 	stop_labor()
 	director.sound.tower_levels(previous_tower_levels.x,previous_tower_levels.y,.65)
 	hide()
@@ -129,6 +132,7 @@ func change_street(id: String):
 	# The active interaction may already be billed. Let it finish, then the
 	# client's pending visit uses its committed revision for the new street.
 	waiting=false;selected="";hovered="";dialogue.text="";aside.text="";bystander={};focus_scale=1.0
+	bystander_speaker="";bystander_returns.clear()
 	stop_labor();street=id;visits+=1
 	ambience_ducked=false
 	_mix_street(1.0)
@@ -235,8 +239,21 @@ func _actor_time(id: String) -> float:
 	return elapsed+float(posmod(id.hash(),997))/113.0
 func _stopped(id: String) -> bool:
 	if is_instance_valid(social_view) and social_view.listens(id):return true
+	if _bystander_frame(id)>=0:return true
 	var mood=str(client.world.people.get(id,{}).get("demeanor","working_calm"))
 	return _grief_pause(id) or _arrival_frame(id)>=0 or (selected==id and _reply_pose_active() and mood!="guarded_cold" and known_before)
+func _update_bystander_pose():
+	var active=str(bystander.get("resident_id","")) if aside.text!="" else ""
+	if active!=bystander_speaker:
+		if bystander_speaker!="":bystander_returns[bystander_speaker]=elapsed
+		bystander_speaker=active
+		bystander_returns.erase(active)
+	for id in bystander_returns.keys():
+		if elapsed-float(bystander_returns[id])>=RETURN_END-REPLY_HOLD:bystander_returns.erase(id)
+func _bystander_frame(id: String) -> int:
+	if id==bystander_speaker and id!="":return 8
+	if bystander_returns.has(id):return mini(15,11+int((elapsed-float(bystander_returns[id]))*4))
+	return -1
 func _reply_pose_active() -> bool:
 	return waiting or reply_age<(REPLY_HOLD if director.game.settings.reduced_motion else RETURN_END)
 func select_person(id: String):
@@ -353,17 +370,18 @@ func _process(delta):
 			dialogue.modulate.a=1-clampf((reply_age-reply_hold)/.6,0,1)
 			aside.modulate.a=dialogue.modulate.a
 			if reply_age>=reply_hold+.6:selected="";dialogue.text="";aside.text="";bystander={};aside.modulate.a=1
+	_update_bystander_pose()
 	for id in labor:
 		var p: AudioStreamPlayer=labor[id];var st: Dictionary=client.world.people[id]
 		var closed=st.get("window","open")=="closed";var half=st.get("window","open")=="half"
 		var volume=(-18 if closed else (-15 if half else -12))+float(st.get("labor_gain",0.0))
-		var social_stop=is_instance_valid(social_view) and social_view.listens(id)
-		p.volume_db=move_toward(p.volume_db,-80 if social_stop else volume,delta*(180 if social_stop else 35))
+		var listening_stop=(is_instance_valid(social_view) and social_view.listens(id)) or _bystander_frame(id)>=0
+		p.volume_db=move_toward(p.volume_db,-80 if listening_stop else volume,delta*(180 if listening_stop else 35))
 		p.pitch_scale=1.0
 		var f=AudioServer.get_bus_effect(AudioServer.get_bus_index(p.bus),0)
 		f.cutoff_hz=move_toward(f.cutoff_hz,1500 if closed else (5000 if half else 20000),delta*50000)
 		if not _labor_available(id):p.stop();continue
-		if social_stop:
+		if listening_stop:
 			if p.volume_db<=-60:p.stop()
 		elif _stopped(id):p.stop()
 		elif not p.playing:
@@ -389,8 +407,9 @@ func _actor_frame(id: String) -> int:
 	if _grief_pause(id):frame=11+int(fmod(actor_time*.7,2))
 	if _arrival_frame(id)>=0:frame=_arrival_frame(id)
 	if id==selected and mood!="guarded_cold" and _reply_pose_active():frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<REPLY_HOLD else mini(15,11+int((reply_age-REPLY_HOLD)*4)))
-	if bystander.get("resident_id")==id and aside.text!="":frame=8
+	if _bystander_frame(id)>=0:frame=_bystander_frame(id)
 	if director.game.settings.reduced_motion:frame=8 if (id==selected and mood!="guarded_cold" and _reply_pose_active()) or _arrival_frame(id)>=0 else (11 if _grief_pause(id) else 0)
+	if director.game.settings.reduced_motion and _bystander_frame(id)>=0:frame=8 if id==bystander_speaker else 11
 	if id!=selected and is_instance_valid(social_view) and social_view.listens(id):frame=social_view.pose_frame(id)
 	return frame
 func _paint_actor(id: String,tex: Texture2D,parts: Array):
