@@ -71,6 +71,7 @@ func cancel_transition():
 	leaving=false
 func leave_to(callback: Callable):
 	if leaving or director.game.is_paused:return
+	if transition and transition.is_valid():transition.kill()
 	leaving=true;transition=create_tween();transition.tween_property(self,"modulate:a",0.0,.65)
 	transition.tween_callback(func():hide();leaving=false;callback.call())
 func select_resident(id: String):
