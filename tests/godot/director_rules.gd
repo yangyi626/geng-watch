@@ -50,6 +50,18 @@ func _initialize():
 			check(DirectorRules.ending(run) != "legacy","dead Stone never appears ten years later")
 			break
 	check(counterfactual_found,"late transmission counterfactual reached by ordinary decisions")
+	var zero = DirectorRules.create("director-v7-sample-0")
+	for alarmed in [true,true,true,false,true,false,false,true]:zero=DirectorRules.resolve(zero,alarmed,false).state
+	check(zero.night==9 and zero.trust==0,"ordinary decisions reach final night with zero trust")
+	for alarmed in [false,true]:
+		var settled=DirectorRules.resolve(zero,alarmed)
+		check(settled.state.trust==0 and settled.report.delta==0,"final-night zero trust stays zero "+str(alarmed))
+		check(DirectorRules.ending(settled.state)=="mute","both final decisions preserve mute ending "+str(alarmed))
+	var nonzero=zero.duplicate(true);nonzero.trust=40
+	check(DirectorRules.resolve(nonzero,true).state.trust==45,"nonzero final-night correct alarm keeps reward")
+	check(DirectorRules.resolve(nonzero,false).state.trust==25,"nonzero final-night silence keeps penalty")
+	var earlier=DirectorRules.create("earlier-zero-trust");earlier.trust=0
+	check(DirectorRules.resolve(earlier,false).state.trust==2,"earlier quiet nights can still restore trust")
 	print(JSON.stringify({"suite":"director-v7-rules","passed":failures.is_empty(),"checks":checks,"failures":failures,"routes":outcomes}))
 	quit(0 if failures.is_empty() else 1)
 func seed_for(variant: String) -> Dictionary:
