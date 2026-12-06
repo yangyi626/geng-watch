@@ -5,7 +5,7 @@ Masks preserve the original geometry outside the explicitly edited objects.
 Source downloads are private; generated credentials/URLs never enter assets.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageChops
 import argparse, json, hashlib
 from adopt_resident_art import alpha_white
 
@@ -89,6 +89,18 @@ def pharmacy_closed(base):
     return Image.alpha_composite(base, doors)
 
 
+def half_window_aperture(image):
+    """One leaf stays shut; the left opening reveals the existing actor."""
+    opening = Image.new("L", image.size)
+    ImageDraw.Draw(opening).polygon(
+        [(1150, 282), (1207, 258), (1207, 430), (1147, 421)], fill=255
+    )
+    # A narrow antialias on the actual opening, not a fog over the whole actor.
+    opening = opening.filter(ImageFilter.GaussianBlur(.45))
+    image.putalpha(ImageChops.subtract(image.getchannel("A"), opening))
+    return image
+
+
 def adopt():
     target = ROOT / "assets/art/streets"
     (target / "layers").mkdir(exist_ok=True)
@@ -108,6 +120,8 @@ def adopt():
         image = (pharmacy_closed(Image.open(target / "bridge_peace.jpg"))
                  if name == "bridge_window_closed" else source(job).convert("RGBA"))
         image.putalpha(mask(polygon, image.size))
+        if name == "jing_window_half":
+            image = half_window_aperture(image)
         image.save(target / "layers" / (name + ".png"))
         records.append(
             {"name": name, "street": street, "polygon": polygon, "feather_pixels": 8}
