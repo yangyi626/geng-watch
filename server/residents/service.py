@@ -1110,6 +1110,8 @@ class World:
         with self.store.lock:
             w = self.store.load(run_id)
             epoch = w["epoch"] if w else ""
+            conversation = copy.deepcopy(w["people"][id]["conversation"]) if w else []
+            night = local["night"]
 
         def task():
             try:
@@ -1137,8 +1139,9 @@ class World:
                     if (
                         not w
                         or w["epoch"] != epoch
-                        or w["state_rev"] != rev
+                        or max(w["completed_reports"], default=0) != night
                         or not w["people"][id]["alive"]
+                        or w["people"][id]["conversation"][:len(conversation)] != conversation
                     ):
                         return
                     w["people"][id]["memory"].append(content)
@@ -1194,8 +1197,9 @@ class World:
                     if (
                         not current
                         or current["epoch"] != epoch
-                        or current["state_rev"] != rev
+                        or max(current["completed_reports"], default=0) != n
                         or not current["people"][id]["alive"]
+                        or any(d["night"] == n for d in current["people"][id]["diaries"])
                     ):
                         return
                     current["people"][id]["diaries"].append(
@@ -1296,7 +1300,8 @@ class World:
                 else (p.get("last_alive_snapshot") or {})
             )
             alive = p["alive"]
-            rev = w["state_rev"]
+            night = max(w["completed_reports"], default=0)
+            diaries = copy.deepcopy(p["diaries"])
             epoch = w["epoch"]
         try:
             raw, meta = self.gateway.complete(
@@ -1308,7 +1313,7 @@ class World:
                     {
                         "role": "user",
                         "content": json.dumps(
-                            {"local": local, "diaries": p["diaries"]},
+                            {"local": local, "diaries": diaries},
                             ensure_ascii=False,
                         ),
                     },
@@ -1321,8 +1326,12 @@ class World:
                 raise Invalid("biography length")
             with self.store.lock:
                 w = self.store.load(run_id)
-                if not w or w["state_rev"] != rev or w["epoch"] != epoch:
+                if (not w or w["epoch"] != epoch
+                        or max(w["completed_reports"], default=0) != night
+                        or w["people"][id]["alive"] != alive):
                     raise Invalid("biography superseded")
+                if w["people"][id]["biography"]:
+                    return {"text": w["people"][id]["biography"], "mode": "live"}
                 w["people"][id]["biography"] = result
                 self.store.save(w)
             return {"text": result, "mode": "live"}
