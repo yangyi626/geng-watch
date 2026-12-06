@@ -122,7 +122,7 @@ func layout():
 	var s = get_viewport_rect().size
 	if is_instance_valid(alarm_village):alarm_village.size=s
 	mallet_layer.size = s
-	mallet_layer.visible = director.step in ["trial_result","result"] and clock-ripple_at>=0 and clock-ripple_at<.7
+	mallet_layer.visible = director.step in ["trial_result","result","stone_response"] and clock-ripple_at>=0 and clock-ripple_at<.7
 	mallet_layer.queue_redraw()
 	mute_label.visible = bool(director.game.settings.mute)
 	mute_label.text = "静音 · M 恢复"
