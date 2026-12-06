@@ -835,7 +835,6 @@ func _result_tick():
 			view.text(lines[idx])
 		if age >= 17: _morning()
 	elif n == 9 and run.trust == 0:
-		if once("empty-crowd",5): sound.effect("crowd_night",-18)
 		if age >= 7: view.text("你敲了。\n鼓声在空巷里回荡。\n没有脚步声响起。\n一盏灯，都没有亮。")
 		if age >= 17: _morning()
 	else:
