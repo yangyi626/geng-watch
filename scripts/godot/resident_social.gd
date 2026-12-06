@@ -61,6 +61,31 @@ static func ensure_offline(world: Dictionary):
 	world.social_scenes=world.social_scenes.filter(func(e):return int(e.get("night",0))==int(world.night))
 	if world.social_archive.size()>36:world.social_archive=world.social_archive.slice(world.social_archive.size()-36)
 	_project_knowledge(world)
+static func _normalize_facts(world: Dictionary) -> Dictionary:
+	# Online snapshots omit the private offline replay cursor, but their
+	# existing routes already include all committed dawns in their history.
+	var checkpoint=int(world.get("_social_evidence_night",0))
+	if not world.has("_social_evidence_night"):
+		for report in world.get("history",[]):checkpoint=maxi(checkpoint,int(report.night))
+	var indexed={};var normalized=[];var committed={}
+	for event in world.provenance:
+		if event.get("kind") in ["drum_heard","rescue_seen","loss_known"]:
+			event.id="%s:%d:%s:%s"%[event.kind,int(event.night),event.subject,event.street]
+		var identity=str(event.id)
+		committed[identity]=checkpoint
+		if not indexed.has(identity):
+			indexed[identity]=event;normalized.append(event)
+			continue
+		# Coalesce old short IDs and canonical IDs without losing any resident's
+		# earliest hearing date or attribution. Other kinds retain their IDs.
+		var target: Dictionary=indexed[identity]
+		for id in event.get("known",{}):
+			var route: Dictionary=event.known[id]
+			var old: Dictionary=target.known.get(id,{})
+			if old.is_empty() or int(route.night)<int(old.night) or (int(route.night)==int(old.night) and int(route.hop)<int(old.hop)):
+				target.known[id]=route.duplicate(true)
+	world.provenance=normalized
+	return committed
 static func _rebuild_evidence(world: Dictionary, profiles: Dictionary):
 	# Advance each saved dawn once. Freeze the previous known set before
 	# moving a rumor one relationship edge; a rumor never becomes eyewitness.
@@ -68,10 +93,12 @@ static func _rebuild_evidence(world: Dictionary, profiles: Dictionary):
 	var losses={}
 	for past in world.get("history",[]):
 		for person in past.get("lost",[]):losses[person.id]=int(past.night)
+	var committed=_normalize_facts(world)
 	for report in world.get("history",[]):
 		var n=int(report.night)
 		if n<=int(world.get("_social_evidence_night",0)):continue
 		for event in world.provenance:
+			if n<=int(committed.get(str(event.id),0)):continue
 			var frozen: Dictionary=event.get("known",{}).duplicate(true)
 			for edge in ResidentState.profiles().edges:
 				for route in [[edge.a,edge.b],[edge.b,edge.a]]:
@@ -86,7 +113,7 @@ static func _rebuild_evidence(world: Dictionary, profiles: Dictionary):
 		if report.get("rescue",false):drafts.append({"kind":"rescue_seen","street":"jing","subject":"granny","source":"own_sight","summary":"井边的人看见更夫下楼，把婆婆从井里救起。"})
 		for lost in report.lost:drafts.append({"kind":"loss_known","street":profiles[lost.id].street_id,"subject":lost.id,"source":"neighbors","summary":profiles[lost.id].name+"没有回来，街坊在清晨确认了消息。"})
 		for event in drafts:
-			event["id"]="%s:%d:%s"%[event.kind,n,event.subject];event["night"]=n;event["known"]={}
+			event["id"]="%s:%d:%s:%s"%[event.kind,n,event.subject,event.street];event["night"]=n;event["known"]={}
 			if world.provenance.any(func(e):return e.get("id")==event.id):continue
 			for p in profiles.values():
 				var loss_night=int(losses.get(p.id,0))
