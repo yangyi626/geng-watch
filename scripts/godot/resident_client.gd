@@ -165,12 +165,14 @@ func _recover():
 	else:_sync()
 func biography(id: String):
 	if not world.people.has(id): return
+	if is_instance_valid(biography_http) and biography_http.get_meta("resident_id","")==id:return
 	if is_instance_valid(biography_http): biography_http.cancel_request();biography_http.queue_free()
 	if not live:
 		answered.emit({"resident_id":id,"biography":"（这本日记还没有写完。）"});return
 	var request_node=HTTPRequest.new()
 	request_node.process_mode=Node.PROCESS_MODE_ALWAYS
 	biography_http=request_node
+	request_node.set_meta("resident_id",id)
 	request_node.timeout=47
 	request_node.body_size_limit=64*1024
 	add_child(request_node)
