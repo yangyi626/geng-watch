@@ -32,7 +32,7 @@ var reply_age = 0.0
 var known_before = false
 var arrival_started: Dictionary = {}
 var fade_age = 0.0
-var old_street: Texture2D
+var transition_cover: TextureRect
 var poll_age = 0.0
 var biography_labels: Dictionary = {}
 var mute_tag: Label
@@ -74,6 +74,13 @@ func setup(host: Node,connection: ResidentClient):
 	menu_panel=ColorRect.new();menu_panel.color=Color(0,0,0,.58);menu_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(menu_panel);move_child(menu_panel,0)
 	social_view=ResidentSocialView.new();add_child(social_view);social_view.setup(self)
 	social_view.z_index=1
+	transition_cover=TextureRect.new()
+	transition_cover.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	transition_cover.stretch_mode=TextureRect.STRETCH_SCALE
+	transition_cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	transition_cover.z_index=100
+	add_child(transition_cover)
+	transition_cover.hide()
 	hide()
 func _label(size: int) -> Label:
 	var l=Label.new();l.set_meta("base_size",size);l.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));l.add_theme_font_size_override("font_size",size);l.add_theme_color_override("font_color",Color("e8dfcc"));l.add_theme_color_override("font_shadow_color",Color(0,0,0,.9));l.add_theme_constant_override("shadow_offset_x",1);l.add_theme_constant_override("shadow_offset_y",2);l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;l.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(l);return l
@@ -99,7 +106,7 @@ func open_street(id: String):
 	if not data.streets.any(func(st):return st.id==id):return
 	if visible:change_street(id);return
 	previous_tower_levels = Vector2(director.sound.sea_level,director.sound.wind_level)
-	show();entry_age=0;modulate.a=0;leaving=false;visits=0;selected="";waiting=false;dialogue.text="";aside.text="";fade_age=0;old_street=null;change_street(id)
+	show();entry_age=0;modulate.a=0;leaving=false;visits=0;selected="";waiting=false;dialogue.text="";aside.text="";fade_age=0;_clear_transition_frame();change_street(id)
 func leave():
 	if not visible or leaving:return
 	leaving=true;waiting=false;selected="";stop_labor();client.shutdown()
@@ -114,8 +121,8 @@ func cancel_transition():
 func change_street(id: String):
 	if not visible:return
 	if not data.streets.any(func(st):return st.id==id):return
+	_hold_transition_frame()
 	if is_instance_valid(social_view):social_view.cancel()
-	old_street=_texture("res://assets/art/streets/"+street+"_peace.jpg") if visits>0 else null
 	fade_age=0
 	# The active interaction may already be billed. Let it finish, then the
 	# client's pending visit uses its committed revision for the new street.
@@ -126,6 +133,26 @@ func change_street(id: String):
 	client.visit(street)
 	_rebuild()
 	queue_redraw()
+func _clear_transition_frame():
+	if not is_instance_valid(transition_cover):return
+	transition_cover.hide()
+	transition_cover.texture=null
+func _hold_transition_frame():
+	# Keep precisely what was on screen, including the chosen peace/breach
+	# painting, actors, windows, props and visible words. Never substitute a
+	# naked peaceful plate. The single texture lives only for this transition.
+	if visits==0:
+		_clear_transition_frame()
+		return
+	var rendered=get_viewport().get_texture().get_image()
+	if rendered==null or rendered.is_empty():
+		_clear_transition_frame()
+		return
+	transition_cover.texture=ImageTexture.create_from_image(rendered)
+	transition_cover.position=Vector2.ZERO
+	transition_cover.size=get_viewport_rect().size
+	transition_cover.modulate.a=1
+	transition_cover.show()
 func _mix_street(seconds: float):
 	var duck = -2.5 if ambience_ducked else 0.0
 	director.sound.tower_levels(float(STREET_SEA_DB[street])+duck,-30.0+duck,seconds)
@@ -269,6 +296,10 @@ func _process(delta):
 	poll_age+=delta
 	if poll_age>=10 and not waiting:poll_age=0;client.poll_world()
 	var s=get_viewport_rect().size
+	if transition_cover.visible:
+		transition_cover.size=s
+		transition_cover.modulate.a=1-clampf(fade_age/WatchPresentation.SCENE_TRANSITION_SECONDS,0,1)
+		if fade_age>=WatchPresentation.SCENE_TRANSITION_SECONDS:_clear_transition_frame()
 	navigation_shade.size=Vector2(s.x,s.y*.17)
 	top.position=s*Vector2(.025,.025);top.size=s*Vector2(.95,.065)
 	dialogue.position=s*Vector2(.12,.86);dialogue.size=s*Vector2(.76,.08)
@@ -417,8 +448,6 @@ func _draw():
 			if matches.is_empty():continue
 		var key=PROP_FILES.get(t.prop,"");var texture=_texture("res://assets/art/streets/props/prop_"+key+".png")
 		if texture:draw_texture_rect(texture,_prop_surface(anchor,t.prop),false)
-
-	if old_street and fade_age<1.0:draw_texture_rect(old_street,canvas,false,Color(1,1,1,1-fade_age))
 
 func _prop_surface(anchor: String,prop: String) -> Rect2:
 	var surfaces=scene_layout.data.surfaces.get(anchor,{})
