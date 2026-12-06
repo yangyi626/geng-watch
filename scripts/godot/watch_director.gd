@@ -81,6 +81,9 @@ var stone_response_duration = 0.0
 var stone_response_beats: Array = []
 var stone_response_teaching = false
 var morning_video_ending = false
+var chen_notice_at = -10.0
+var chen_notice_until = -1.0
+var chen_stop_at = -10.0
 
 func setup(host: Node, boot = true, saved: Dictionary = {}):
 	game = host
@@ -431,6 +434,8 @@ func _enter_night():
 	hover_direction = ""
 	lesson_pending = false
 	explanation_pending = false
+	chen_notice_until = -1
+	chen_stop_at = -10
 	cue_index = 0
 	thought_lines.clear()
 	vignette = .10 if run.night in [4,7] else .05
@@ -507,6 +512,9 @@ func _final_night_data():
 	night_data.wind = table.get("wind",-18)
 
 func _night_tick(delta: float):
+	# The lesson clock waits while Chen stops an attempted alarm. Sound already
+	# playing keeps its natural tail; no strike or warning sample is emitted.
+	if chen_notice_active(): return
 	idle += delta
 	hover_age = hover_age+delta if not hover_direction.is_empty() else 0
 	if run.night>1 and not rescue and idle>=12 and not night_flags.has("idle-text"):
@@ -543,7 +551,7 @@ func _night_tick(delta: float):
 			night_flags["decision"] = true
 			sound.start_heart()
 			view.breathe(1)
-			if run.night == 1: view.lower.text = "敲鼓　　　等天亮"
+			if run.night == 1: view.lower.text = "继续听海　　不敲鼓，收更 E"
 		var window = 15 if run.night in [1,8] else 20
 		var ratio = clampf((window-view.remaining)/window,0,1)
 		sound.heartbeat.volume_db = lerpf(-22 if run.night == 8 else -20,-12 if run.night == 8 else (-6 if run.night == 7 else -10),ratio)
@@ -568,7 +576,24 @@ func _night_tick(delta: float):
 func can_end_watch() -> bool:
 	return step == "night" and not alarm and not rescue and night_elapsed >= end_watch_at \
 		and (run.night != 6 or well_decided) \
-		and (run.night != 1 or (cue_index == 4 and not lesson_pending and not explanation_pending and sound.speaking.is_empty()))
+		and (run.night != 1 or (cue_index == 4 and not lesson_pending and not explanation_pending and sound.speaking.is_empty() and not chen_notice_active()))
+
+func chen_notice_active() -> bool:
+	return step == "night" and run.night == 1 and age < chen_notice_until
+
+func _chen_notice(value: String, seconds = 6.0):
+	chen_notice_at = age
+	chen_notice_until = age+seconds
+	dv.chen_notice.text = value
+	dv.end_watch_button.hide()
+
+func _chen_prevent_strike():
+	if chen_notice_active(): return # Repeated clicks cannot restart the beat.
+	var first = not night_flags.has("chen-stopped-drum")
+	night_flags["chen-stopped-drum"] = true
+	chen_stop_at = view.clock
+	_chen_notice("陈伯伸手，按住了你举槌的手腕。\n“慢着。你这一敲，全村的人都得起来。\n先听清楚，别急着落槌。”" if first else "陈伯又把鼓槌轻轻按低。\n“槌先放下，听海。\n今夜我陪你，明夜再由你自己守。”",7.0 if first else 5.0)
+	note("choice","chen-stops-early-alarm" if first else "chen-stops-alarm-again")
 
 func ask_end_watch():
 	if game.is_paused or not can_end_watch(): return
@@ -641,20 +666,25 @@ func advance(delta: float):
 
 func acknowledge():
 	if step != "night": super.acknowledge(); return
-	if game.is_paused or not lesson_pending: return
+	if game.is_paused or not lesson_pending or chen_notice_active(): return
 	acknowledgment_count += 1
 	lesson_pending = false
 	explanation_pending = true
 	view.actions.hide()
 	explanation_voice = ["","chen_night1_02","chen_night1_03","chen_night1_04","chen_night1_05"][cue_index]
 	explanation_at = age+(5 if cue_index == 3 else (4 if cue_index == 4 else 0))
-	if cue_index == 4: drum_enabled = true; view.drum_enabled = true
+	if cue_index == 4:
+		# Chen is still responsible tonight; the player takes over next watch.
+		explanation_pending = false
+		drum_enabled = false
+		view.drum_enabled = false
+		_chen_notice("陈伯把鼓槌轻轻按低。\n“这橹声慢，今夜平安。先记住它。\n明夜起，敲还是不敲，都由你自己。”",7.0)
 	note("choice","heard-%d"%cue_index)
 	activity()
 
 func replay():
 	if step != "night": super.replay(); return
-	if game.is_paused or cue_index >= 4: return
+	if game.is_paused or cue_index >= 4 or chen_notice_active(): return
 	if run.night == 1 and lesson_pending:
 		ds.replay_cue({"sound":latest_cue},"sea",latest_level)
 		replay_count += 1
@@ -809,7 +839,9 @@ func _rescue_tick():
 
 func strike():
 	if step != "night": super.strike(); return
-	if game.is_paused or alarm or rescue or not view.drum_enabled: return
+	if game.is_paused or alarm or rescue: return
+	if run.night == 1: _chen_prevent_strike(); return
+	if not view.drum_enabled: return
 	if run.night == 6 and not well_decided: return
 	alarm = true
 	note("choice","strike-drum")
@@ -1342,6 +1374,8 @@ func input_event(event: InputEvent) -> bool:
 		if event is InputEventMouseMotion or event is InputEventScreenDrag:
 			activity()
 		if (event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed(): activity()
+		if run.night == 1 and ((event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (event is InputEventScreenTouch and event.pressed)):
+			if view.drum_contains(event.position,false):strike();return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key = event.physical_keycode
 		if key == KEY_M:

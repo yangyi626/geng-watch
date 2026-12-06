@@ -318,8 +318,8 @@ func ripple(impact = true):
 	pulse_at = clock
 	if impact:director.game.presentation.trigger_impact()
 
-func drum_contains(point: Vector2) -> bool:
-	return drum_visible and drum_enabled and drum_shape.collide(Transform2D(0,drum_rect.get_center()),_point_shape(),Transform2D(0,point))
+func drum_contains(point: Vector2, require_enabled = true) -> bool:
+	return drum_visible and (drum_enabled or not require_enabled) and drum_shape.collide(Transform2D(0,drum_rect.get_center()),_point_shape(),Transform2D(0,point))
 
 func _point_shape() -> CircleShape2D:
 	var point = CircleShape2D.new()

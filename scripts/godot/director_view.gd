@@ -8,6 +8,7 @@ var tally: Label
 var replay_button: Button
 var neutral_button: Button
 var end_watch_button: Button
+var chen_notice: Label
 var next_button: Button
 var mute_label: Label
 var mallet_layer: Control
@@ -64,6 +65,17 @@ func setup(host: Node):
 	thought = label(20)
 	tally = label(18)
 	tally.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	chen_notice = label(24)
+	var chen_paper = StyleBoxFlat.new()
+	chen_paper.bg_color = Color(.06,.08,.10,.94)
+	chen_paper.border_color = Color(.65,.53,.35,.65)
+	chen_paper.border_width_bottom = 1
+	chen_paper.content_margin_left = 18
+	chen_paper.content_margin_right = 18
+	chen_paper.content_margin_top = 12
+	chen_paper.content_margin_bottom = 12
+	chen_notice.add_theme_stylebox_override("normal",chen_paper)
+	chen_notice.hide()
 	for i in range(10):
 		var letter = label(32)
 		letter.hide()
@@ -130,6 +142,7 @@ func reset():
 	if is_instance_valid(replay_button): replay_button.hide()
 	if is_instance_valid(neutral_button): neutral_button.hide()
 	if is_instance_valid(end_watch_button): end_watch_button.hide()
+	if is_instance_valid(chen_notice): chen_notice.hide()
 	if is_instance_valid(next_button): next_button.hide()
 	for letter in glyphs: letter.hide()
 	if is_instance_valid(torches): torches.emitting = false; torches.hide()
@@ -144,8 +157,16 @@ func layout():
 	if not is_instance_valid(wash): return
 	var s = get_viewport_rect().size
 	if is_instance_valid(alarm_village):alarm_village.size=s
+	chen_notice.visible = director.chen_notice_active()
+	if director.step=="night" and director.run.night==1:
+		for action in actions.get_children():action.disabled=chen_notice.visible
+	if chen_notice.visible:
+		chen_notice.position = s*Vector2(.18,.30)
+		chen_notice.size = s*Vector2(.64,.25)
+		chen_notice.modulate.a = minf(clampf((director.age-director.chen_notice_at)/.35,0,1),clampf((director.chen_notice_until-director.age)/.6,0,1))
 	mallet_layer.size = s
-	mallet_layer.visible = director.step in ["trial_result","result","stone_response"] and clock-ripple_at>=0 and clock-ripple_at<.7
+	var stopped = director.step=="night" and director.run.night==1 and clock-director.chen_stop_at>=0 and clock-director.chen_stop_at<1.6
+	mallet_layer.visible = stopped or (director.step in ["trial_result","result","stone_response"] and clock-ripple_at>=0 and clock-ripple_at<.7)
 	mallet_layer.queue_redraw()
 	mute_label.visible = bool(director.game.settings.mute)
 	mute_label.text = "静音 · M 恢复"
@@ -239,12 +260,14 @@ func _draw():
 			draw_arc(center,28+float(i)*9+5*(1-strength),0,TAU,40,Color(GOLD,strength*.16),1,true)
 
 func _draw_mallet():
-	var age = clock-ripple_at
-	if age<0 or age>=.7: return
+	var stopped = director.step=="night" and director.run.night==1
+	var age = clock-(director.chen_stop_at if stopped else ripple_at)
+	if age<0 or age>=(1.6 if stopped else .7): return
 	var center = drum_rect.get_center()
-	var contact = smoothstep(0.0,.18,age) if age<.18 else 1-smoothstep(.18,.55,age)
-	if director.game.settings.reduced_motion: contact = 1
-	var alpha = 1-smoothstep(.45,.7,age)
+	var contact = .28*smoothstep(0.0,.25,age) if stopped else (smoothstep(0.0,.18,age) if age<.18 else 1-smoothstep(.18,.55,age))
+	if director.game.settings.reduced_motion: contact = .28 if stopped else 1
+	var alpha = 1-smoothstep(1.1,1.6,age) if stopped else 1-smoothstep(.45,.7,age)
+	if stopped:alpha *= clampf(age/.15,0,1)
 	var hand = center+Vector2(64,114)
 	var head = center+Vector2(0,-65+65*contact)
 	mallet_layer.draw_line(hand+Vector2(3,3),head+Vector2(3,3),Color(0,0,0,.5*alpha),11,true)
@@ -252,3 +275,9 @@ func _draw_mallet():
 	mallet_layer.draw_line(hand-Vector2(2,0),head-Vector2(2,0),Color(.57,.40,.22,alpha),2,true)
 	mallet_layer.draw_circle(head,13,Color(.24,.15,.08,alpha))
 	mallet_layer.draw_arc(head,10,.3,3.2,20,Color(.65,.46,.25,alpha),3,true)
+	if stopped:
+		# A sleeve and steadying hand cross the raised wrist; the head never
+		# reaches the drum, and no impact ripple/flash/sound is triggered.
+		var grip = hand.lerp(head,.28)
+		mallet_layer.draw_line(grip+Vector2(-70,-18),grip+Vector2(-12,0),Color(.18,.21,.22,alpha),22,true)
+		mallet_layer.draw_line(grip+Vector2(-12,0),grip+Vector2(11,4),Color(.56,.43,.31,alpha),11,true)
