@@ -305,9 +305,9 @@
     {
       "name": "heartbeat",
       "file": "assets/audio/ui/heartbeat.ogg",
-      "sha256": "b57d4653c27c8b44ae906d702c70944c29ac419a6d6141b1d119e0f1ec601b9d",
-      "duration": 10.0,
-      "loop": false,
+      "sha256": "6fe61b91bb2193ab5cd3c2d6075f179526f0624fc605957db3420b486044cfb6",
+      "duration": 1.2,
+      "loop": true,
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors"
     },
