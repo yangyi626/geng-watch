@@ -1,0 +1,8 @@
+{
+  "base_url": "https://2026gamejamapi.ycoroy.com/residents",
+  "anonymous": true,
+  "request_timeout_seconds": 15,
+  "interaction_timeout_seconds": 20,
+  "text_model": "MiniMax-M3.1-Flash",
+  "decision_model": "intern-decision-4b"
+}

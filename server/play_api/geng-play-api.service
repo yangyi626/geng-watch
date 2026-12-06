@@ -1,0 +1,26 @@
+[Unit]
+Description=Geng anonymous ten-player model and resident API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=geng-play-api
+Group=geng-play-api
+WorkingDirectory=/opt/geng-play-api
+EnvironmentFile=/etc/geng-play-api/providers.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m server.play_api.http_server --host 127.0.0.1 --port 8787
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=35
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/geng-play-api
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

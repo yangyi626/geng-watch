@@ -15,25 +15,40 @@ var live = false
 var event_count = 0
 var pending_street = ""
 var biography_http: HTTPRequest
+var play_session = ""
+var anonymous = false
+var interaction_timeout = 2.5
+var control_timeout = 2.5
 func setup(run: Dictionary):
 	shutdown()
 	game_run=run.duplicate(true)
 	world=ResidentState.load_world(run)
 	var config=WatchStore.read_json("user://watch-residents-endpoint.json")
-	if not config is Dictionary: config={}
+	if not config is Dictionary: config=WatchStore.read_json("res://data/residents/play_api.json")
+	if not config is Dictionary or OS.get_environment("GENG_RESIDENT_OFFLINE")=="1": config={}
 	base_url=str(config.get("base_url","")).trim_suffix("/")
 	if base_url=="" and str(config.get("url","")).ends_with("/reactions"): base_url=str(config.url).trim_suffix("/reactions")
 	if not base_url.begins_with("https://") and not base_url.begins_with("http://"): base_url=""
 	token=str(config.get("token",""))
+	anonymous=bool(config.get("anonymous",false))
+	interaction_timeout=clampf(float(config.get("interaction_timeout_seconds",2.5)),2.5,30)
+	control_timeout=clampf(float(config.get("request_timeout_seconds",15.0 if anonymous else 2.5)),2.5,30)
+	play_session=""
+	var saved_session=WatchStore.read_json("user://watch-play-session.json")
+	if saved_session is Dictionary and saved_session.get("base_url")==base_url:play_session=str(saved_session.get("session_id",""))
 	live=base_url!=""
 	updated.emit(world)
 	if live:
-		var payload={"run_id":world.run_id,"game":game_run}
-		if world.get("_restore_requested",false):payload["resident_world"]=world
-		_send("sync",payload,2.3)
+		if anonymous:_send("session",{},control_timeout)
+		else:_sync()
+func _sync():
+	var payload={"run_id":world.run_id,"game":game_run}
+	if world.get("_restore_requested",false):payload["resident_world"]=world
+	_send("sync",payload,control_timeout)
 func _headers() -> PackedStringArray:
 	var headers=PackedStringArray(["Content-Type: application/json"])
 	if token!="": headers.append("Authorization: Bearer "+token)
+	if anonymous and play_session!="":headers.append("X-Geng-Play-Session: "+play_session)
 	return headers
 func _decode(bytes: PackedByteArray):
 	if bytes.is_empty():return null
@@ -62,7 +77,8 @@ func _send(kind: String,payload: Dictionary,timeout: float):
 			var street=pending_street
 			pending_street=""
 			visit(street))
-	if request_node.request(base_url+"/"+kind,_headers(),HTTPClient.METHOD_POST,JSON.stringify(payload))!=OK:
+	var url=base_url.trim_suffix("/residents")+"/session" if kind=="session" else base_url+"/"+kind
+	if request_node.request(url,_headers(),HTTPClient.METHOD_POST,JSON.stringify(payload))!=OK:
 		request_node.queue_free();busy=false;_failed(kind,payload)
 func _failed(kind: String,payload: Dictionary):
 	failures+=1
@@ -73,6 +89,13 @@ func _failed(kind: String,payload: Dictionary):
 	if kind=="interact": _offline(payload)
 	else: updated.emit(world)
 func _accept(kind: String,payload: Dictionary,data: Dictionary):
+	if kind=="session":
+		var sid=str(data.get("session_id",""))
+		if RegEx.create_from_string("^[A-Za-z0-9_-]{20,64}$").search(sid)==null:_failed(kind,payload);return
+		play_session=sid
+		WatchStore.atomic_json("user://watch-play-session.json",{"base_url":base_url,"session_id":sid})
+		_sync()
+		return
 	if kind in ["sync","visit","state"]:
 		if not _valid_world(data): _failed(kind,payload);return
 		if kind!="sync" and int(data.state_rev)<int(world.state_rev): return
@@ -103,7 +126,7 @@ func interact(id: String) -> bool:
 	if busy or not world.people.has(id) or not world.people[id].alive: return false
 	event_count+=1
 	var payload={"run_id":world.run_id,"event_id":"n%d-%s-%d-%d"%[world.night,id,event_count,Time.get_ticks_usec()],"resident_id":id,"state_rev":world.state_rev}
-	if live: _send("interact",payload,2.5)
+	if live: _send("interact",payload,interaction_timeout)
 	else:
 		var gen=generation
 		call_deferred("_deferred_offline",payload,gen)
@@ -123,13 +146,13 @@ func _offline(payload: Dictionary):
 func visit(street: String):
 	if world.is_empty(): return
 	if busy: pending_street=street;return
-	if live: _send("visit",{"run_id":world.run_id,"street":street},2.5)
+	if live: _send("visit",{"run_id":world.run_id,"street":street},control_timeout)
 	else:
 		ResidentState.visit(world,street)
 		ResidentState.save_world(world,game_run)
 		updated.emit(world)
 func poll_world():
-	if live and not busy: _send("state",{"run_id":world.run_id},2.5)
+	if live and not busy: _send("state",{"run_id":world.run_id},control_timeout)
 func biography(id: String):
 	if not world.people.has(id): return
 	if is_instance_valid(biography_http): biography_http.cancel_request();biography_http.queue_free()
