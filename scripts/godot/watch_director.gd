@@ -986,13 +986,14 @@ func _report_summary_time() -> float:
 func _report_tick():
 	var prefix = "第%s夜 · %s\n\n" % [NIGHT_WORDS[outcome.night-1],outcome.title]
 	var summary_time = _report_summary_time()
-	if age < summary_time:
+	if ledger_lines.is_empty() or age < summary_time:
 		view.text(prefix+outcome.body+"\n\n"+_morning_shift_text(outcome))
 	else:
 		var count = mini(ledger_lines.size(),int((age-summary_time)/1.5)+1)
 		var shown = ledger_lines.slice(maxi(0,count-6),count)
 		view.text(prefix+("这夜，失去的是：\n" if not outcome.lost.is_empty() else "这一夜的记事：\n")+"\n".join(shown))
-	if age >= summary_time+ledger_lines.size()*1.5+2 and sound.speaking.is_empty(): _residents()
+	var finish_at = summary_time+(ledger_lines.size()*1.5+2 if not ledger_lines.is_empty() else 0)
+	if age >= finish_at and sound.speaking.is_empty(): _residents()
 
 func _morning_shift_text(o: Dictionary) -> String:
 	var lost: Array = o.get("lost",[])
