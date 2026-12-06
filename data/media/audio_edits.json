@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "edits": {
+    "heartbeat_complete_cycle": {
+      "file": "assets/audio/ui/heartbeat.ogg",
+      "sha256": "6fe61b91bb2193ab5cd3c2d6075f179526f0624fc605957db3420b486044cfb6",
+      "duration": 1.2,
+      "loop": true,
+      "source_file": "assets/audio/ui/heartbeat.ogg",
+      "source_git_commit": "e0b188a40595304c67bab338b80569e536993c01",
+      "source_sha256": "b57d4653c27c8b44ae906d702c70944c29ac419a6d6141b1d119e0f1ec601b9d",
+      "original_generation": "opening-v3-heartbeat",
+      "original_source_sha256": "a1019f4c0b251459d5fafbdbb5b431e903a498a18f426d4f35e7d6b0fa1013fa",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "edit": "Extract original 3.0–4.2 seconds (stable double beat), 5 ms boundary fades; preserve level; Vorbis q5 mono 44100 Hz",
+      "purpose": "Remove irregular pickup and padded tail that skipped a beat on wrap; existing double-beat recording only"
+    }
+  }
+}
