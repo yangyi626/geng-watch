@@ -1864,6 +1864,12 @@
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
       "sha256": "55b0592cfc4b62e64fc5852889ae9814fd33a11bc3e9c69864d3443ee3595188"
+    },
+    {
+      "file": "assets/art/streets/ning_overview.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "532251428068b5fa9044cdfe83e5c474121f01839b7bcdb99694cb352072e462"
     }
   ],
   "third_party_software": [
