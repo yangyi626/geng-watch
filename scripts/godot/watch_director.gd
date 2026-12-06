@@ -76,6 +76,8 @@ var morning_video_active = false
 var morning_video_skip = -1.0
 var morning_voice_queue: Array = []
 var stone_voice_gap = -1.0
+var stone_extra = ""
+var stone_extra_at = -1.0
 var stone_response_ready = 0.0
 var stone_response_duration = 0.0
 var stone_response_beats: Array = []
@@ -102,7 +104,12 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	add_child(resident_client)
 	resident_client.answered.connect(func(response):
 		if response.has("stone_speech") and step=="stone" and response.get("night")==outcome.night and response.get("run_id")==ResidentState.identity(run):
-			view.lower.text="石头："+str(response.stone_speech))
+			# The fixed voiced question owns this beat. A generated question
+			# would repeat or change its meaning; only a non-question supplement
+			# may follow once the authored line and its reading interval finish.
+			var extra = str(response.stone_speech).strip_edges()
+			if not extra.contains("？") and not extra.contains("?") and not extra.contains("吗") and not extra.contains("谁"):
+				stone_extra=extra)
 	ds = DirectorAudio.new()
 	sound = ds
 	add_child(sound)
@@ -367,6 +374,10 @@ func _tick(delta: float):
 			else:
 				if stone_voice_gap<0:stone_voice_gap=age
 				if age-stone_voice_gap>=.8:view.card.show()
+				if age-stone_voice_gap>=5 and not stone_extra.is_empty():
+					if stone_extra_at<0:stone_extra_at=age
+					view.lower.text="石头："+stone_extra
+					view.lower.modulate.a=clampf((age-stone_extra_at)/.5,0,1)
 		"stone_response": _stone_response_tick()
 		"departure":
 			if once("steps",sound.duration("chen_morning1_leave")+.3): sound.departure()
@@ -1112,18 +1123,20 @@ func _residents_tick():
 func _stone():
 	_enter("stone")
 	stone_voice_gap=-1
+	stone_extra=""
+	stone_extra_at=-1
 	view.ledger = true
 	view.card.show()
 	var items: Array
 	match outcome.night:
 		1:
-			view.text("一个少年躲在鼓楼柱后，手指在衣角上敲着什么。\n你回头，他急忙把手藏到背后。")
+			view.text("石头躲在鼓楼柱后，手指在衣角上敲着什么。\n你回头，少年急忙把手藏到背后。")
 			items = [["让他敲一下鼓沿",func(): stone_choice("teach")],["让他先回家睡觉",func(): stone_choice("close")]]
 		5:
 			view.text("石头：我见过的上一个更夫，他最后疯了。\n你怕吗？")
 			items = [["陪他听一阵海，再慢慢敲",func(): stone_choice("teach")],["告诉他这不是孩子的事",func(): stone_choice("close")]]
 		_:
-			view.text("石头：如果有一天，你守不动了，\n你会把鼓传给谁？")
+			view.text("石头：等你老了，谁来守？")
 			items = [["把整段更鼓教给他",func(): stone_choice("teach")],["说自己还守得动",func(): stone_choice("close")]]
 	view.choices(items)
 	view.back_choices()
