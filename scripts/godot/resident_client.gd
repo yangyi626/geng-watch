@@ -19,6 +19,7 @@ var play_session = ""
 var anonymous = false
 var interaction_timeout = 2.5
 var control_timeout = 2.5
+var needs_sync = false
 func setup(run: Dictionary):
 	shutdown()
 	game_run=run.duplicate(true)
@@ -34,6 +35,7 @@ func setup(run: Dictionary):
 	interaction_timeout=clampf(float(config.get("interaction_timeout_seconds",2.5)),2.5,30)
 	control_timeout=clampf(float(config.get("request_timeout_seconds",15.0 if anonymous else 2.5)),2.5,30)
 	play_session=""
+	needs_sync=false
 	var saved_session=WatchStore.read_json("user://watch-play-session.json")
 	if saved_session is Dictionary and saved_session.get("base_url")==base_url:play_session=str(saved_session.get("session_id",""))
 	live=base_url!=""
@@ -73,7 +75,7 @@ func _send(kind: String,payload: Dictionary,timeout: float):
 			_failed(kind,payload)
 		else:
 			_accept(kind,payload,data)
-		if pending_street!="":
+		if pending_street!="" and not needs_sync:
 			var street=pending_street
 			pending_street=""
 			visit(street))
@@ -82,9 +84,9 @@ func _send(kind: String,payload: Dictionary,timeout: float):
 		request_node.queue_free();busy=false;_failed(kind,payload)
 func _failed(kind: String,payload: Dictionary):
 	failures+=1
-	# A timed-out HTTP transaction may have committed on the server. Work
-	# locally until next morning's sync instead of sending a stale revision.
-	live=false
+	# Reconcile with the saved server checkpoint before the next interaction.
+	# Never replay an uncertain model transaction.
+	needs_sync=true
 	world.offline_mode=true
 	if kind=="interact": _offline(payload)
 	else: updated.emit(world)
@@ -100,6 +102,7 @@ func _accept(kind: String,payload: Dictionary,data: Dictionary):
 		if not _valid_world(data): _failed(kind,payload);return
 		if kind!="sync" and int(data.state_rev)<int(world.state_rev): return
 		world=data
+		needs_sync=false
 		failures=0
 		ResidentState.save_world(world,game_run)
 		updated.emit(world)
@@ -124,6 +127,7 @@ func _valid_world(w) -> bool:
 	return ResidentState.valid(w,game_run) and ResidentState.signature(w.history)==ResidentState.signature(game_run.history)
 func interact(id: String) -> bool:
 	if busy or not world.people.has(id) or not world.people[id].alive: return false
+	if live and needs_sync:_recover();return false
 	event_count+=1
 	var payload={"run_id":world.run_id,"event_id":"n%d-%s-%d-%d"%[world.night,id,event_count,Time.get_ticks_usec()],"resident_id":id,"state_rev":world.state_rev}
 	if live: _send("interact",payload,interaction_timeout)
@@ -146,13 +150,19 @@ func _offline(payload: Dictionary):
 func visit(street: String):
 	if world.is_empty(): return
 	if busy: pending_street=street;return
+	if live and needs_sync:pending_street=street;_recover();return
 	if live: _send("visit",{"run_id":world.run_id,"street":street},control_timeout)
 	else:
 		ResidentState.visit(world,street)
 		ResidentState.save_world(world,game_run)
 		updated.emit(world)
 func poll_world():
-	if live and not busy: _send("state",{"run_id":world.run_id},control_timeout)
+	if live and not busy:
+		if needs_sync:_recover()
+		else:_send("state",{"run_id":world.run_id},control_timeout)
+func _recover():
+	if anonymous and play_session=="":_send("session",{},control_timeout)
+	else:_sync()
 func biography(id: String):
 	if not world.people.has(id): return
 	if is_instance_valid(biography_http): biography_http.cancel_request();biography_http.queue_free()
