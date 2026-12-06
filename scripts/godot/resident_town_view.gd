@@ -39,6 +39,13 @@ func setup(host: Node,connection: ResidentClient):
 	journal_title=_label(25);add_child(journal_title)
 	select_list=OptionButton.new();select_list.set_meta("base_size",20);select_list.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));select_list.add_theme_font_size_override("font_size",20);add_child(select_list)
 	director.view.back_button(select_list,false)
+	_control_colors(select_list)
+	var popup=select_list.get_popup()
+	for state in ["font_color","font_hover_color","font_accelerator_color"]:popup.add_theme_color_override(state,Color("30271e"))
+	popup.add_theme_color_override("font_disabled_color",Color("615447"))
+	var panel=StyleBoxFlat.new();panel.bg_color=Color("e4d4b6");panel.border_color=Color("716047");panel.set_border_width_all(1);panel.set_content_margin_all(10)
+	popup.add_theme_stylebox_override("panel",panel)
+	var hover=StyleBoxFlat.new();hover.bg_color=Color("d1ad6a");popup.add_theme_stylebox_override("hover",hover)
 	for p in profiles.people:select_list.add_item(p.name)
 	select_list.item_selected.connect(func(index):select_resident(str(profiles.people[index].id)))
 	notebook=ScrollContainer.new();notebook.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;add_child(notebook)
@@ -65,7 +72,13 @@ func _label(font_size: int) -> Label:
 func _button(value: String,callback: Callable) -> Button:
 	var b=Button.new();b.text=value;b.set_meta("base_size",18);b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));b.add_theme_font_size_override("font_size",18);b.custom_minimum_size=Vector2(0,44)
 	director.view.back_button(b,false)
+	_control_colors(b)
 	b.pressed.connect(callback,CONNECT_DEFERRED);return b
+func _control_colors(b: Button):
+	# back_button supplies a dark plate on paper; cover its inherited focus
+	# text too, including OptionButton's closed state and disabled selections.
+	b.add_theme_color_override("font_focus_color",Color("efe6d4"))
+	b.add_theme_color_override("font_disabled_color",Color("bcb2a2"))
 func open():
 	cancel_transition();reading_today=false;show();modulate.a=0;last_world="";_refresh()
 	transition=create_tween();transition.tween_property(self,"modulate:a",1.0,.65)
