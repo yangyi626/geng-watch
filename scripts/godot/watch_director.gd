@@ -336,6 +336,7 @@ func _tick(delta: float):
 		"well_choice": view.blackness = .55*clampf(age/.8,0,1)
 		"result": _result_tick()
 		"sunrise":
+			if rescue: view.blackness = 1-clampf(age/1.2,0,1)
 			view.dawn_light = clampf(age/10,0,1)
 			if age >= 10: _morning()
 		"morning":
@@ -524,6 +525,7 @@ func _night_tick(delta: float):
 	if rescue:
 		rescue_age += delta
 		_rescue_tick()
+		if step != "night": return
 	view.remaining = maxf(0,night_data.duration-night_elapsed)
 	if view.remaining <= (15 if run.night in [1,8] else 20) and not rescue:
 		if not night_flags.has("decision"):
@@ -774,6 +776,9 @@ func _rescue_tick():
 	var index = mini(2,int(rescue_age/4))
 	view.main.text = lines[index]
 	view.main.modulate.a = clampf((rescue_age-index*4)/2,0,1)
+	var finish_at = maxf(12,9.5+sound.duration("elder_cough")+3)
+	view.main.modulate.a *= 1-clampf((rescue_age-finish_at+1),0,1)
+	if rescue_age >= finish_at: _quiet_dawn()
 
 func strike():
 	if step != "night": super.strike(); return
@@ -840,7 +845,7 @@ func _quiet_dawn():
 	sound.heartbeat.stop()
 	ds.stop_tracks(2)
 	_enter("sunrise")
-	view.blackness = 0
+	view.blackness = 1 if rescue else 0
 	sound.tower_levels(-8,-18,10)
 	if sound.filter_tween: sound.filter_tween.kill()
 	sound.filter_tween = sound.create_tween()
