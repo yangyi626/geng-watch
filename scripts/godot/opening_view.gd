@@ -197,6 +197,32 @@ func choices(items: Array):
 	for item in items: actions.add_child(button(item[0],item[1]))
 	actions.show()
 
+func back_button(b: Button, paper = true):
+	# Stable contrast over both bright water and dark architectural details.
+	var ink = Color("30271e") if paper else PAPER
+	for state in ["font_color","font_hover_color","font_pressed_color"]:
+		b.add_theme_color_override(state,ink)
+	b.add_theme_color_override("font_disabled_color",Color("766d60") if paper else Color("a89f91"))
+	for state in ["normal","disabled","hover","pressed","focus"]:
+		var box = StyleBoxFlat.new()
+		box.bg_color = Color(.91,.85,.73,.97) if paper else Color(.08,.09,.10,.94)
+		box.border_color = GOLD if state in ["hover","focus"] else Color("716047")
+		box.set_border_width_all(2 if state=="focus" else 1)
+		box.set_corner_radius_all(4)
+		box.content_margin_left = 16
+		box.content_margin_right = 16
+		box.content_margin_top = 10
+		box.content_margin_bottom = 10
+		if state=="focus":box.bg_color.a=0
+		b.add_theme_stylebox_override(state,box)
+
+func back_choices():
+	for b in actions.get_children():
+		back_button(b)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(0,56)
+
 func menu(items: Array):
 	clear_buttons(menu_actions)
 	for item in items:
