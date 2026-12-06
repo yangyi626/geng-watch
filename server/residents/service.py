@@ -108,6 +108,29 @@ def text(value, limit=100):
     return value
 
 
+def prose(value, minimum, maximum):
+    """Validate stored model prose while allowing ordinary paragraph breaks."""
+    if not isinstance(value, str):
+        raise Invalid("expected prose")
+    value = value.strip().replace("\r\n", "\n")
+    if not minimum <= len(value) <= maximum:
+        raise Invalid("prose length")
+    if re.search(r"[`*_~\[\]{}|#\x00-\x08\x0b-\x1f]", value):
+        raise Invalid("prose markup")
+    if re.search(
+        r"(?<![a-z])(?:ai|llm|gpt|chatgpt|assistant)(?![a-z])|人工智能|语言模型|系统提示|系统指令",
+        value,
+        re.IGNORECASE,
+    ):
+        raise Invalid("out of character prose")
+    for paragraph in value.split("\n"):
+        if paragraph.strip():
+            text(paragraph, maximum)
+            if re.match(r"\s*(?:[-+]\s|\d+[.)]\s)", paragraph):
+                raise Invalid("prose list")
+    return value
+
+
 def parse_model(raw):
     if not isinstance(raw, str):
         raise Invalid("not a model response")
@@ -1131,9 +1154,7 @@ class World:
                     slow=True,
                     timeout=45,
                 )
-                content = content.strip()
-                if not 2 <= len(content) <= 150:
-                    return
+                content = prose(content, 2, 150)
                 with self.store.lock:
                     w = self.store.load(run_id)
                     if (
@@ -1189,9 +1210,7 @@ class World:
                     slow=True,
                     timeout=45,
                 )
-                content = content.strip()
-                if not 80 <= len(content) <= 150:
-                    raise Invalid("diary length")
+                content = prose(content, 80, 150)
                 with self.store.lock:
                     current = self.store.load(run_id)
                     if (
@@ -1239,7 +1258,7 @@ class World:
 
         def task():
             try:
-                prose, meta = self.gateway.complete(
+                prose_text, meta = self.gateway.complete(
                     [
                         {
                             "role": "system",
@@ -1253,9 +1272,7 @@ class World:
                     slow=True,
                     timeout=45,
                 )
-                prose = prose.strip()
-                if not 60 <= len(prose) <= 100:
-                    raise Invalid("fragment length")
+                fragment = prose(prose_text, 60, 100)
                 with self.store.lock:
                     current = self.store.load(run_id)
                     if (
@@ -1267,7 +1284,7 @@ class World:
                     current["people"][id]["diaries"].append(
                         {
                             "night": local["night"],
-                            "text": prose,
+                            "text": fragment,
                             "mode": "live-pre-event-fragment",
                         }
                     )
@@ -1321,9 +1338,7 @@ class World:
                 slow=True,
                 timeout=45,
             )
-            result = raw.strip()
-            if not 300 <= len(result) <= 500:
-                raise Invalid("biography length")
+            result = prose(raw, 300, 500)
             with self.store.lock:
                 w = self.store.load(run_id)
                 if (not w or w["epoch"] != epoch
