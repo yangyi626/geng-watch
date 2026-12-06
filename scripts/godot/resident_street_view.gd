@@ -44,6 +44,9 @@ var leave_tween: Tween
 const PROP_FILES = {"medicine_package":"medicine","charcoal_gift":"charcoal","warm_bowl":"bowl_warm","cold_bowl":"bowl_cold","fresh_fish":"fish","folded_note":"note","gardenias":"flower","drum_wedge":"wedge"}
 func setup(host: Node,connection: ResidentClient):
 	director=host;client=connection;data=ResidentState.profiles()
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://shaders/street_edges.gdshader")
+	material = ink
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	navigation_shade=ColorRect.new();navigation_shade.color=Color(0,0,0,.36);navigation_shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(navigation_shade)
@@ -261,17 +264,19 @@ func _actor_frame(id: String) -> int:
 	if bystander.get("resident_id")==id and aside.text!="":frame=8
 	if director.game.settings.reduced_motion:frame=8 if mood=="grieving_silent" or (id==selected and mood!="guarded_cold" and _reply_pose_active()) else 0
 	return frame
-func _paint_actor(id: String,tex: Texture2D):
+func _paint_actor(id: String,tex: Texture2D,parts: Array):
 	var rect=scene_layout.rectangle(id)
 	var frame=_actor_frame(id)
 	var frame_origin=Vector2(frame%4,int(frame/4))
-	for polygon in scene_layout.visible_parts(id):
+	var tint = Color(.84,.88,.93) if scene_layout.actor(id).has("clip") else Color(.94,.96,.98)
+	tint.a = clampf(fade_age,0,1)
+	for polygon in parts:
 		var uv=PackedVector2Array()
 		for point in polygon:
 			var relative=(point-rect.position)/rect.size
 			if scene_layout.actor(id).get("mirror",false):relative.x=1-relative.x
 			uv.append((frame_origin+relative)/4.0)
-		draw_polygon(polygon,PackedColorArray([Color(.94,.96,.98,clampf(fade_age,0,1))]),uv,tex)
+		draw_polygon(polygon,PackedColorArray([tint]),uv,tex)
 func _paint_plate_polygon(plate: Texture2D,points: Array):
 	var polygon=scene_layout.polygon(points)
 	var uv=PackedVector2Array()
@@ -301,11 +306,13 @@ func _draw():
 			var width=float(p.size)*.30
 			for i in range(4,0,-1):
 				draw_set_transform(scene_layout.origin_for(s,focus_scale)+(foot-Vector2(0,2))*scale,0,Vector2(scale,scale*.12))
-				draw_circle(Vector2.ZERO,width*.5*i/4.0,Color(.02,.04,.06,.022))
+				draw_circle(Vector2.ZERO,width*.5*i/4.0,Color(.02,.04,.06,.075*clampf(fade_age,0,1)))
 			draw_set_transform(scene_layout.origin_for(s,focus_scale),0,Vector2.ONE*scale)
-		_paint_actor(id,tex)
+		_paint_actor(id,tex,scene_layout.visible_parts(id))
 		for foreground in scene_layout.data.streets[street].foreground:
 			if foreground.after==id and plate:_paint_plate_polygon(plate,foreground.polygon)
+		if p.has("over_counter"):
+			_paint_actor(id,tex,scene_layout.over_counter(id))
 		for prop in client.world.people[id].get("props",[]):
 			var key=PROP_FILES.get(prop,"")
 			var item=_texture("res://assets/art/streets/props/prop_"+key+".png")
