@@ -41,6 +41,18 @@ func visible_parts(id: String) -> Array:
 		parts=_intersect(parts,body)
 	if p.has("clip"):parts=_intersect(parts,polygon(p.clip))
 	return parts
+
+# The carpenter's plane and fingers sit above the worktop. Keep their
+# original frame UVs while the table legs still occlude the lower figure.
+func over_counter(id: String) -> Array:
+	var p = actor(id)
+	var rect = rectangle(id)
+	var mask = PackedVector2Array()
+	for xy in p.over_counter:
+		var local := Vector2(xy[0],xy[1])
+		if p.get("mirror",false): local.x = 256-local.x
+		mask.append(rect.position+local*rect.size/256.0)
+	return _intersect(visible_parts(id),mask)
 func _intersect(parts: Array,clip: PackedVector2Array) -> Array:
 	var result: Array=[]
 	for part in parts:result.append_array(Geometry2D.intersect_polygons(part,clip))

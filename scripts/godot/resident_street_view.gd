@@ -32,6 +32,8 @@ var poll_age = 0.0
 var biography_labels: Dictionary = {}
 var mute_tag: Label
 var ambience_ducked = false
+const STREET_SEA_DB = {"jing":-56.0, "bridge":-42.0, "quay":-29.0, "tower":-36.0, "east":-58.0}
+var previous_tower_levels := Vector2.ZERO
 var navigation_shade: ColorRect
 var entry_age = 0.0
 var leaving = false
@@ -42,6 +44,9 @@ var leave_tween: Tween
 const PROP_FILES = {"medicine_package":"medicine","charcoal_gift":"charcoal","warm_bowl":"bowl_warm","cold_bowl":"bowl_cold","fresh_fish":"fish","folded_note":"note","gardenias":"flower","drum_wedge":"wedge"}
 func setup(host: Node,connection: ResidentClient):
 	director=host;client=connection;data=ResidentState.profiles()
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://shaders/street_edges.gdshader")
+	material = ink
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	navigation_shade=ColorRect.new();navigation_shade.color=Color(0,0,0,.36);navigation_shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(navigation_shade)
@@ -66,11 +71,12 @@ func _label(size: int) -> Label:
 func _button(label: String,callback: Callable) -> Button:
 	var b=Button.new();b.text=label;b.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));b.add_theme_font_size_override("font_size",19);b.add_theme_color_override("font_color",Color("e5d3ac"));b.pressed.connect(callback);return b
 func open():
+	previous_tower_levels = Vector2(director.sound.sea_level,director.sound.wind_level)
 	show();entry_age=0;modulate.a=0;leaving=false;visits=0;selected="";waiting=false;dialogue.text="";aside.text="";fade_age=0;old_street=null;change_street("jing")
-	director.sound.tower_levels(-20,-30,1)
 func leave():
 	if not visible or leaving:return
 	leaving=true;waiting=false;selected="";stop_labor();client.shutdown()
+	director.sound.tower_levels(previous_tower_levels.x,previous_tower_levels.y,.65)
 	leave_tween=create_tween();leave_tween.tween_property(self,"modulate:a",0.0,.65)
 	leave_tween.tween_callback(func():
 		if visible and director.step=="street":hide();director.finish_streets())
@@ -85,9 +91,14 @@ func change_street(id: String):
 	# client's pending visit uses its committed revision for the new street.
 	waiting=false;selected="";hovered="";dialogue.text="";aside.text="";bystander={};focus_scale=1.0
 	stop_labor();street=id;visits+=1
+	ambience_ducked=false
+	_mix_street(1.0)
 	client.visit(street)
 	_rebuild()
 	queue_redraw()
+func _mix_street(seconds: float):
+	var duck = -2.5 if ambience_ducked else 0.0
+	director.sound.tower_levels(float(STREET_SEA_DB[street])+duck,-30.0+duck,seconds)
 func _rebuild():
 	if not visible or client.world.is_empty():return
 	for b in controls:b.queue_free()
@@ -219,8 +230,9 @@ func _process(delta):
 	var motion=not director.game.settings.reduced_motion and not director.game.settings.low_quality
 	var mood=str(client.world.people.get(selected,{}).get("demeanor","working_calm"))
 	var duck=selected!="" and mood!="guarded_cold" and known_before and (waiting or reply_age<4)
-	if duck!=ambience_ducked:
-		ambience_ducked=duck;director.sound.tower_levels(-22.5 if duck else -20,-32.5 if duck else -30,.5)
+	if not leaving and duck!=ambience_ducked:
+		ambience_ducked=duck
+		_mix_street(.5)
 	focus_scale=move_toward(focus_scale,1.035 if selected!="" and mood!="guarded_cold" and known_before and motion else 1,delta*.02)
 	dialogue.modulate.a=minf(1,reply_age/.5) if not waiting else 0
 	if not waiting and not bystander.is_empty() and reply_age>maxf(2.5,dialogue.text.length()/7.0)+.8:
@@ -252,17 +264,19 @@ func _actor_frame(id: String) -> int:
 	if bystander.get("resident_id")==id and aside.text!="":frame=8
 	if director.game.settings.reduced_motion:frame=8 if mood=="grieving_silent" or (id==selected and mood!="guarded_cold" and _reply_pose_active()) else 0
 	return frame
-func _paint_actor(id: String,tex: Texture2D):
+func _paint_actor(id: String,tex: Texture2D,parts: Array):
 	var rect=scene_layout.rectangle(id)
 	var frame=_actor_frame(id)
 	var frame_origin=Vector2(frame%4,int(frame/4))
-	for polygon in scene_layout.visible_parts(id):
+	var tint = Color(.84,.88,.93) if scene_layout.actor(id).has("clip") else Color(.94,.96,.98)
+	tint.a = clampf(fade_age,0,1)
+	for polygon in parts:
 		var uv=PackedVector2Array()
 		for point in polygon:
 			var relative=(point-rect.position)/rect.size
 			if scene_layout.actor(id).get("mirror",false):relative.x=1-relative.x
 			uv.append((frame_origin+relative)/4.0)
-		draw_polygon(polygon,PackedColorArray([Color(.94,.96,.98,clampf(fade_age,0,1))]),uv,tex)
+		draw_polygon(polygon,PackedColorArray([tint]),uv,tex)
 func _paint_plate_polygon(plate: Texture2D,points: Array):
 	var polygon=scene_layout.polygon(points)
 	var uv=PackedVector2Array()
@@ -292,11 +306,13 @@ func _draw():
 			var width=float(p.size)*.30
 			for i in range(4,0,-1):
 				draw_set_transform(scene_layout.origin_for(s,focus_scale)+(foot-Vector2(0,2))*scale,0,Vector2(scale,scale*.12))
-				draw_circle(Vector2.ZERO,width*.5*i/4.0,Color(.02,.04,.06,.022))
+				draw_circle(Vector2.ZERO,width*.5*i/4.0,Color(.02,.04,.06,.075*clampf(fade_age,0,1)))
 			draw_set_transform(scene_layout.origin_for(s,focus_scale),0,Vector2.ONE*scale)
-		_paint_actor(id,tex)
+		_paint_actor(id,tex,scene_layout.visible_parts(id))
 		for foreground in scene_layout.data.streets[street].foreground:
 			if foreground.after==id and plate:_paint_plate_polygon(plate,foreground.polygon)
+		if p.has("over_counter"):
+			_paint_actor(id,tex,scene_layout.over_counter(id))
 		for prop in client.world.people[id].get("props",[]):
 			var key=PROP_FILES.get(prop,"")
 			var item=_texture("res://assets/art/streets/props/prop_"+key+".png")

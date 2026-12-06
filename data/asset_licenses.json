@@ -778,6 +778,12 @@
       "sha256": "acfe1e19b114267a090bcf212bf4b0ad1a8083930c1c5a6be88bfd88ac77323a"
     },
     {
+      "file": "assets/art/hearth_town.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "7b746fb9dca7a6c39e702ac0bafe4f92e2e2b48d1af9f70fcd46cb5956b9a68b"
+    },
+    {
       "file": "assets/audio/bell.ogg",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
@@ -1857,7 +1863,7 @@
       "file": "assets/video/quiet.ogv",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
-      "sha256": "15cee9f0bca16ba640bb6d4deb73a54b5a2b3ad10181b6f6abf4446d80e471fa"
+      "sha256": "55b0592cfc4b62e64fc5852889ae9814fd33a11bc3e9c69864d3443ee3595188"
     }
   ],
   "third_party_software": [

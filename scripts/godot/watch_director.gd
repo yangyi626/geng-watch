@@ -22,6 +22,7 @@ var ds: DirectorAudio
 var nights: Dictionary
 var night_data: Dictionary
 var night_elapsed = 0.0
+var end_watch_at = 0.0
 var event_index = 0
 var night_flags = {}
 var direction_light = {}
@@ -406,6 +407,11 @@ func _enter_night():
 	game.state = run
 	night_data = nights[str(run.night)].duplicate(true)
 	if run.night == 9: _final_night_data()
+	# Use the published timeline, including both well variants. Never consult the threat.
+	end_watch_at = 0.0
+	for cue in night_data.cues:
+		var listen_time = 2.0 if cue.has("channel") else maxf(1.0,sound.duration(cue.get("sound","")))
+		end_watch_at = maxf(end_watch_at,float(cue.at)+listen_time)
 	night_elapsed = 0
 	event_index = 0
 	night_flags.clear()
@@ -556,7 +562,23 @@ func _night_tick(delta: float):
 			dv.moon_glow = 0
 			think(["月光移开了。剩下的，靠耳朵。"],"moon-end")
 	_update_thought(delta)
+	dv.end_watch_button.visible = can_end_watch()
 	if night_elapsed >= night_data.duration and not hold: _quiet_dawn()
+
+func can_end_watch() -> bool:
+	return step == "night" and not alarm and not rescue and night_elapsed >= end_watch_at \
+		and (run.night != 6 or well_decided) \
+		and (run.night != 1 or (cue_index == 4 and not lesson_pending and not explanation_pending and sound.speaking.is_empty()))
+
+func ask_end_watch():
+	if game.is_paused or not can_end_watch(): return
+	game._modal("end-watch","不敲鼓，收更？")
+	game._text(game.overlay_body,"收更后直接等天亮。若这一夜有敌情，镇上将收不到鼓警。",22)
+	game._button(game.overlay_body,"继续听",game._close_modal,true)
+	game._button(game.overlay_body,"确认收更",func():
+		if game.overlay_id != "end-watch": return
+		game._close_modal()
+		if can_end_watch(): _quiet_dawn())
 
 func _event(event: Dictionary):
 	if event.get("variant",run.variant6) != run.variant6: return
@@ -1172,6 +1194,10 @@ func _end(id: String):
 	WatchStore.collect(id)
 	_enter("ending")
 	shot("morning" if id in ["legacy","hearth"] else "watch",1.2)
+	if id == "hearth":
+		dv.show_hearth_town()
+		dv.hearth_town.visible = not game.settings.pure_audio
+		dv.hearth_town.material.set_shader_parameter("reveal",1.0 if game.settings.reduced_motion else 0.0)
 	view.blackness = .55
 	sound.stop_speech()
 	sound.heartbeat.stop()
@@ -1204,8 +1230,13 @@ func _end(id: String):
 
 func _ending_tick():
 	view.blackness = .55*clampf(age/1.2,0,1)
-	view.main.modulate.a = clampf(age/1.5,0,1)
-	view.choice_second.modulate.a = clampf((age-1.5)/1.5,0,1)
+	var title_age = age
+	if ending_id == "hearth":
+		dv.hearth_town.visible = not game.settings.pure_audio
+		dv.hearth_town.material.set_shader_parameter("reveal",1.0 if game.settings.reduced_motion else clampf(age/3.0,0,1))
+		if not game.settings.reduced_motion and not game.settings.pure_audio: title_age -= 2.5
+	view.main.modulate.a = clampf(title_age/1.5,0,1)
+	view.choice_second.modulate.a = clampf((title_age-1.5)/1.5,0,1)
 	var page = int(maxf(0,age-5)/8)
 	if page < ending_pages.size() and age >= 5:
 		view.third.text = ending_pages[page]
@@ -1334,6 +1365,7 @@ func input_event(event: InputEvent) -> bool:
 		if key == KEY_SPACE and can_advance_read(): advance_read(); return true
 		if key == KEY_SPACE and step == "night": strike(); return true
 		if step == "night":
+			if key == KEY_E: ask_end_watch(); return true
 			if key == KEY_Q: borrow_moon(); return true
 			if key == KEY_R: replay_focused(); return true
 			if key == KEY_0: focus_at(""); return true

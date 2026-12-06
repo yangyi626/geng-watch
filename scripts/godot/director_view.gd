@@ -7,6 +7,7 @@ var thought: Label
 var tally: Label
 var replay_button: Button
 var neutral_button: Button
+var end_watch_button: Button
 var next_button: Button
 var mute_label: Label
 var mallet_layer: Control
@@ -18,6 +19,7 @@ var night_tint = Color.TRANSPARENT
 var moon_glow = 0.0
 var drowsiness = 0.0
 var alarm_village: TextureRect
+var hearth_town: TextureRect
 
 func setup(host: Node):
 	super.setup(host)
@@ -45,6 +47,10 @@ func setup(host: Node):
 	add_child(replay_button)
 	neutral_button = button("环听  0",func(): director.focus_at(""))
 	add_child(neutral_button)
+	end_watch_button = button("不敲鼓，收更  E",director.ask_end_watch)
+	add_child(end_watch_button)
+	back_button(end_watch_button,false)
+	end_watch_button.hide()
 	for control in [moon_button,replay_button,neutral_button]:back_button(control,false)
 	next_button = button("继续  Space",director.advance_read)
 	add_child(next_button)
@@ -100,6 +106,21 @@ func setup(host: Node):
 	move_child(alarm_village,1) # Above the black veil, below all text and controls.
 	alarm_village.hide()
 
+func show_hearth_town():
+	if not is_instance_valid(hearth_town):
+		hearth_town = TextureRect.new()
+		hearth_town.texture = load("res://assets/art/hearth_town.jpg")
+		hearth_town.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		hearth_town.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		hearth_town.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lamps := ShaderMaterial.new()
+		lamps.shader = preload("res://shaders/hearth_windows.gdshader")
+		hearth_town.material = lamps
+		add_child(hearth_town)
+		move_child(hearth_town,1)
+	hearth_town.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hearth_town.show()
+
 func reset():
 	super.reset()
 	for b in directions.values(): b.hide(); b.disabled = false
@@ -108,11 +129,13 @@ func reset():
 	if is_instance_valid(tally): tally.text = ""
 	if is_instance_valid(replay_button): replay_button.hide()
 	if is_instance_valid(neutral_button): neutral_button.hide()
+	if is_instance_valid(end_watch_button): end_watch_button.hide()
 	if is_instance_valid(next_button): next_button.hide()
 	for letter in glyphs: letter.hide()
 	if is_instance_valid(torches): torches.emitting = false; torches.hide()
 	night_tint = Color.TRANSPARENT
 	if is_instance_valid(alarm_village):alarm_village.hide()
+	if is_instance_valid(hearth_town):hearth_town.hide()
 	moon_glow = 0
 	drowsiness = 0
 
@@ -156,6 +179,9 @@ func layout():
 	moon_button.custom_minimum_size.x = 0
 	moon_button.modulate.a = 1
 	next_button.position = s*Vector2(.79,.92)
+	end_watch_button.position = s*Vector2(.74,.89)
+	end_watch_button.custom_minimum_size.x = 0
+	end_watch_button.size = s*Vector2(.23,.075)
 	next_button.size = s*Vector2(.19,.06)
 	next_button.custom_minimum_size.x = 0
 	replay_button.position = s*Vector2(.02,.79)
