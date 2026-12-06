@@ -72,6 +72,9 @@ class ResidentTests(unittest.TestCase):
         self.w._schedule_diary = lambda *a: None
         self.w._schedule_reflection = lambda *a: None
         self.w._schedule_final_fragment = lambda *a: None
+        self.w.prepare_social = lambda run_id, street="jing": self.w.public(
+            self.w.store.load(run_id)
+        )
 
     def tearDown(self):
         self.w.pool.shutdown(wait=True, cancel_futures=True)
@@ -472,6 +475,55 @@ class ResidentTests(unittest.TestCase):
         self.sync(game(3, [report(2)]))
         self.assertEqual(self.w.biography(self.run, "chen")["mode"], "offline")
         self.assertEqual(self.gate.calls, [])
+
+
+class SocialSchedulingTests(unittest.TestCase):
+    """Exercise the real social lane separately from transaction-only calls."""
+
+    def setUp(self):
+        ResidentTests.setUp(self)
+        del self.w.prepare_social
+
+    tearDown = ResidentTests.tearDown
+    sync = ResidentTests.sync
+
+    def wait_for_social(self):
+        # Observe the actual submitted work, rather than racing a sleep or
+        # assuming a background thread ran before the next assertion.
+        with self.w.store.lock:
+            futures = list(self.w.social_futures.values())
+        for future in futures:
+            future.result(timeout=5)
+
+    def test_sync_schedules_one_attributed_exchange_per_dawn(self):
+        checkpoint = game(3, [report(2, alarm=True)])
+        self.sync(checkpoint)
+        self.wait_for_social()
+        saved = self.w.store.load(self.run)
+        scene = saved["social_scenes"]["social:2:jing"]
+        self.assertEqual(scene["status"], "ready")
+        self.assertEqual(scene["mode"], "live")
+        calls = [json.loads(c["messages"][1]["content"]) for c in self.gate.calls]
+        self.assertEqual([c["resident_id"] for c in calls], ["granny", "fu"])
+        self.assertEqual(calls[0]["neighbor_exchange"]["heard_words"], "")
+        self.assertEqual(
+            calls[1]["neighbor_exchange"]["heard_words"], scene["lines"][0]["speech"]
+        )
+        self.sync(checkpoint)
+        self.wait_for_social()
+        self.assertEqual(len(self.gate.calls), 2)
+        saved = self.w.store.load(self.run)
+        self.assertEqual(
+            len([e for e in saved["events"] if e["id"] == "social:2:jing"]), 1
+        )
+
+    def test_early_biography_adds_no_calls_after_a_social_exchange(self):
+        self.sync(game(3, [report(2)]))
+        self.wait_for_social()
+        self.assertEqual(len(self.gate.calls), 2)
+        before = copy.deepcopy(self.gate.calls)
+        self.assertEqual(self.w.biography(self.run, "chen")["mode"], "offline")
+        self.assertEqual(self.gate.calls, before)
 
 
 if __name__ == "__main__":
