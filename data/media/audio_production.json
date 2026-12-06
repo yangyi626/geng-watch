@@ -3625,6 +3625,74 @@
           "channels": 1
         }
       ]
+    },
+    {
+      "name": "morning-retrospective-chen-1-a-20261206",
+      "provider": "minimax-tts",
+      "purpose": "Issue91既有陈伯第一晨录音时态修正（a）",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "敲了。昨夜是平安的。<#0.7#>第一夜，可以。记住这次的感觉。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "敲了。昨夜是平安的。第一夜，可以。记住这次的感觉。",
+      "outputs": [
+        {
+          "name": "chen_morning1_a",
+          "file": "assets/audio/opening/chen_morning1_a.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
+    },
+    {
+      "name": "morning-retrospective-chen-1-b-20261206",
+      "provider": "minimax-tts",
+      "purpose": "Issue91既有陈伯第一晨录音时态修正（b）",
+      "payload": {
+        "model": "speech-2.8-hd",
+        "text": "没敲。昨夜确实平安。<#0.7#>忍住了。好。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.94,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 44100,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "transcript": "没敲。昨夜确实平安。忍住了。好。",
+      "outputs": [
+        {
+          "name": "chen_morning1_b",
+          "file": "assets/audio/opening/chen_morning1_b.ogg",
+          "channels": 1,
+          "lufs": -20
+        }
+      ]
     }
   ]
 }
