@@ -348,11 +348,12 @@ func _tick(delta: float):
 		"night_entry":
 			view.blackness = .3*(1-clampf(age/1.2,0,1))
 			view.lower.text = night_entry_line
+			var entry_duration = maxf(5.5,_reading_duration(night_entry_line))
 			if sound.speaking.is_empty():night_entry_age+=delta
-			view.lower.modulate.a = .75*minf(clampf(night_entry_age,0,1),clampf(5.5-night_entry_age,0,1))
+			view.lower.modulate.a = minf(clampf(night_entry_age,0,1),clampf(entry_duration-night_entry_age,0,1))
 			if not sound.speaking.is_empty():view.lower.modulate.a=0
 			if once("first-night-line",1.0) and run.night == 1: sound.say("chen_night1_01")
-			if age >= 7 and night_entry_age>=5.5 and sound.speaking.is_empty(): _night()
+			if age >= 7 and night_entry_age>=entry_duration and sound.speaking.is_empty(): _night()
 		"night": _night_tick(delta)
 		"well_choice": view.blackness = .55*clampf(age/.8,0,1)
 		"result": _result_tick()
@@ -994,16 +995,24 @@ func _report():
 	if outcome.night == 1: sound.say("chen_morning1_a" if outcome.alarm else "chen_morning1_b")
 	_report_tick()
 
+func _reading_duration(text: String) -> float:
+	# Two seconds for the entrance/exit, then a readable full-opacity hold.
+	return 2.0+text.replace("\n","").length()*.18
+
+func _report_summary_text() -> String:
+	return "第%s夜 · %s\n\n%s\n\n%s"%[NIGHT_WORDS[outcome.night-1],outcome.title,outcome.body,_morning_shift_text(outcome)]
+
 func _report_summary_time() -> float:
-	if outcome.night != 1: return 7.0
+	var duration = maxf(7,_reading_duration(_report_summary_text()))
+	if outcome.night != 1: return duration
 	var voice = "chen_morning1_a" if outcome.alarm else "chen_morning1_b"
-	return maxf(7,sound.duration(voice)+1)
+	return maxf(duration,sound.duration(voice)+1)
 
 func _report_tick():
 	var prefix = "第%s夜 · %s\n\n" % [NIGHT_WORDS[outcome.night-1],outcome.title]
 	var summary_time = _report_summary_time()
 	if ledger_lines.is_empty() or age < summary_time:
-		view.text(prefix+outcome.body+"\n\n"+_morning_shift_text(outcome))
+		view.text(_report_summary_text())
 	else:
 		var count = mini(ledger_lines.size(),int((age-summary_time)/1.5)+1)
 		var shown = ledger_lines.slice(maxi(0,count-6),count)
