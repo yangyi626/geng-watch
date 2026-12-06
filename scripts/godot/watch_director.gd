@@ -1255,7 +1255,7 @@ func _end(id: String):
 	if id == "legacy": ds.music_track("music_ending_legacy",-14,2)
 	else: sound.fade(sound.music,-80,2)
 	view.main.text = DirectorRules.ENDINGS[id]
-	view.choice_second.text = {"refused":"鼓楼上的灯，今夜是别人点的。","abandoned":"八夜长风，止于黎明之前。","mute":"鼓槌落下时，巷子里已经没有信你的人。","empty":"鼓还在，听鼓的人不在了。","unfinished":"有人走散在夜里，有人等到了天光。","hearth":"窗后的灯，替你记住了这一夜。","legacy":"鼓点之间的空白，也是在守。"}.get(id,"")
+	view.choice_second.text = {"refused":"鼓楼上的灯，今夜是别人点的。","abandoned":"八夜长风，止于黎明之前。","mute":"到最后，巷子里已经没有信你的人。","empty":"鼓还在，听鼓的人不在了。","unfinished":"有人走散在夜里，有人没有等到天光。","hearth":"窗后的灯，替你记住了这一夜。","legacy":"鼓点之间的空白，也是在守。"}.get(id,"")
 	ending_done = false
 	var stories = {
 		"refused":["你没有接更。","海会照常涨落。镇子会照常过日子。","只是今夜起，鼓楼上的灯，是陈伯自己点的。","那人不会是你。"],
