@@ -958,7 +958,6 @@ func _residents():
 	if n == 4 and run.trust >= 40 and outcome.alarm: sound.say("chen_morning4")
 	if n == 5:
 		if run.false_streak >= 2: sound.say("chen_morning5_warn")
-		elif run.trust >= 60: sound.say("chen_morning5_good")
 	if n == 7 and run.trust >= 60 and outcome.alarm: sound.say("chen_morning7")
 	if n == 8 and run.history[6].alarm: sound.say("chen_morning8_oil")
 	if sound.speaking.is_empty() and not morning_voice_queue.is_empty():_say_morning_voice()
