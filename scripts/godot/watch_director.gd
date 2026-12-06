@@ -1049,7 +1049,7 @@ func _stone():
 			view.text("石头：如果有一天，你守不动了，\n你会把鼓传给谁？")
 			items = [["把整段更鼓教给他",func(): stone_choice("teach")],["说自己还守得动",func(): stone_choice("close")]]
 	view.choices(items)
-	for b in view.actions.get_children(): b.add_theme_color_override("font_color",Color("d9c7a3"))
+	view.back_choices()
 	var voice={5:"stone_q1",8:"stone_q3"}.get(int(outcome.night),"")
 	if voice!="" and resources.has(voice):sound.say(voice);view.card.hide()
 	resident_client.request_stone()
@@ -1089,6 +1089,7 @@ func _next_gate():
 	view.blackness = .22
 	view.text("第%s夜 · %s"%[NIGHT_WORDS[run.night-1],DirectorRules.NAMES[run.night-1]],"今夜起，只有你。" if run.night == 2 else "")
 	view.choices([["入　夜",_enter_night]])
+	view.back_choices()
 	view.actions.hide()
 	checkpoint("gate")
 
