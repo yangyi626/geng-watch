@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "scope": "Authored autonomous morning responses to personally audible false alarms. Grief requires local evidence and takes precedence.",
+  "people": {
+    "chen": {
+      "false_alarm": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    },
+    "lin": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0
+      }
+    },
+    "granny": {
+      "false_alarm": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    },
+    "stone": {
+      "false_alarm": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    },
+    "lin-cheng": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0
+      }
+    },
+    "a-qing": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0,
+        "window": "closed"
+      }
+    },
+    "xu": {
+      "false_alarm": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    },
+    "he": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.12,
+        "labor_gain": 2.0
+      }
+    },
+    "qiu": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "window": "half"
+      }
+    },
+    "luo": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0
+      }
+    },
+    "hong": {
+      "false_alarm": {
+        "demeanor": "attentive_warm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    },
+    "zhou": {
+      "false_alarm": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    },
+    "yue": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0,
+        "window": "closed"
+      }
+    },
+    "deng": {
+      "false_alarm": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    },
+    "song": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0
+      }
+    },
+    "bao": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    },
+    "fu": {
+      "false_alarm": {
+        "demeanor": "guarded_cold",
+        "labor_rate": 1.12,
+        "labor_gain": 2.0
+      }
+    },
+    "yan": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0
+      }
+    },
+    "yuan": {
+      "false_alarm": {
+        "demeanor": "anxious_watchful",
+        "labor_rate": 0.9,
+        "labor_gain": 0.0
+      }
+    },
+    "tian": {
+      "false_alarm": {
+        "demeanor": "working_calm",
+        "labor_rate": 1.0,
+        "labor_gain": 0.0
+      }
+    }
+  }
+}

@@ -19,6 +19,7 @@ DIARIES = json.loads((ROOT / "data/residents/offline_diaries.json").read_text())
     "entries"
 ]
 OFFLINE = json.loads((ROOT / "data/residents/offline_lines.json").read_text())["people"]
+REACTIONS = json.loads((ROOT / "data/residents/reactions.json").read_text())["people"]
 REPLY_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -628,6 +629,19 @@ class World:
             else:
                 p["trust"] = min(10, p["trust"] + 1)
                 p["demeanor"] = "attentive_warm" if p["trust"] >= 7 else "working_calm"
+            # One autonomous response per committed morning, independent of clicks.
+            p["labor_rate"] = 1.0
+            p["labor_gain"] = 0.0
+            if not grieving and r.get("alarm") and not r.get("threat"):
+                response = REACTIONS[id]["false_alarm"]
+                p["demeanor"] = response["demeanor"]
+                p["labor_rate"] = response["labor_rate"]
+                p["labor_gain"] = response["labor_gain"]
+                if "window" in response:
+                    p["window"] = response["window"]
+                    p["morning_window"] = True
+            elif p.pop("morning_window", False):
+                p["window"] = "open"
             p["demeanor_known"] = True
         if n == 2 and not r.get("alarm"):
             self.transfer(w, "fresh_fish", "lin-cheng", None, "lin", n)
@@ -778,7 +792,7 @@ class World:
         return {"speech": line, "demeanor": local["demeanor_last"], "action": "none"}
 
     def _messages(self, local, bystander=False, speaker_line=""):
-        instructions = '你是明代沿海小镇的一位普通居民。严格以JSON回答。只能提输入local_evidence和自己已提交记忆里的事实；缺证据就不说。不能知道更夫在鼓楼聚焦多久、举槌或月光操作。不得捏造别人死亡或归来。保持此人的文风，不复读上句；没有新事实可简短回应或沉默，不能为了求新编造事件。\n输出 {"speech":"15至40字的话","demeanor":"working_calm|attentive_warm|guarded_cold|anxious_watchful|grieving_silent","action":"none|open_window|half_window|close_window|deliver_medicine|leave_charcoal|serve_soy|place_flower|tighten_drum"}。action只代表请求，世界前提由系统校验。不要输出任何身份元数据。'
+        instructions = '你是明代沿海小镇的一位普通居民。严格以JSON回答。只能提输入local_evidence和自己已提交记忆里的事实；缺证据就不说。不能知道更夫在鼓楼聚焦多久、举槌或月光操作。不得捏造别人死亡或归来。说出此人的具体牵挂和对熟人的态度，不把每句话写成工艺口诀，不强行坦白秘密。可借手里事掩饰情绪，也可嘴硬或停顿。不得把失踪改成已死、不得预告未来敌袭。保持此人的文风，不复读上句；没有新事实可简短回应或沉默，不能为了求新编造事件。\n输出 {"speech":"15至40字的话","demeanor":"working_calm|attentive_warm|guarded_cold|anxious_watchful|grieving_silent","action":"none|open_window|half_window|close_window|deliver_medicine|leave_charcoal|serve_soy|place_flower|tighten_drum"}。action只代表请求，世界前提由系统校验。不要输出任何身份元数据。'
         if bystander:
             instructions += (
                 "你是同处一地的旁观者，话限制15字；只说你自己知道的事。主说话者刚说："
@@ -1420,7 +1434,9 @@ class World:
             "offline_mode": w["offline_mode"],
             "people": {
                 id: {
-                    k: copy.deepcopy(p[k])
+                    "labor_rate": p.get("labor_rate", 1.0),
+                    "labor_gain": p.get("labor_gain", 0.0),
+                    **{k: copy.deepcopy(p[k])
                     for k in [
                         "id",
                         "alive",
@@ -1431,7 +1447,7 @@ class World:
                         "window",
                         "props",
                         "grieving_nights",
-                    ]
+                    ]}
                 }
                 for id, p in w["people"].items()
             },

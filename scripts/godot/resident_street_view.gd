@@ -131,7 +131,14 @@ func stop_labor():
 			var fade=create_tween();fade.tween_property(p,"volume_db",-80.0,.65);fade.tween_callback(p.queue_free)
 		elif is_instance_valid(p):p.queue_free()
 	labor.clear()
+func _arrival_frame(id: String) -> int:
+	if selected==id or client.world.people.get(id,{}).get("demeanor","")!="attentive_warm":return -1
+	if fade_age<1 or fade_age>=5.25:return -1
+	if fade_age<1.75:return mini(8,4+int((fade_age-1)*6))
+	if fade_age<4:return 8
+	return mini(15,11+int((fade_age-4)*4))
 func _stopped(id: String) -> bool:
+	if _arrival_frame(id)>=0 and fade_age<4:return true
 	var mood=str(client.world.people.get(id,{}).get("demeanor","working_calm"))
 	return mood=="grieving_silent" or (selected==id and _reply_pose_active() and mood!="guarded_cold" and known_before)
 func _reply_pose_active() -> bool:
@@ -229,9 +236,9 @@ func _process(delta):
 	for id in labor:
 		var p: AudioStreamPlayer=labor[id];var st: Dictionary=client.world.people[id]
 		var closed=st.get("window","open")=="closed";var half=st.get("window","open")=="half"
-		var volume=(-18 if closed else (-15 if half else -12))+(2 if st.demeanor=="guarded_cold" else 0)
+		var volume=(-18 if closed else (-15 if half else -12))+float(st.get("labor_gain",2 if st.demeanor=="guarded_cold" else 0))
 		p.volume_db=move_toward(p.volume_db,volume,delta*35)
-		p.pitch_scale=1.1 if st.demeanor=="guarded_cold" else 1.0
+		p.pitch_scale=float(st.get("labor_rate",1.1 if st.demeanor=="guarded_cold" else 1.0))
 		var f=AudioServer.get_bus_effect(AudioServer.get_bus_index(p.bus),0)
 		f.cutoff_hz=move_toward(f.cutoff_hz,1500 if closed else (5000 if half else 20000),delta*50000)
 		if _stopped(id):p.stop()
@@ -245,10 +252,11 @@ func _texture(path: String):
 	return textures[path]
 func _actor_frame(id: String) -> int:
 	var mood=str(client.world.people[id].demeanor)
-	var frame=int(fmod(elapsed*4,4))
+	var frame=int(fmod(elapsed*4*float(client.world.people[id].get("labor_rate",1.0)),4))
 	if mood=="anxious_watchful":frame=6+int(fmod(elapsed*1.5,4))
 	if mood=="grieving_silent":frame=8
 	elif id==selected and mood!="guarded_cold" and _reply_pose_active():frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<REPLY_HOLD else mini(15,11+int((reply_age-REPLY_HOLD)*4)))
+	if _arrival_frame(id)>=0:frame=_arrival_frame(id)
 	if bystander.get("resident_id")==id and aside.text!="":frame=8
 	if director.game.settings.reduced_motion:frame=8 if mood=="grieving_silent" or (id==selected and mood!="guarded_cold" and _reply_pose_active()) else 0
 	return frame

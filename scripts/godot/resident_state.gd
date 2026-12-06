@@ -4,6 +4,10 @@ extends RefCounted
 const FILE = "user://watch-residents-v1.json"
 const MOODS = ["working_calm", "attentive_warm", "guarded_cold", "anxious_watchful", "grieving_silent"]
 static var _profiles: Dictionary = {}
+static var _reactions: Dictionary = {}
+static func reactions() -> Dictionary:
+	if _reactions.is_empty(): _reactions = JSON.parse_string(FileAccess.get_file_as_string("res://data/residents/reactions.json")).people
+	return _reactions
 static func profiles() -> Dictionary:
 	if _profiles.is_empty(): _profiles = JSON.parse_string(FileAccess.get_file_as_string("res://data/residents/profiles.json"))
 	return _profiles
@@ -54,6 +58,12 @@ static func advance(input: Dictionary, run: Dictionary) -> Dictionary:
 			else:
 				p.trust=mini(10,p.trust+1)
 				p.demeanor="attentive_warm" if p.trust>=7 else "working_calm"
+			p.labor_rate=1.0;p.labor_gain=0.0
+			if not local_loss and r.alarm and r.threat==0:
+				var response: Dictionary = reactions()[p.id].false_alarm
+				p.demeanor=response.demeanor;p.labor_rate=response.labor_rate;p.labor_gain=response.labor_gain
+				if response.has("window"):p.window=response.window;p.morning_window=true
+			elif p.get("morning_window",false):p.window="open";p.erase("morning_window")
 			p.demeanor_known=true
 		if n==2 and not r.alarm: transfer(w,"fresh_fish","lin-cheng","","lin",n)
 		if n==6 and r.rescue: transfer(w,"medicine_package","a-qing","fu","granny",n)
