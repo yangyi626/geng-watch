@@ -77,8 +77,8 @@ static func resolve(input: Dictionary, alarm: bool, rescue = false, missed = "")
 	if n == 5 and alarm: body = "鼓声响过。海面什么都没有。\n远处只有浪，拍在礁石上。"
 	if n == 8 and alarm: body = "鼓声在空巷里回荡很久。\n没有人跑出来。\n也没有什么来。"
 	if n == 6:
-		if rescue: body = "她活着。码头平安。\n你把绳子绕在了手上，手印还在。" if danger == 0 else "她活着。\n账本上却多了别人的名字。\n那一夜，你不在。"
-		elif danger == 0: body = "她的名字进了账本。\n鼓却敲错了。" if alarm else "她的名字进了账本。\n海面平安，这一夜没有威胁。\n你守住了。但守住了什么？"
+		if rescue: body = "她活着。码头平安。\n你把绳子绕在了手上，勒痕还在。" if danger == 0 else "她活着。\n账本上却多了别人的名字。\n那一夜，你不在。"
+		elif danger == 0: body = "她的名字进了账本。\n鼓却敲错了。" if alarm else "她的名字进了账本。\n海面平安，这一夜没有敌情。\n你守住了。但守住了什么？"
 		else: body = "她的名字进了账本。\n墙上的人，都还活着。\n这就是守望。" if alarm else "墙外与井边，都再没有回应。"
 	var report = {"night":n,"title":NAMES[n-1],"alarm":alarm,"rescue":rescue,"threat":danger,"trust_before":before,"trust_after":run.trust,"delta":run.trust-before,"lost":lost,"alive":alive(run).size(),"body":body,"missed":missed,"false_streak":run.false_streak,"quiet_streak":run.quiet_streak}
 	run.history.append(report.duplicate(true))
