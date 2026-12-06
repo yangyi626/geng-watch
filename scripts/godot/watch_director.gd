@@ -992,7 +992,7 @@ func _end(id: String):
 	if id == "legacy": ds.music_track("music_ending_legacy",-14,2)
 	else: sound.fade(sound.music,-80,2)
 	view.main.text = DirectorRules.ENDINGS[id]
-	view.choice_second.text = "这是你的结局。\n所有结局，只要你能接受，它就是你的。"
+	view.choice_second.text = {"refused":"鼓楼上的灯，今夜是别人点的。","abandoned":"八夜长风，止于黎明之前。","mute":"鼓槌落下时，巷子里已经没有信你的人。","empty":"鼓还在，听鼓的人不在了。","unfinished":"有人走散在夜里，有人等到了天光。","hearth":"窗后的灯，替你记住了这一夜。","legacy":"鼓点之间的空白，也是在守。"}.get(id,"")
 	ending_done = false
 	var stories = {
 		"refused":["你没有接更。","海会照常涨落。镇子会照常过日子。","只是今夜起，鼓楼上的灯，是陈伯自己点的。","那人不会是你。"],
@@ -1006,7 +1006,8 @@ func _end(id: String):
 	var canonical = WatchRules.story().ENDINGS.get(canonical_id,{})
 	var narrative = canonical.paragraphs.duplicate() if canonical.has("paragraphs") else stories[id]
 	if id == "legacy": narrative.append("陈伯：这孩子，比你当年稳。")
-	ending_pages = narrative+["九，是极数。","你以为你守了九夜。","其实是有人守了一辈子，\n我们把它浓缩成九夜，给你看。","守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里。\n领头的鼓点，和那一夜一样。","他们守的人叫汤和。\n他们自己，就是守望。"]
+	var heritage_tail = ["守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里。\n领头的鼓点，和那一夜一样。","他们守的人叫汤和。\n他们自己，就是守望。"]
+	ending_pages = narrative if id in ["refused","abandoned"] else narrative+heritage_tail
 	note("ending",id)
 	if id != "refused" and FileAccess.file_exists(SAVE_FILE): DirAccess.remove_absolute(SAVE_FILE)
 
@@ -1023,7 +1024,7 @@ func _ending_tick():
 	if page >= ending_pages.size() and not ending_done:
 		ending_done = true
 		view.third.text = ""
-		view.lower.text = "汤和信俗 · 2008年列入国家级非物质文化遗产\n本作人物与情节为艺术创作。"
+		view.lower.text = "" if ending_id in ["refused","abandoned"] else "汤和信俗 · 2008年列入国家级非物质文化遗产\n本作人物与情节为艺术创作。"
 		view.lower.modulate.a = .5
 		view.choices([["回到标题",title]])
 		note("ending-complete",ending_id)
