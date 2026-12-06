@@ -716,10 +716,9 @@ func focus_at(direction: String):
 	moon_target = direction
 	_update_moon_controls()
 	ds.focus_clues(direction)
-	if direction == "sea": sound.focus_sea(1)
-	else:
-		sound.tower_levels(night_data.sea-3,night_data.wind,.5)
-		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("OpeningSea"),0,true)
+	# Focus the clues without raising or opening up their sea noise floor.
+	# Neutral listening returns to this night's exact authored ambience.
+	sound.focus_tower_environment(night_data.sea-(0 if direction.is_empty() else 3),night_data.wind,.5)
 	_update_listen_controls()
 
 func _update_listen_controls():

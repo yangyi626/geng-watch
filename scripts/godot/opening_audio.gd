@@ -187,6 +187,16 @@ func tower_levels(sea_db: float, wind_db = -18.0, seconds = 1.0):
 	wind_level = wind_db
 	_mix(seconds)
 
+func focus_tower_environment(sea_db: float, wind_db: float, seconds = .5):
+	# Directional listening must not reuse the opening's full-volume sea
+	# demonstration. Cancel it before restoring the authored tower bed.
+	focused = false
+	if filter_tween: filter_tween.kill()
+	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("OpeningSea"),0,true)
+	filter_tween = create_tween()
+	filter_tween.tween_property(sea_filter,"cutoff_hz",1200.0,seconds)
+	tower_levels(sea_db,wind_db,seconds)
+
 func hush(seconds = 4.0):
 	hush_left = seconds
 	_mix(.25)
