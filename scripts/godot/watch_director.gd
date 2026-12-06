@@ -814,7 +814,7 @@ func _result_tick():
 	elif n == 3:
 		if once("startled-baby",3.5): sound.effect("baby_cry_harder",-10)
 		if age >= 11: _morning()
-	elif n in [4,7,9] and DirectorRules.threat(run) > 0:
+	elif n in [4,6,7,9] and DirectorRules.threat(run) > 0:
 		if once("defense",4):
 			sound.effect("shout_defense",-8)
 			sound.effect("weapons_close",-6)
