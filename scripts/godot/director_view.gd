@@ -91,7 +91,7 @@ func setup(host: Node):
 	alarm_village = TextureRect.new()
 	alarm_village.texture = load("res://assets/art/village_dawn.jpg")
 	alarm_village.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	alarm_village.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVER
+	alarm_village.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	alarm_village.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var alarm_material = ShaderMaterial.new()
 	alarm_material.shader = load("res://shaders/alarm_village.gdshader")
