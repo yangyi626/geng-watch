@@ -11,6 +11,7 @@ python3 scripts/verify_release.py
 python3 scripts/write_build_info.py "$geng_version"
 mkdir -p builds/linux builds/windows builds/web
 "$geng_godot" --headless --editor --import --path .
+python3 scripts/write_build_info.py "$geng_version" --capture-import-metadata
 for geng_preset in Linux Windows Web; do
   "$geng_godot" --headless --path . --export-release "$geng_preset"
 done
