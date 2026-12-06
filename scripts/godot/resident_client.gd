@@ -100,6 +100,7 @@ func _send(kind: String,payload: Dictionary,timeout: float):
 	if request_node.request(url,_headers(),HTTPClient.METHOD_POST,JSON.stringify(payload))!=OK:
 		request_node.queue_free();busy=false;_failed(kind,payload)
 func _failed(kind: String,payload: Dictionary):
+	if kind=="diary":diary_in_flight=""
 	failures+=1
 	# Reconcile with the saved server checkpoint before the next interaction.
 	# Never replay an uncertain model transaction.

@@ -227,7 +227,7 @@ func show_diary():
 		director.game._text(body,"街边听闻",27,director.game.GOLD)
 		for event in scenes:
 			if not event is Dictionary or not event.get("lines") is Array:continue
-			var source="居民当晨实记" if event.get("mode")=="live" else "预写的街坊片段"
+			var source="联网生成的交谈" if event.get("mode")=="live" else "离线预写的街坊片段"
 			director.game._text(body,source+" · "+str(event.get("source","同处一地的交谈")),18,director.game.MUTED)
 			for line in event.lines:
 				if line is Dictionary and people.has(line.get("resident_id")):
