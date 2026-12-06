@@ -60,6 +60,15 @@ func tick():
 			if o.age >= 5 and once(key):
 				var buttons = o.view.actions.get_children()
 				button(buttons[0 if route.teach else 1].text,o.view.actions)
+		"streets":
+			var visit = "street-%d"%o.outcome.night
+			if o.age>=2 and once(visit+"-talk") and not o.street_view.actors.is_empty():
+				var first = o.street_view.actors.values()[0].button
+				first.pressed.emit()
+				action("停下听街坊说话")
+			if o.age>=7 and once(visit+"-leave"):
+				o.street_view.done_button.pressed.emit()
+				action("回鼓楼")
 		"next_gate":
 			if o.age >= 10 and once("gate-%d"%o.run.night): button("入　夜",o.view.actions)
 		"threshold":

@@ -1,0 +1,320 @@
+{
+  "version": "gemini49",
+  "aliases": {
+    "ah_qing": "a-qing",
+    "granny_well": "granny",
+    "mrs_lin": "lin"
+  },
+  "affinities": [
+    [
+      "a-qing",
+      "granny",
+      90
+    ],
+    [
+      "granny",
+      "quiet_child",
+      85
+    ],
+    [
+      "lin",
+      "zhou",
+      75
+    ],
+    [
+      "old_lin",
+      "stone",
+      75
+    ],
+    [
+      "chen_inspector",
+      "yuan",
+      80
+    ],
+    [
+      "chen",
+      "incense_keeper",
+      65
+    ]
+  ],
+  "streets": [
+    {
+      "id": "well_lane",
+      "name": "古井巷",
+      "background": "assets/art/streets/well_lane.jpg",
+      "actors": [
+        {
+          "id": "granny",
+          "name": "井边婆婆",
+          "role": "缝补衣裳的老妇",
+          "linked_resident": "granny",
+          "layer": "indoor",
+          "sprite": "assets/art/streets/well_lane_indoor.png",
+          "rect": [
+            0.7,
+            0.3,
+            0.11,
+            0.24
+          ],
+          "action": "她在窗后缝补衣裳。",
+          "offline_text": "海风一落，井口便凉了。药包是阿青清晨放下的。我把水温着，你若还要上楼，就先抿一口，别吹凉了。"
+        },
+        {
+          "id": "quiet_child",
+          "name": "小哑巴",
+          "role": "不说话的孩子",
+          "linked_resident": "granny",
+          "layer": "outdoor",
+          "sprite": "assets/art/streets/well_lane_outdoor.png",
+          "rect": [
+            0.23,
+            0.63,
+            0.13,
+            0.24
+          ],
+          "action": "他在井台边画水痕。",
+          "offline_text": "孩子把木棍藏进袖里，低头在水痕上又画了一圈。他望了望井边的窗，没有出声，只把干净的石头挪给你坐。"
+        }
+      ],
+      "props": [
+        {
+          "id": "herb_pack_well",
+          "kind": "herb",
+          "anchor": [
+            0.17,
+            0.65
+          ],
+          "board_item": true,
+          "text": "粗麻绳扎着的深褐药包，散着苦艾味。阿青清晨偷偷搁在井圈上。"
+        }
+      ]
+    },
+    {
+      "id": "east_wharf",
+      "name": "东码头",
+      "background": "assets/art/streets/east_wharf.jpg",
+      "actors": [
+        {
+          "id": "zhou",
+          "name": "老周",
+          "role": "收缆的老人",
+          "linked_resident": "zhou",
+          "layer": "indoor",
+          "sprite": "assets/art/streets/east_wharf_indoor.png",
+          "rect": [
+            0.87,
+            0.37,
+            0.1,
+            0.25
+          ],
+          "action": "他在灯下补一张网。",
+          "offline_text": "昨夜那声鼓，我听见了。老骨头跑不快，绳结还打得牢。西埠这几根木桩，我天亮便挨个收过了，等船靠岸。"
+        },
+        {
+          "id": "lin",
+          "name": "林嫂",
+          "role": "等船的豆腐摊主",
+          "linked_resident": "lin",
+          "layer": "outdoor",
+          "sprite": "assets/art/streets/east_wharf_outdoor.png",
+          "rect": [
+            0.69,
+            0.38,
+            0.13,
+            0.42
+          ],
+          "action": "她迎着海风站着。",
+          "offline_text": "林成的船还没露头，缆绳先湿了。锅里还有一勺豆浆，我叫人送到鼓楼阶下，你得空时喝，别等它凉透。"
+        }
+      ],
+      "props": [
+        {
+          "id": "wharf_lantern",
+          "kind": "lantern",
+          "anchor": [
+            0.68,
+            0.6
+          ],
+          "text": "防风油马灯还没点，灯芯收得很短。"
+        },
+        {
+          "id": "wharf_rope",
+          "kind": "rope",
+          "anchor": [
+            0.36,
+            0.79
+          ],
+          "text": "粗麻缆绳捆得齐整，老周清晨又收紧了一回。"
+        }
+      ]
+    },
+    {
+      "id": "tofu_mill",
+      "name": "豆腐坊与磨房",
+      "background": "assets/art/streets/tofu_mill.jpg",
+      "actors": [
+        {
+          "id": "old_lin",
+          "name": "老林",
+          "role": "推磨人",
+          "linked_resident": "lin",
+          "layer": "indoor",
+          "sprite": "assets/art/streets/tofu_mill_indoor.png",
+          "rect": [
+            0.035,
+            0.32,
+            0.17,
+            0.33
+          ],
+          "action": "石磨声隔着窗纸传来。",
+          "offline_text": "磨得慢些，浆才细。昨夜有人睡不实，今早都得吃饭。那孩子在门槛上敲了半日木棒，跟你的鼓点一样。"
+        },
+        {
+          "id": "stone",
+          "name": "石头",
+          "role": "学鼓的少年",
+          "linked_resident": "stone",
+          "layer": "outdoor",
+          "sprite": "assets/art/streets/tofu_mill_outdoor.png",
+          "rect": [
+            0.12,
+            0.54,
+            0.18,
+            0.31
+          ],
+          "action": "他的木棒靠在脚边。",
+          "offline_text": "我没往海边跑，只蹲在这儿听。你鼓点里的空处，我记住了一些。往后你若守累了，我就在楼梯口等着你。"
+        }
+      ],
+      "props": [
+        {
+          "id": "tofu_tubs",
+          "kind": "tubs",
+          "anchor": [
+            0.31,
+            0.79
+          ],
+          "text": "沥水空木桶叠在门前，桶沿挂着白豆腐包布。"
+        }
+      ]
+    },
+    {
+      "id": "barracks_lane",
+      "name": "卫所营房与兵械库",
+      "background": "assets/art/streets/barracks_lane.jpg",
+      "actors": [
+        {
+          "id": "chen_inspector",
+          "name": "陈巡检",
+          "role": "看海防图的军官",
+          "linked_resident": "yuan",
+          "layer": "indoor",
+          "sprite": "assets/art/streets/barracks_lane_indoor.png",
+          "rect": [
+            0.8,
+            0.43,
+            0.13,
+            0.24
+          ],
+          "action": "他伏在旧图上。",
+          "offline_text": "海防图还是旧的，潮沟却又换了。昨夜的灯我数过，一盏也不能白点。你听见什么，先记在心里，再落槌。"
+        },
+        {
+          "id": "yuan",
+          "name": "守门兵",
+          "role": "假寐的兵卒",
+          "linked_resident": "yuan",
+          "layer": "outdoor",
+          "sprite": "assets/art/streets/barracks_lane_outdoor.png",
+          "rect": [
+            0.57,
+            0.47,
+            0.14,
+            0.39
+          ],
+          "action": "刀还抱在怀里。",
+          "offline_text": "换更的人还没来，我再站一刻。刀鞘虽旧，门闩还牢。昨夜若没那声鼓，石阶上怕是连一双脚步也听不见。"
+        }
+      ],
+      "props": [
+        {
+          "id": "signal_gongs",
+          "kind": "gongs",
+          "anchor": [
+            0.57,
+            0.34
+          ],
+          "text": "三面旧铜锣挂在廊下，风干的绳头微微发响。"
+        },
+        {
+          "id": "arrow_basket",
+          "kind": "arrows",
+          "anchor": [
+            0.68,
+            0.84
+          ],
+          "text": "一筐竹箭削好了，箭杆上还留着新鲜刀痕。"
+        }
+      ]
+    },
+    {
+      "id": "shrine_corner",
+      "name": "海潮神庙与古樟树下",
+      "background": "assets/art/streets/shrine_corner.jpg",
+      "actors": [
+        {
+          "id": "incense_keeper",
+          "name": "守香人",
+          "role": "庙里的老人",
+          "linked_resident": "chen",
+          "layer": "indoor",
+          "sprite": "assets/art/streets/shrine_corner_indoor.png",
+          "rect": [
+            0.74,
+            0.38,
+            0.14,
+            0.22
+          ],
+          "action": "他盘坐在薄烟后。",
+          "offline_text": "香烧尽了，灰还温着。殿里没有旁的话，我只盼海上少些风，巷中多些脚步。你若路过，歇歇再往鼓楼走。"
+        },
+        {
+          "id": "chen",
+          "name": "陈伯",
+          "role": "歇下来的老更夫",
+          "linked_resident": "chen",
+          "layer": "outdoor",
+          "sprite": "assets/art/streets/shrine_corner_outdoor.png",
+          "rect": [
+            0.27,
+            0.56,
+            0.18,
+            0.31
+          ],
+          "action": "铜锣搁在他的膝头。",
+          "offline_text": "灯油还剩半盏，我把锣放在膝上，就不觉手冷。你去守更，我在树下坐坐，听见人挑水，便知道天亮了。"
+        }
+      ],
+      "props": [
+        {
+          "id": "tea_bowl",
+          "kind": "bowl",
+          "anchor": [
+            0.44,
+            0.71
+          ],
+          "text": "粗陶茶碗尚有余温，陈伯没舍得把最后一口喝完。"
+        },
+        {
+          "id": "bamboo_slips",
+          "kind": "slips",
+          "anchor": [
+            0.47,
+            0.72
+          ],
+          "text": "两枚旧竹签磨得光滑，上面只写着海平二字。"
+        }
+      ]
+    }
+  ]
+}

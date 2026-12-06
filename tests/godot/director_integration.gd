@@ -55,12 +55,14 @@ func run():
 	o.run = DirectorRules.create("integration")
 	o._enter_night()
 	o._night()
+	o.sound.stop_speech() # This fixture tests listening, after the new memory voice.
 	o.advance(17)
 	check(o.lesson_pending and o.cue_index == 1 and abs(o.night_elapsed-15)<.1,"N1 waits at first authored cue")
 	o.advance(20)
 	check(o.cue_index == 1,"N1 pending lesson never overwritten")
 	# Progress the story state to N3 without editing any outcome.
 	o.run = DirectorRules.resolve(o.run,false).state
+	o.run.stone_closed = true # The actual N1 morning choice was to send him home.
 	o.run = DirectorRules.resolve(o.run,false).state
 	o._enter_night()
 	o._night()

@@ -1,0 +1,521 @@
+{
+  "project": "geng-watch",
+  "version": "gemini49",
+  "authorization": "User supplied Specs A–D and explicitly requested implementation and push to feat/gemini49 on 2026-12-06. Generate these named layers/audio only; no automatic replacement POST after uncertainty.",
+  "model_mapping": {
+    "speech-01": "speech-01-hd (official speech-01 family API enum)",
+    "speed_percent": -15,
+    "speed": 0.85
+  },
+  "images": [
+    {
+      "name": "gemini49-well_lane-background",
+      "scene": "well_lane",
+      "kind": "background",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "Low earthen house on the right with one worn paper wooden window warmly lit at upper-right, empty ancient stone well and wet granite lane in the left foreground. Keep the window empty and softly translucent. Leave open space beside the well. No people, no shadows of people, no medicine parcel; all inhabitants and parcels are separate game layers. Ming dynasty coastal garrison, realistic Chinese ink wash illustration on coarse mulberry rice paper, visible rough fibres, low saturation warm grey-brown earth, cold indigo mist and restrained amber oil lamp light. Hand drawn architecture, quiet dawn, backlit mood, no anime, no neon, no plastic or modern objects, no text, no watermark.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4900
+      }
+    },
+    {
+      "name": "gemini49-well_lane-actors",
+      "scene": "well_lane",
+      "kind": "actors",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "A production sheet of EXACTLY TWO separate full-body silhouette cutouts, one centred entirely within each half of the image, with a wide white gap between them. Uniform pure white background, no scenery, no ground, no cast shadows, no border, no labels. Left half: a hunched elderly woman seated sideways sewing rough clothes, back view only. Right half: a small child crouching from behind holding a thin stick near the ground. Both figures are dark grey-brown ink silhouettes with coarse paper brush detail, Ming dynasty clothes, entirely no visible face, no front-facing heads. Natural anatomically correct hands, complete bodies and feet, generous margins. Restrained realistic ink wash style, no anime, no modern objects.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4901
+      }
+    },
+    {
+      "name": "gemini49-east_wharf-background",
+      "scene": "east_wharf",
+      "kind": "background",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "Weathered wooden harbour pier into cold misty sea, fishing huts at far right with blank dim amber paper windows, thick timber mooring posts. Leave foreground pier empty for a woman standing with her back to camera. No people or human shadows, no lanterns or coiled ropes; inhabitants and props are separate game layers. Ming dynasty coastal garrison, realistic Chinese ink wash illustration on coarse mulberry rice paper, visible rough fibres, low saturation warm grey-brown earth, cold indigo mist and restrained amber oil lamp light. Hand drawn architecture, quiet dawn, backlit mood, no anime, no neon, no plastic or modern objects, no text, no watermark.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4902
+      }
+    },
+    {
+      "name": "gemini49-east_wharf-actors",
+      "scene": "east_wharf",
+      "kind": "actors",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "A production sheet of EXACTLY TWO separate full-body silhouette cutouts, one centred entirely within each half of the image, with a wide white gap between them. Uniform pure white background, no scenery, no ground, no cast shadows, no border, no labels. Left half: an elderly net mender seated from side-back, hands pulling a fishing net. Right half: a lonely woman in a coarse linen headscarf standing from behind, long skirt lightly swept by the wind, looking toward the sea. Both figures are dark grey-brown ink silhouettes with coarse paper brush detail, Ming dynasty clothes, entirely no visible face, no front-facing heads. Natural anatomically correct hands, complete bodies and feet, generous margins. Restrained realistic ink wash style, no anime, no modern objects.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4903
+      }
+    },
+    {
+      "name": "gemini49-tofu_mill-background",
+      "scene": "tofu_mill",
+      "kind": "background",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "Traditional stone mill workshop, broad blank wooden lattice window at left showing only a large stone mill, faint steam, empty threshold at right, damp stone paving. Leave space for a seated boy. No people or human shadows, no wooden tubs or cloth outside; inhabitants and props are separate game layers. Ming dynasty coastal garrison, realistic Chinese ink wash illustration on coarse mulberry rice paper, visible rough fibres, low saturation warm grey-brown earth, cold indigo mist and restrained amber oil lamp light. Hand drawn architecture, quiet dawn, backlit mood, no anime, no neon, no plastic or modern objects, no text, no watermark.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4904
+      }
+    },
+    {
+      "name": "gemini49-tofu_mill-actors",
+      "scene": "tofu_mill",
+      "kind": "actors",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "A production sheet of EXACTLY TWO separate full-body silhouette cutouts, one centred entirely within each half of the image, with a wide white gap between them. Uniform pure white background, no scenery, no ground, no cast shadows, no border, no labels. Left half: a sturdy man from side-back leaning forward turning a large mill handle, arms extended. Right half: a teenage boy seated sideways with chin in both hands, a smooth wooden practice stick beside his foot, face hidden. Both figures are dark grey-brown ink silhouettes with coarse paper brush detail, Ming dynasty clothes, entirely no visible face, no front-facing heads. Natural anatomically correct hands, complete bodies and feet, generous margins. Restrained realistic ink wash style, no anime, no modern objects.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4905
+      }
+    },
+    {
+      "name": "gemini49-barracks_lane-background",
+      "scene": "barracks_lane",
+      "kind": "background",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "Coastal Ming garrison barracks, dark weathered timbers, blank candle-lit narrow lattice window at upper-right, spear rack shadows, wooden colonnade at left. Leave column base empty. No people or human shadows, no gongs or arrow baskets; inhabitants and props are separate game layers. Ming dynasty coastal garrison, realistic Chinese ink wash illustration on coarse mulberry rice paper, visible rough fibres, low saturation warm grey-brown earth, cold indigo mist and restrained amber oil lamp light. Hand drawn architecture, quiet dawn, backlit mood, no anime, no neon, no plastic or modern objects, no text, no watermark.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4906
+      }
+    },
+    {
+      "name": "gemini49-barracks_lane-actors",
+      "scene": "barracks_lane",
+      "kind": "actors",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "A production sheet of EXACTLY TWO separate full-body silhouette cutouts, one centred entirely within each half of the image, with a wide white gap between them. Uniform pure white background, no scenery, no ground, no cast shadows, no border, no labels. Left half: an officer from side-back bent over a small wooden table examining a defence map. Right half: a tired soldier in worn Ming brigandine armour leaning against a wooden post with a sheathed sword, face turned away. Both figures are dark grey-brown ink silhouettes with coarse paper brush detail, Ming dynasty clothes, entirely no visible face, no front-facing heads. Natural anatomically correct hands, complete bodies and feet, generous margins. Restrained realistic ink wash style, no anime, no modern objects.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4907
+      }
+    },
+    {
+      "name": "gemini49-shrine_corner-background",
+      "scene": "shrine_corner",
+      "kind": "background",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "Weathered coastal temple corner, ancient withered camphor tree and empty stone bench at left, old wooden shrine window at right softly lit with thin incense smoke. Quiet cold dawn. No people or human shadows, no tea bowls or bamboo slips on the stone table; inhabitants and props are separate game layers. Ming dynasty coastal garrison, realistic Chinese ink wash illustration on coarse mulberry rice paper, visible rough fibres, low saturation warm grey-brown earth, cold indigo mist and restrained amber oil lamp light. Hand drawn architecture, quiet dawn, backlit mood, no anime, no neon, no plastic or modern objects, no text, no watermark.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4908
+      }
+    },
+    {
+      "name": "gemini49-shrine_corner-actors",
+      "scene": "shrine_corner",
+      "kind": "actors",
+      "provider": "minimax-image",
+      "payload": {
+        "model": "image-01",
+        "prompt": "A production sheet of EXACTLY TWO separate full-body silhouette cutouts, one centred entirely within each half of the image, with a wide white gap between them. Uniform pure white background, no scenery, no ground, no cast shadows, no border, no labels. Left half: a quiet temple keeper seated cross-legged seen from behind. Right half: an old night watchman in a worn cotton robe seated from behind on a low stone bench holding an old bronze gong on his knees. Both figures are dark grey-brown ink silhouettes with coarse paper brush detail, Ming dynasty clothes, entirely no visible face, no front-facing heads. Natural anatomically correct hands, complete bodies and feet, generous margins. Restrained realistic ink wash style, no anime, no modern objects.",
+        "aspect_ratio": "16:9",
+        "response_format": "url",
+        "n": 1,
+        "prompt_optimizer": false,
+        "seed": 4909
+      }
+    }
+  ],
+  "audio": [
+    {
+      "name": "gemini49-fog-whistle",
+      "provider": "elevenlabs",
+      "purpose": "Spec C/D: fog_whistle",
+      "payload": {
+        "text": "Cold coastal sea wind whistling through narrow stone slits of an ancient fortress watchtower, eerie, hollow, pitch rising and falling, realistic, quiet uncertain natural wind, no voice no music no weapon or literal alarm whistle.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "fog_whistle",
+          "file": "assets/audio/gemini49/fog_whistle.ogg",
+          "duration": 6,
+          "sample_rate": 44100,
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "gemini49-reef-surge",
+      "provider": "elevenlabs",
+      "purpose": "Spec C/D: reef_surge",
+      "payload": {
+        "text": "Deep heavy muffled sea surge wave hitting submerged reef underwater, distant low-end thud, resonant natural ocean ambience, several sparse soft thuds, no ship crash no dramatic cinematic boom no music.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "reef_surge",
+          "file": "assets/audio/gemini49/reef_surge.ogg",
+          "duration": 5,
+          "sample_rate": 44100,
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "gemini49-scare-dog",
+      "provider": "elevenlabs",
+      "purpose": "Spec C/D: scare_dog",
+      "payload": {
+        "text": "A distant stray dog startled in a dark stone alley, one brief low growl turning into a soft whimpering whine, quiet night, no fierce attack, no human voice no music.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "scare_dog",
+          "file": "assets/audio/gemini49/scare_dog.ogg",
+          "duration": 4,
+          "sample_rate": 44100,
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "gemini49-loose-tile",
+      "provider": "elevenlabs",
+      "purpose": "Spec C/D: loose_tile",
+      "payload": {
+        "text": "Ancient curved clay roof tiles shifting and scraping slightly against wood, one dry ceramic friction sound followed by tiny dust falling. Quiet close natural Foley, no explosion no footsteps no voice no music.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 3,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "loose_tile",
+          "file": "assets/audio/gemini49/loose_tile.ogg",
+          "duration": 3,
+          "sample_rate": 44100,
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "gemini49-drift-wood",
+      "provider": "elevenlabs",
+      "purpose": "Spec C/D: drift_wood",
+      "payload": {
+        "text": "Waterlogged heavy timber gently bumping against wet granite dock steps as the tide laps, sparse hollow wet wooden knocks, ambiguous between an oar and drift wood. Natural quiet isolated Foley, no voice no music.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "drift_wood",
+          "file": "assets/audio/gemini49/drift_wood.ogg",
+          "duration": 6,
+          "sample_rate": 44100,
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "gemini49-iron-chain",
+      "provider": "elevenlabs",
+      "purpose": "Spec C/D: iron_chain",
+      "payload": {
+        "text": "Rusted iron anchor chain lightly clinking against wet wood in cold coastal wind, metallic sparse solitary gentle small contact sounds, no weapons clash no alarm no music no voice.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 5,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "iron_chain",
+          "file": "assets/audio/gemini49/iron_chain.ogg",
+          "duration": 5,
+          "sample_rate": 44100,
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "gemini49-foley-rustle",
+      "provider": "elevenlabs",
+      "purpose": "Spec C/D: foley_rustle",
+      "payload": {
+        "text": "One very soft natural movement of coarse linen clothing as a seated worker stops and turns slightly, subtle fabric friction and a tiny wooden tool set down. Dry intimate realistic Foley, no footsteps no music no voice.",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 2,
+        "prompt_influence": 0.65,
+        "loop": false
+      },
+      "outputs": [
+        {
+          "name": "foley_rustle",
+          "file": "assets/audio/gemini49/foley_rustle.ogg",
+          "duration": 2,
+          "sample_rate": 44100,
+          "channels": 1
+        }
+      ]
+    },
+    {
+      "name": "gemini49-vo-night-01",
+      "provider": "minimax-tts",
+      "purpose": "Spec D: VO_NIGHT_01",
+      "transcript": "井边婆婆傍晚给你留了碗水……碗口盖着荷叶，还是温的。",
+      "payload": {
+        "model": "speech-01-hd",
+        "text": "井边婆婆傍晚给你留了碗水<#0.5#>碗口盖着荷叶，还是温的。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "outputs": [
+        {
+          "name": "VO_NIGHT_01",
+          "file": "assets/audio/gemini49/vo_night_01.ogg",
+          "sample_rate": 32000,
+          "channels": 1,
+          "tail_silence_seconds": 0.8
+        }
+      ]
+    },
+    {
+      "name": "gemini49-vo-night-02",
+      "provider": "minimax-tts",
+      "purpose": "Spec D: VO_NIGHT_02",
+      "transcript": "林嫂傍晚还在码头站着。林成的船……今天该回来了。",
+      "payload": {
+        "model": "speech-01-hd",
+        "text": "林嫂傍晚还在码头站着。林成的船<#0.5#>今天该回来了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "outputs": [
+        {
+          "name": "VO_NIGHT_02",
+          "file": "assets/audio/gemini49/vo_night_02.ogg",
+          "sample_rate": 32000,
+          "channels": 1,
+          "tail_silence_seconds": 0.8
+        }
+      ]
+    },
+    {
+      "name": "gemini49-vo-night-03",
+      "provider": "minimax-tts",
+      "purpose": "Spec D: VO_NIGHT_03",
+      "transcript": "石头那孩子在墙根被拽回去了。临走，还回头看了一眼鼓楼。",
+      "payload": {
+        "model": "speech-01-hd",
+        "text": "石头那孩子在墙根被拽回去了。临走，还回头看了一眼鼓楼。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "outputs": [
+        {
+          "name": "VO_NIGHT_03",
+          "file": "assets/audio/gemini49/vo_night_03.ogg",
+          "sample_rate": 32000,
+          "channels": 1,
+          "tail_silence_seconds": 0.8
+        }
+      ]
+    },
+    {
+      "name": "gemini49-vo-morn-well-lost",
+      "provider": "minimax-tts",
+      "purpose": "Spec D: VO_MORN_WELL_LOST",
+      "transcript": "古井巷那盏油灯，天亮也没见亮起。荷叶干了，水……凉透了。",
+      "payload": {
+        "model": "speech-01-hd",
+        "text": "古井巷那盏油灯，天亮也没见亮起。荷叶干了，水<#0.5#>凉透了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "sad"
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "outputs": [
+        {
+          "name": "VO_MORN_WELL_LOST",
+          "file": "assets/audio/gemini49/vo_morn_well_lost.ogg",
+          "sample_rate": 32000,
+          "channels": 1,
+          "tail_silence_seconds": 0.8
+        }
+      ]
+    },
+    {
+      "name": "gemini49-vo-morn-stone-saved",
+      "provider": "minimax-tts",
+      "purpose": "Spec D: VO_MORN_STONE_SAVED",
+      "transcript": "那小子天没亮就蹲在石阶上，手里攥着两根半截树枝。他在学你。",
+      "payload": {
+        "model": "speech-01-hd",
+        "text": "那小子天没亮就蹲在石阶上，手里攥着两根半截树枝。他在学你。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "calm"
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "outputs": [
+        {
+          "name": "VO_MORN_STONE_SAVED",
+          "file": "assets/audio/gemini49/vo_morn_stone_saved.ogg",
+          "sample_rate": 32000,
+          "channels": 1,
+          "tail_silence_seconds": 0.8
+        }
+      ]
+    },
+    {
+      "name": "gemini49-vo-morn-total-breach",
+      "provider": "minimax-tts",
+      "purpose": "Spec D: VO_MORN_TOTAL_BREACH",
+      "transcript": "门板都扣死了。鼓还在响……可巷子里，没人敢信这声音了。",
+      "payload": {
+        "model": "speech-01-hd",
+        "text": "门板都扣死了。鼓还在响<#0.5#>可巷子里，没人敢信这声音了。",
+        "stream": false,
+        "language_boost": "Chinese",
+        "output_format": "hex",
+        "voice_setting": {
+          "voice_id": "Chinese (Mandarin)_Humorous_Elder",
+          "speed": 0.85,
+          "vol": 1,
+          "pitch": -2,
+          "emotion": "sad"
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "outputs": [
+        {
+          "name": "VO_MORN_TOTAL_BREACH",
+          "file": "assets/audio/gemini49/vo_morn_total_breach.ogg",
+          "sample_rate": 32000,
+          "channels": 1,
+          "tail_silence_seconds": 0.8
+        }
+      ]
+    }
+  ]
+}

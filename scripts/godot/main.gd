@@ -1185,7 +1185,7 @@ func _input(event):
 	else: return
 	get_viewport().set_input_as_handled()
 
-func _quit():
+func _quit(exit_code = 0):
 	if closing: return
 	closing = true
 	set_process(false)
@@ -1201,7 +1201,7 @@ func _quit():
 	# The mixer retires stopped Ogg playback asynchronously. Keep the tree
 	# alive briefly so a normal window close also releases looping decoders.
 	await get_tree().create_timer(.25).timeout
-	get_tree().quit()
+	get_tree().quit(exit_code)
 
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:

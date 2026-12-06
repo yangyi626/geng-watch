@@ -25,7 +25,13 @@
     "chen_ending_legacy": "这孩子，比你当年稳。",
     "chen_morning4": "昨夜的事，镇上人后怕。可没人知道，如果那声鼓没响——",
     "chen_morning7": "昨夜的事，就不细说了。",
-    "chen_return_after_refusal": "昨夜的话，就当我没说。灯还在。"
+    "chen_return_after_refusal": "昨夜的话，就当我没说。灯还在。",
+    "VO_NIGHT_01": "井边婆婆傍晚给你留了碗水……碗口盖着荷叶，还是温的。",
+    "VO_NIGHT_02": "林嫂傍晚还在码头站着。林成的船……今天该回来了。",
+    "VO_NIGHT_03": "石头那孩子在墙根被拽回去了。临走，还回头看了一眼鼓楼。",
+    "VO_MORN_WELL_LOST": "古井巷那盏油灯，天亮也没见亮起。荷叶干了，水……凉透了。",
+    "VO_MORN_STONE_SAVED": "那小子天没亮就蹲在石阶上，手里攥着两根半截树枝。他在学你。",
+    "VO_MORN_TOTAL_BREACH": "门板都扣死了。鼓还在响……可巷子里，没人敢信这声音了。"
   },
   "preface_seconds": 32,
   "reveal_seconds": 2

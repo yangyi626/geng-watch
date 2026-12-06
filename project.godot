@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="更 · The Night Watch"
-config/version="4.1.0-godot47"
+config/version="4.2.0-gemini49-godot47"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0, 0, 0, 1)
 config/description="在九个夜晚里，听见海，也听见你要守住的人。"

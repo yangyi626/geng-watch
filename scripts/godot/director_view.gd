@@ -175,6 +175,10 @@ func layout():
 	if director.step == "threshold":
 		main.position.y = s.y*.28
 		main.size.y = s.y*.28
+	if director.step == "night_memory":
+		main.position.y = s.y*.35
+		main.size.y = s.y*.25
+		set_text_size(main,20)
 	for i in range(glyphs.size()):
 		glyphs[i].position = Vector2(s.x*.5-140+i*40,s.y*.40)
 		glyphs[i].size = Vector2(32,s.y*.15)

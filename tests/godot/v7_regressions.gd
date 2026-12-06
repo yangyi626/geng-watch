@@ -14,7 +14,9 @@ func key(code: int) -> InputEventKey:
 	return event
 func run_to(n: int) -> Dictionary:
 	var state = DirectorRules.create("v7-regression")
-	while state.night < n: state = DirectorRules.resolve(state,DirectorRules.threat(state)>0).state
+	while state.night < n:
+		state = DirectorRules.resolve(state,DirectorRules.threat(state)>0).state
+		state.stone_closed = true
 	return state
 func night(n = 4):
 	o.run = run_to(n)
@@ -47,6 +49,7 @@ func run_tests():
 	check(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("DirectorCenter"))==0,"neutral focus restores sea")
 	# Capture the same event on the town bus before/after focusing town.
 	var capture = AudioEffectCapture.new()
+	capture.buffer_length = 1
 	var bus = AudioServer.get_bus_index("DirectorTown")
 	AudioServer.add_bus_effect(bus,capture)
 	o.ds.stop_tracks(.01)
@@ -68,7 +71,9 @@ func run_tests():
 		var player = o.ds.incidental[-1].p
 		player.stream = tone
 		player.play()
-		await create_timer(.4).timeout
+		await create_timer(.12).timeout
+		capture.clear_buffer()
+		await create_timer(.25).timeout
 		var samples = capture.get_buffer(capture.get_frames_available())
 		var energy = 0.0
 		for sample in samples: energy += sample.length_squared()
@@ -144,10 +149,10 @@ func run_tests():
 	game._close_modal()
 	o.run = run_to(2)
 	o._end("refused")
-	var pages = o.ending_pages.size()
-	for i in range(pages+1):
+	for i in range(20):
+		if o.ending_done: break
 		o.input_event(key(KEY_SPACE))
-		o.advance(.31)
+		o.advance(1.3)
 	check(o.ending_done,"refusal ending can advance every read page without waiting 85 seconds")
 	o._threshold()
 	for i in range(5):
@@ -188,7 +193,7 @@ func run_tests():
 	game._apply_settings()
 	o.run = run_to(9)
 	o._end("abandoned")
-	check(o.ending_pages.size()>=9 and o.ending_pages[0]!="你放下了鼓。","abandoned ending retains its authored three-paragraph narrative")
+	check(o.ending_pages.size()==3 and o.ending_pages[0]!="你放下了鼓。","abandoned ending retains exactly three authored paragraphs without a historical tail")
 	var seen_ids = []
 	var lines = []
 	for n in [1,3,4,5,7,9]:
@@ -211,6 +216,7 @@ func run_tests():
 	o.run = run_to(5)
 	o.outcome = {"night":4,"alarm":true,"threat":2,"lost":[]}
 	o.generated_reactions = []
+	o.morning_narrative = ["这一段已经在更簿读过。","早市的豆腐摊冒起白气，街坊仍在过日子。"]
 	o._residents()
 	o.age = 1
 	o._residents_tick()

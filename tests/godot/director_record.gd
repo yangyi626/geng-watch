@@ -132,4 +132,5 @@ func finish():
 	print(JSON.stringify({"suite":result.suite,"passed":result.passed,"route":route,"ending":o.ending_id,"seconds":clock,"actions":driver.actions.size(),"trust":o.run.get("trust",70),"alive":DirectorRules.alive(o.run).size() if not o.run.is_empty() else 20,"failures":failures}))
 	# Quit from the intact final page. Removing the view and awaiting frames
 	# here recorded empty teardown frames after the ending.
-	quit(0 if failures.is_empty() else 1)
+	if test_fast: await game._quit(0 if failures.is_empty() else 1)
+	else: quit(0 if failures.is_empty() else 1)

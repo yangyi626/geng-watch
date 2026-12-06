@@ -14,7 +14,7 @@ static func create(seed_text = "") -> Dictionary:
 	for person in people:
 		person.alive = true
 		person.lostOn = 0
-	return {"version":7,"seed":seed_text,"night":1,"trust":70,"residents":people,"history":[],"stone_progress":0,"stone_closed":false,"stone_complete":false,"moon_left":3,"moon_lesson":false,"variant6":"A" if rng.randi_range(0,1) == 0 else "B","false_streak":0,"quiet_streak":0,"finished":false,"ending":""}
+	return {"version":7,"seed":seed_text,"night":1,"trust":70,"residents":people,"history":[],"stone_progress":0,"stone_closed":false,"stone_complete":false,"moon_left":3,"moon_lesson":false,"variant6":"A" if rng.randi_range(0,1) == 0 else "B","false_streak":0,"quiet_streak":0,"finished":false,"ending":"","morning_seen":[],"spoken_vo":[],"blackboard":{"active_items":{},"observations":[],"sequence":0}}
 
 static func alive(run: Dictionary) -> Array:
 	return run.residents.filter(func(p): return p.alive)
@@ -28,7 +28,7 @@ static func threat(run: Dictionary) -> int:
 		return 2 if run.trust >= 70 else (3 if run.trust >= 40 else 1)
 	return 0
 
-static func resolve(input: Dictionary, alarm: bool, rescue = false, missed = "") -> Dictionary:
+static func resolve(input: Dictionary, alarm: bool, rescue = false, missed = "", context: Dictionary = {}) -> Dictionary:
 	var run = input.duplicate(true)
 	var n = int(run.night)
 	var danger = threat(run)
@@ -43,6 +43,9 @@ static func resolve(input: Dictionary, alarm: bool, rescue = false, missed = "")
 		if not alarm: count = {4:4,6:3,7:6,9:3}.get(n,3)
 	elif alarm:
 		change = {1:-3,3:-6,8:-10}.get(n,-8)
+	elif n == 9 and before == 0:
+		# A silent final watch cannot revive a town that has already stopped answering.
+		change = 0
 	else:
 		change = 3 if n == 8 else 2
 	run.trust = clampi(before+change,0,100)
@@ -78,6 +81,7 @@ static func resolve(input: Dictionary, alarm: bool, rescue = false, missed = "")
 		elif danger == 0: body = "她的名字进了账本。\n鼓却敲错了。" if alarm else "她的名字进了账本。\n海面平安，这一夜没有威胁。\n你守住了。但守住了什么？"
 		else: body = "她的名字进了账本。\n墙上的人，都还活着。\n这就是守望。" if alarm else "墙外与井边，都再没有回应。"
 	var report = {"night":n,"title":NAMES[n-1],"alarm":alarm,"rescue":rescue,"threat":danger,"trust_before":before,"trust_after":run.trust,"delta":run.trust-before,"lost":lost,"alive":alive(run).size(),"body":body,"missed":missed,"false_streak":run.false_streak,"quiet_streak":run.quiet_streak}
+	report["hesitated"] = bool(context.get("hesitated",false))
 	run.history.append(report.duplicate(true))
 	run.night += 1
 	return {"state":run,"report":report}
@@ -89,16 +93,28 @@ static func ending(run: Dictionary) -> String:
 	if run.trust >= 50 and alive(run).size() >= 16: return "hearth"
 	return "unfinished"
 
+static func whole_number(value, low: int, high: int) -> bool:
+	return (value is int or value is float) and is_finite(value) and value == floor(value) and value >= low and value <= high
+
 static func valid(run) -> bool:
 	if not run is Dictionary or run.get("version") != 7: return false
 	for key in ["seed","night","trust","residents","history","variant6","stone_progress","stone_closed","stone_complete","moon_left","moon_lesson","finished","ending","false_streak","quiet_streak"]:
 		if not run.has(key): return false
-	if not run.seed is String or run.seed.length() > 200: return false
-	if not (run.night is int or run.night is float) or run.night != floor(run.night) or run.night < 1 or run.night > 10: return false
-	if not (run.trust is int or run.trust is float) or run.trust < 0 or run.trust > 100: return false
+	if not run.seed is String or run.seed.is_empty() or run.seed.length() > 200: return false
+	if not whole_number(run.night,1,10) or not whole_number(run.trust,0,100): return false
 	if not run.residents is Array or run.residents.size() != 20 or not run.history is Array: return false
 	if run.history.size() != run.night-1 or run.variant6 not in ["A","B"]: return false
-	if run.moon_left < 0 or run.moon_left > 3 or run.stone_progress < 0 or run.stone_progress > 3: return false
+	for field in ["stone_closed","stone_complete","moon_lesson","finished"]:
+		if not run[field] is bool: return false
+	if not run.ending is String or (not run.ending.is_empty() and run.ending not in ENDINGS): return false
+	if not whole_number(run.moon_left,0,3) or not whole_number(run.stone_progress,0,3): return false
+	if not whole_number(run.false_streak,0,9) or not whole_number(run.quiet_streak,0,9): return false
+	for field in ["morning_seen","spoken_vo"]:
+		if run.has(field):
+			if not run[field] is Array or run[field].size() > 50: return false
+			for entry in run[field]:
+				if not entry is String or entry.length() > 80: return false
+	if run.has("blackboard") and not DirectorBlackboard.valid(run.blackboard): return false
 	var ids = []
 	for person in run.residents:
 		if not person is Dictionary or not person.get("id") is String or not person.get("alive") is bool or not person.get("name") is String: return false
@@ -109,4 +125,7 @@ static func valid(run) -> bool:
 static func normalize(input: Dictionary) -> Dictionary:
 	var run = input.duplicate(true)
 	for key in ["version","night","trust","stone_progress","moon_left","false_streak","quiet_streak"]: run[key] = int(run[key])
+	if not run.has("morning_seen"): run.morning_seen = []
+	if not run.has("spoken_vo"): run.spoken_vo = []
+	DirectorBlackboard.ensure(run)
 	return run

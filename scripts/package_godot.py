@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import zipfile
+from build_artifacts import verify_export
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,15 +31,17 @@ def main():
         raise RuntimeError('Source must remain clean after export')
     license_manifest = json.loads((ROOT / 'data/asset_licenses.json').read_text())
     common = [ROOT / name for name in ['README.md', 'START_HERE.txt', 'LICENSE', 'NOTICE.md',
-              'ASSET_LICENSE.md', 'AUDIO_CREDITS.md', 'MEDIA_CREDITS.md', 'docs/BUILD_GODOT47.md']]
+              'ASSET_LICENSE.md', 'AUDIO_CREDITS.md', 'MEDIA_CREDITS.md', 'docs/BUILD_GODOT47.md', 'docs/GEMINI49.md']]
     common += sorted((ROOT / 'LICENSES').glob('*.txt'))
     common += sorted((ROOT / 'data').glob('*.json'))
+    common += [ROOT / 'scripts/resident_server.py']
     common += [ROOT / entry['file'] for entry in license_manifest['assets']
                if entry['file'].endswith('.ogg') and entry['attribution'] != '望秦社 / Geng contributors']
     packages = []
     for platform, executable in [('linux', 'Geng-Watch.x86_64'), ('windows', 'Geng-Watch.exe'),
                                  ('web', 'index.html')]:
         build = ROOT / 'builds' / platform
+        verify_export(build,platform,info)
         if not (build / executable).is_file():
             raise FileNotFoundError(build / executable)
         destination = out / ('更_Godot4.7_' + platform + '.zip')

@@ -16,3 +16,4 @@ for geng_preset in Linux Windows Web; do
 done
 cp scripts/web/start-web.sh scripts/web/start-web.bat builds/web/
 chmod +x builds/web/start-web.sh
+python3 scripts/build_artifacts.py --stamp

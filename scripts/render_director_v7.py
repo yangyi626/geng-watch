@@ -7,9 +7,55 @@ import datetime
 import hashlib
 import json
 import os
+import signal
 import subprocess
+import sys
 import time
 import threading
+
+
+def terminate_group(process):
+    """Reap the wrapper and its renderer/encoder descendants on every exit."""
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    try:
+        process.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        pass
+    time.sleep(.1)
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait(timeout=5)
+
+
+def run_capture(command, cwd, env, log_path, timeout, cancelled=None, processes=None, lock=None):
+    cancelled = cancelled if cancelled is not None else threading.Event()
+    processes = processes if processes is not None else set()
+    lock = lock if lock is not None else threading.Lock()
+    if cancelled.is_set():
+        raise RuntimeError('Capture cancelled')
+    with log_path.open('w') as stream:
+        process = subprocess.Popen(command, cwd=cwd, env=env, stdout=stream, stderr=stream,
+                                   start_new_session=True)
+        with lock:
+            processes.add(process)
+        stream.write(json.dumps({'process_group':process.pid,'command':command,
+                                 'timeout_seconds':timeout})+'\n')
+        stream.flush()
+        try:
+            if cancelled.is_set():
+                raise RuntimeError('Capture cancelled')
+            code = process.wait(timeout=timeout)
+            if code:
+                raise subprocess.CalledProcessError(code,command)
+        finally:
+            terminate_group(process)
+            with lock:
+                processes.discard(process)
 
 
 def main():
@@ -20,9 +66,13 @@ def main():
     parser.add_argument('--routes', nargs='*', default=['legacy','hearth','unfinished','mute','empty','abandoned','refused'])
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--jobs',type=int,default=3)
+    parser.add_argument('--timeout',type=float,default=7200,
+                        help='Maximum seconds per renderer or encoder process group')
     parser.add_argument('--godot',type=Path,default=os.environ.get('GENG_GODOT'),
                         help='Godot 4.7 editor for external capture scripts and the exported game pack')
     args = parser.parse_args()
+    if not args.routes or not 0<args.timeout<=7200:
+        parser.error('At least one route and a timeout between 0 and 7200 seconds are required')
     root, public = args.root.resolve(), args.public.resolve()
     public.mkdir(parents=True, exist_ok=True)
     status_file = root/('pilot-status.json' if args.pilot else 'status.json')
@@ -36,6 +86,22 @@ def main():
         status.update(previous)
         status.update(status='running',pid=os.getpid(),resumed_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
     status_lock = threading.Lock()
+    process_lock = threading.RLock()
+    processes = set()
+    cancelled = threading.Event()
+
+    def stop_processes():
+        cancelled.set()
+        with process_lock:
+            active = list(processes)
+        for process in active:
+            terminate_group(process)
+
+    def interrupted(signum, _frame):
+        stop_processes()
+        raise SystemExit(128+signum)
+
+    previous_handlers = {sig:signal.signal(sig,interrupted) for sig in [signal.SIGINT,signal.SIGTERM]}
 
     def checkpoint():
         with status_lock:
@@ -43,9 +109,8 @@ def main():
             temporary.write_text(json.dumps(status, ensure_ascii=False, indent=2)+'\n')
             temporary.replace(status_file)
 
-    def run(command, log, env, timeout=7200):
-        with (root/log).open('w') as stream:
-            subprocess.run(command, cwd=root, env=env, stdout=stream, stderr=stream, check=True, timeout=timeout)
+    def run(command, log, env):
+        run_capture(command,root,env,root/log,args.timeout,cancelled,processes,process_lock)
 
     def record(route):
         variant = 'pilot' if args.pilot else route
@@ -113,15 +178,18 @@ def main():
                     route = futures[future]
                     try: future.result()
                     except Exception as error:
-                        status['routes'][route].update(status='failed', error=str(error))
+                        status['routes'].setdefault(route,{}).update(status='failed', error=str(error))
                         checkpoint()
         status['status'] = 'recorded' if all(x['status']=='recorded' for x in status['routes'].values()) else 'failed'
     except Exception as error:
         status.update(status='failed', error=str(error))
         raise
     finally:
+        stop_processes()
+        for sig, handler in previous_handlers.items(): signal.signal(sig,handler)
         checkpoint()
+    return 0 if status['status']=='recorded' else 1
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

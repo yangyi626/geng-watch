@@ -16,6 +16,141 @@
       "sha256": "8579afd2647ae18a269cdc3185d2fcb7ef50a14a3ac52abd5de59f32254c1a90"
     },
     {
+      "file": "assets/art/streets/barracks_lane.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "fef458da223b5fd83ce9757f7c28edab08010b530af7b72d037aa71578f1a2d4",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-faee449b59a64e48a9095a3a5b25af41"
+    },
+    {
+      "file": "assets/art/streets/barracks_lane_indoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "bf4d8244aeabc1c81b71d97c7377dcc09baeb3f54d3403d6fa0f9540209e764b",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-dea2e19b1b0947d6a8df5831653c7c3e"
+    },
+    {
+      "file": "assets/art/streets/barracks_lane_outdoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "4400122ade9136223b575d2700418a48417755c82757cfaeeec5d6115d7213f1",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-dea2e19b1b0947d6a8df5831653c7c3e"
+    },
+    {
+      "file": "assets/art/streets/east_wharf.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "ee994acb2d84b068c378fbd6d7e3acbfdc797d43becdc128ccdd3f909da0f4ea",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "MiniMax-H3-Image",
+      "source_reference": "gemini49-clean-3da8a6d1255e4815a70b0c523a99f64e"
+    },
+    {
+      "file": "assets/art/streets/east_wharf_indoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "db200a7e71eabf33f17735746189bb360ce469287489ca0985da7d5bf49099a2",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-845f49b7119f49cabca5787bf509a090"
+    },
+    {
+      "file": "assets/art/streets/east_wharf_outdoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "76199675ef4e6041f8730083c10ae80d35cb2d2f80b71085d4b5067aaa437621",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-845f49b7119f49cabca5787bf509a090"
+    },
+    {
+      "file": "assets/art/streets/shrine_corner.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "cb6002df74a520da1dbf08e3c6ac66a807f59a2f127440a25b0073a54d43c185",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-b84523b32bfc480289f9fece4df8579b"
+    },
+    {
+      "file": "assets/art/streets/shrine_corner_indoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8cb218289512263d9b8bdf1e8956febbe4660439004c6e0f7f64fd198b09754f",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-0e62cc1def5a4bb082be3eca442d2dbb"
+    },
+    {
+      "file": "assets/art/streets/shrine_corner_outdoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "47dd27bda25da67e8373db002d075959ecd26aac34c21432d4fb6063d6ff0720",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-0e62cc1def5a4bb082be3eca442d2dbb"
+    },
+    {
+      "file": "assets/art/streets/tofu_mill.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "67e9c6e57288292723df1cb8818a3bf728eb867e2604e13f0b92a2a22c3cfd84",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "MiniMax-H3-Image",
+      "source_reference": "gemini49-clean-7cc79cb5b9234790983119ef72c8f53a"
+    },
+    {
+      "file": "assets/art/streets/tofu_mill_indoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "57b9980a83a0aa6d0d82300e5f9fd880b103ce6c7b48f3d081f8df861ba8bbb4",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-eb6d116d52cd47a5a8f35c6ae94a8085"
+    },
+    {
+      "file": "assets/art/streets/tofu_mill_outdoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "cd8de9f9e1b8a54618454be21ca14c83cedd55c26201deb496661c19aa64bc79",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-eb6d116d52cd47a5a8f35c6ae94a8085"
+    },
+    {
+      "file": "assets/art/streets/well_lane.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "2672910f31da4ab79ba9244408e04ad367fee86c604863ef3587f6a19ce41ce3",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-5fc43cb9314c4c2b9d6524300e62f1c1"
+    },
+    {
+      "file": "assets/art/streets/well_lane_indoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "610d6825b3a9a630bc0f12ba49fac4133996b95473d840914f5c6ec21440610c",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-a60bc6da82144ce8ae5d3267ca7efbdd"
+    },
+    {
+      "file": "assets/art/streets/well_lane_outdoor.png",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors",
+      "sha256": "8cff65addcf6561ebf13b25b7789d00c1d24c3c974b95d90ba2ddb99f11902da",
+      "source": "User-directed MiniMax generation; independent scene/actor layers",
+      "model": "image-01",
+      "source_reference": "geng-gemini49-a60bc6da82144ce8ae5d3267ca7efbdd"
+    },
+    {
       "file": "assets/art/tower_night.jpg",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
@@ -188,6 +323,84 @@
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors",
       "sha256": "f3e06543c5b2c54020edafa653eaf83cb0b0b63dd908824871134bfce570ab42"
+    },
+    {
+      "file": "assets/audio/gemini49/drift_wood.ogg",
+      "sha256": "a5bc384bf1d2beaac07c97e10da6f8ffe2dddecf2441ac96bb486ebc19dc276a",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/fog_whistle.ogg",
+      "sha256": "e2047141c27f28780832d63d54376352734b363bc4f32398d62c9bd3a968be5c",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/foley_rustle.ogg",
+      "sha256": "8685b1760c64d8a9b6b7f01679c8b43d1813f4aa186c349b5925dea320d6d6ff",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/iron_chain.ogg",
+      "sha256": "3f9b20dc0fd8aa8001bcb876ab6ee43abb644d4c3131696069d704667285de0e",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/loose_tile.ogg",
+      "sha256": "2fce9f442ce1bbcc13d7a0b62b45c0e7a67b23cfffb33f204ea77d4124a99b0d",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/reef_surge.ogg",
+      "sha256": "27d3b1367319ad3487f3d258f0f9233ef2c80a2c63dcab133eb5501b59da3eeb",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/scare_dog.ogg",
+      "sha256": "46bc539a114af136dfb59377de9e0bda911999c2ea7c781a7d71d938d3c8545e",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/vo_morn_stone_saved.ogg",
+      "sha256": "e8bb8744d1cf2a7324f6c3716d6652f7506b32252316e8ba805d4595f57c831f",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/vo_morn_total_breach.ogg",
+      "sha256": "957be0f9fa54a5919212a1c8fd1903c6d81bdf3be3e21a0edf73fc21f482aa9a",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/vo_morn_well_lost.ogg",
+      "sha256": "941f711467784444b31062290054f5b51e0998eeeabdf0eebfac2f3aeb57fce3",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/vo_night_01.ogg",
+      "sha256": "376710821e23ba5121cef013f8c6a223c093262e93b7d091af08fd62624fda99",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/vo_night_02.ogg",
+      "sha256": "9136db73d08be3a39391eff07197d023689983eb21da04bcb9fde38bfc1fa598",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "file": "assets/audio/gemini49/vo_night_03.ogg",
+      "sha256": "cf75875e7c67fda78db30139cdafc32b77efe70f824aebbdf0542391a95cb083",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     },
     {
       "file": "assets/audio/metal.ogg",

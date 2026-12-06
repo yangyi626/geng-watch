@@ -12,7 +12,8 @@ const SOUND_WORDS = {
 	"footsteps_shore":"岸边的脚步","weapons_close":"近处金属碰擦","weapons_distant":"远处金属碰擦","well_splash":"井边水声",
 	"harbor_rope":"缆绳低响","harbor_water":"水拍木船","harbor_plank":"木板轻响","man_cough":"一声轻咳",
 	"woman_lure":"远处有人哭泣","whisper_group":"几个人的低语","door_open":"门轴轻响","water_drip":"稀疏水滴",
-	"ocean_irregular":"浪声里有不齐的拍点","muffled_boom":"闷沉的一声响"
+	"ocean_irregular":"浪声里有不齐的拍点","muffled_boom":"闷沉的一声响",
+	"fog_whistle":"风穿石隙 · 忽高忽低","reef_surge":"礁下暗涌 · 沉沉拍点","scare_dog":"远巷低吠转呜咽","loose_tile":"瓦片轻滑 · 尘屑落下","drift_wood":"湿木轻碰石阶","iron_chain":"锚链稀疏轻碰"
 }
 var run: Dictionary = {}
 var dv: DirectorView
@@ -64,6 +65,11 @@ var direction_changes: Array = []
 var residents_service: DirectorResidents
 var generated_reactions: Array = []
 var morning_from = ""
+var street_view: WatchStreets
+var morning_narrative: Array = []
+var ending_story_pages: Array = []
+var ending_stage = "title"
+const HISTORY_PAGES = ["守望不是九夜。是每一个不想守却还是守了的夜，连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里，领头的鼓点，和那一夜一样。","他们守的人叫汤和。他们自己，就是守望。"]
 
 func setup(host: Node, boot = true, saved: Dictionary = {}):
 	game = host
@@ -89,6 +95,10 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	view = dv
 	add_child(view)
 	view.setup(self)
+	street_view = WatchStreets.new()
+	add_child(street_view)
+	street_view.setup(self)
+	street_view.finished.connect(_after_streets)
 	for entry in media.assets:
 		loading.append(entry)
 		ResourceLoader.load_threaded_request("res://"+entry.file)
@@ -103,6 +113,7 @@ func note(kind: String, value = ""):
 	journal.append({"at":sound.clock,"step":step,"night":run.get("night",0),"night_second":night_elapsed,"kind":kind,"value":value})
 
 func _enter(id: String):
+	if is_instance_valid(street_view) and id != "streets": street_view.close()
 	super._enter(id)
 	if is_instance_valid(dv):
 		dv.main.visible_characters = -1
@@ -177,7 +188,7 @@ func show_journal():
 		game._space(game.overlay_body,12)
 		game._text(game.overlay_body,"第%s夜 · %s"%[NIGHT_WORDS[int(report.night)-1],report.title],25,game.GOLD)
 		game._text(game.overlay_body,report.body,21)
-		game._text(game.overlay_body,"信任 %d → %d（%+d）"%[report.trust_before,report.trust_after,report.delta],19,game.MUTED)
+		game._text(game.overlay_body,"那夜敲过鼓。" if report.alarm else "那夜守到了天亮。",19,game.MUTED)
 		for person in report.lost: game._text(game.overlay_body,"失去："+person.name,20)
 
 func show_collection():
@@ -212,6 +223,23 @@ func settings():
 		toggle.toggled.connect(func(value): game.settings[setting]=value; game._apply_settings())
 		game.overlay_body.add_child(toggle)
 	game._button(game.overlay_body,"试听当前海浪",ds.preview_sea)
+	game._text(game.overlay_body,"街坊交谈地址（可选）",20,game.GOLD)
+	var endpoint = LineEdit.new()
+	endpoint.placeholder_text = "http://127.0.0.1:8070/interact"
+	endpoint.custom_minimum_size.y = 42
+	var endpoint_config = WatchStore.read_json("user://watch-residents-endpoint.json")
+	if endpoint_config is Dictionary: endpoint.text = str(endpoint_config.get("interact_url",endpoint_config.get("url","")))
+	game.overlay_body.add_child(endpoint)
+	game._button(game.overlay_body,"记住交谈地址",func():
+		var url = endpoint.text.strip_edges()
+		if url.is_empty():
+			WatchStore.atomic_json("user://watch-residents-endpoint.json",{})
+			game._notify("街坊会说已有的台词。")
+		elif url.length()<=2048 and DirectorResidents.permitted_url(url):
+			WatchStore.atomic_json("user://watch-residents-endpoint.json",{"interact_url":url})
+			game._notify("已记住交谈地址。")
+		else: game._notify("请输入 HTTPS 或本机交谈地址。"))
+	game._text(game.overlay_body,"留空时使用已有街坊台词；交谈地址只接收镇子的故事痕迹。",18,game.MUTED)
 	game._button(game.overlay_body,"导入V7存档备份",game._import_panel)
 	game._text(game.overlay_body,"试听使用当前海浪的音源、声层音量和遮挡。聆听阶段不播放背景音乐。",18,game.MUTED)
 
@@ -298,22 +326,33 @@ func _tick(delta: float):
 				ds.light_wait()
 				_invitation()
 		"night_entry":
-			view.blackness = .3*(1-clampf(age/1.2,0,1))
+			view.blackness = 1-clampf(age/1.2,0,1)
 			if once("first-night-line",1.0) and run.night == 1: sound.say("chen_night1_01")
-			if age >= 5 and sound.speaking.is_empty(): _night()
+			# Start the watch when the two-second scene reveal is complete.
+			# The longer memory voice keeps its tail without holding the timer.
+			if age >= 2: _night()
+		"night_memory":
+			view.blackness = 1
+			view.main.text = WatchRules.story().NIGHT_OPENINGS[int(run.night)-1]
+			view.set_text_size(view.main,20)
+			view.main.add_theme_color_override("font_color",Color("d5b376"))
+			view.main.modulate.a = .9*minf(clampf(age/.8,0,1),clampf((4.5-age)/1.2,0,1))
+			if age >= 4.5: _night_reveal()
 		"night": _night_tick(delta)
 		"well_choice": view.blackness = .55*clampf(age/.8,0,1)
 		"result": _result_tick()
 		"sunrise":
-			view.dawn_light = clampf(age/10,0,1)
-			if age >= 10: _morning()
+			view.blackness = clampf(age/.6,0,1)
+			if once("dawn-music",.4): ds.prepare_dawn_music(_will_lose_people())
+			if age >= 1.2: _morning()
 		"morning":
 			var blend = clampf(age/WatchPresentation.SCENE_TRANSITION_SECONDS,0,1)
 			if morning_from == "result": view.blackness = 1-blend
-			elif morning_from == "sunrise": view.dawn_light = 1-blend
+			elif morning_from == "sunrise": view.blackness = 1-blend
 			if age >= WatchPresentation.SCENE_TRANSITION_SECONDS+3: _report()
 		"report": _report_tick()
 		"residents": _residents_tick()
+		"streets": street_view.advance(delta)
 		"stone": pass
 		"departure":
 			if once("steps",sound.duration("chen_morning1_leave")+.3): sound.departure()
@@ -357,6 +396,7 @@ func _enter_night():
 	game.state = run
 	night_data = nights[str(run.night)].duplicate(true)
 	if run.night == 9: _final_night_data()
+	else: _add_grey_cues()
 	night_elapsed = 0
 	event_index = 0
 	night_flags.clear()
@@ -371,35 +411,58 @@ func _enter_night():
 	well_decided = false
 	moon_until = -1
 	moon_target = ""
-	hover_age = 0
+	replay_notice_until = -1
+	clue_caption_until = -1
 	focus_direction = ""
 	hover_direction = ""
+	hover_age = 0
 	lesson_pending = false
 	explanation_pending = false
 	cue_index = 0
 	thought_lines.clear()
 	vignette = .10 if run.night in [4,7] else .05
+	_enter("night_memory")
+	shot("watch",0)
+	game.presentation.prepare_black()
+	view.blackness = 1
+	ds.memory_scene()
+	if run.night <= 3 and resources.has("VO_NIGHT_%02d"%run.night):
+		sound.say("VO_NIGHT_%02d"%run.night)
+	night_start_checkpoint = run.duplicate(true)
+	checkpoint("night-start")
+
+func _night_reveal():
 	_enter("night_entry")
-	shot("watch",1.2)
+	game.presentation.reveal_from_black(2)
+	view.blackness = 1
 	view.top_label.text = "第%s夜 · %s" % [NIGHT_WORDS[run.night-1],DirectorRules.NAMES[run.night-1]]
 	view.top_label.modulate.a = .8
-	var bell_gain = {7:-8,8:-12}.get(run.night,-10)
-	if run.night == 9: bell_gain = -8 if run.trust >= 70 and DirectorRules.alive(run).size() == 20 else (-10 if run.trust >= 40 else -12)
-	if run.night != 9 or run.trust > 0: sound.effect("bell",bell_gain)
 	ds.night_scene(run.night,night_data)
-	if run.night == 9:
-		sound.tower_levels(night_data.sea,night_data.wind,1.2)
+	var bell_gain = {7:-8,8:-12}.get(run.night,-10)
+	if run.night != 9 or run.trust > 0: sound.effect("bell",bell_gain)
 	if run.night == 1 and game.settings.refused_return_pending:
 		game.settings.refused_return_pending = false
 		WatchStore.atomic_json(WatchStore.SETTINGS,game.settings)
-		sound.say("chen_return_after_refusal") if resources.has("chen_return_after_refusal") else _return_line()
-	night_start_checkpoint = run.duplicate(true)
-	checkpoint("night-start")
+		if resources.has("chen_return_after_refusal"): sound.say("chen_return_after_refusal")
+
+func _add_grey_cues():
+	if run.night < 3 or run.night > 7: return
+	var rng = RandomNumberGenerator.new()
+	rng.seed = hash(run.seed+"-grey-"+str(run.night))
+	var pool = ["fog_whistle","reef_surge","scare_dog","loose_tile","drift_wood","iron_chain"]
+	for i in range(2):
+		var id = pool.pop_at(rng.randi_range(0,pool.size()-1))
+		var direction = "town" if id in ["scare_dog","loose_tile"] else ("west" if id in ["drift_wood","iron_chain"] else "sea")
+		night_data.cues.append({"at":12+i*28+rng.randf_range(0,4),"sound":id,"gain":-17 if id != "loose_tile" else -21,"direction":direction,"stayed":run.night==6 and i==1})
+	for i in range(night_data.cues.size()): night_data.cues[i]["order"] = i
+	night_data.cues.sort_custom(func(a,b): return a.at < b.at if a.at != b.at else a.order < b.order)
+	for cue in night_data.cues: cue.erase("order")
 
 func _return_line():
 	view.lower.text = "陈伯：昨夜的话，就当我没说。灯还在。"
 
 func _night():
+	if ds.scene!="tower": ds.night_scene(run.night,night_data)
 	step = "night"
 	age = 0
 	view.blackness = 0
@@ -424,24 +487,27 @@ func _night():
 	note("night-start",run.variant6 if run.night == 6 else "")
 
 func _final_night_data():
-	var trust = int(run.trust)
-	night_data.sea = -12 if trust >= 40 else (-14 if trust > 0 else -16)
-	var rng = RandomNumberGenerator.new()
-	rng.seed = hash(run.seed+"-final-pool")
-	var count = rng.randi_range(6,7) if trust >= 70 else (rng.randi_range(8,9) if trust >= 40 else (rng.randi_range(9,10) if trust > 0 else 5))
-	var safe = ["seabird_flock","oar_single","dog_calm","baby_cry","night_heron","muffled_boom"]
-	var danger = ["oar_group","weapons_distant","dog_frantic","whisper_group","footsteps_shore","well_cry"]
-	var chosen: Array = []
-	for i in range(count):
-		var safe_turn = i%2 == (1 if trust >= 40 and trust < 70 else 0)
-		var pool = safe if trust == 0 or safe_turn else danger
-		chosen.append(pool[rng.randi_range(0,pool.size()-1)])
-	var t = 7.0
-	for i in range(count):
-		var id = chosen[i]
-		var dir = ["sea","west","east","town"][rng.randi_range(0,3)]
-		night_data.cues.append({"at":t,"sound":id,"gain":-10 if id in danger else -14,"direction":dir,"critical":id in danger})
-		t += rng.randf_range(8,10) if count >= 9 else rng.randf_range(8,12)
+	var living = DirectorRules.alive(run).size()
+	var broken = living < 10 or run.trust < 30
+	var together = not broken and run.trust >= 60 and living >= 16
+	night_data.cues = []
+	var script: Array
+	if broken:
+		script = [[5,"town","wind_door",-20],[20,"sea","muffled_boom",-18],[38,"west","footsteps_shore",-12]]
+		night_data["final_script"] = "broken"
+	elif together:
+		script = [[6,"town","whisper_group",-15],[18,"west","harbor_rope",-14],[32,"sea","oar_group",-10],[48,"east","weapons_distant",-12]]
+		night_data["final_script"] = "together"
+	else:
+		# Includes 55–59 trust and 60+ trust with 10–15 survivors, absent in the spec table.
+		script = [[8,"town","dog_frantic",-14],[22,"east","oar_single",-14],[40,"sea","seabird_flock",-15]]
+		night_data["final_script"] = "fearful"
+	for row in script:
+		night_data.cues.append({"at":row[0],"direction":row[1],"sound":row[2],"gain":row[3]})
+	if together and run.stone_progress >= 2 and not run.stone_closed and DirectorBlackboard.living(run,"stone"):
+		night_data.cues.append({"at":55,"direction":"town","sound":"oar_tap","gain":-23,"thought":"楼梯口有一串急促的脚步声停住了。他在等你放下鼓槌。"})
+		night_data.final_script = "stone"
+	night_data.sea = -16 if run.trust == 0 else (-14 if broken else -12)
 
 func _night_tick(delta: float):
 	idle += delta
@@ -495,8 +561,12 @@ func _night_tick(delta: float):
 		if night_elapsed >= moon_until:
 			moon_until = -1
 			dv.moon_glow = 0
+			ds.focus_clues(focus_direction)
 			think(["月光移开了。剩下的，靠耳朵。"],"moon-end")
 	_update_thought(delta)
+	if view.remaining <= 3 and not night_flags.has("dawn-foley"):
+		night_flags["dawn-foley"] = true
+		ds.dawn_foley()
 	if night_elapsed >= night_data.duration and not hold: _quiet_dawn()
 
 func _event(event: Dictionary):
@@ -528,6 +598,7 @@ func _event(event: Dictionary):
 		if is_instance_valid(p) and event.has("seconds"): sound.fade(p,-80,event.seconds)
 	if event.get("duck",false): sound.tower_levels(night_data.sea-6,night_data.wind,.7)
 	_describe_cue(id,direction)
+	if event.has("thought"): think([event.thought],"stone-approach")
 	if event.has("lesson"):
 		cue_index = event.lesson
 		latest_cue = id
@@ -553,6 +624,7 @@ func _describe_cue(id: String, direction: String):
 func advance(delta: float):
 	super.advance(delta)
 	if not load_done: return
+	if step=="night_memory": view.caption.hide()
 	if sound.text.is_empty() and sound.clock < clue_caption_until and step in ["night","well_choice"] and game.settings.subtitles and not game.settings.pure_audio:
 		if clue_caption_voice or game.settings.sound_captions:
 			view.caption.text = clue_caption
@@ -596,7 +668,7 @@ func focus_at(direction: String):
 	ds.focus_clues(direction)
 	if direction == "sea": sound.focus_sea(1)
 	else:
-		sound.tower_levels(night_data.sea-3,night_data.wind,.5)
+		sound.tower_levels(night_data.sea if direction.is_empty() else night_data.sea-3,night_data.wind,.5)
 		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("OpeningSea"),0,true)
 	_update_listen_controls()
 
@@ -725,6 +797,7 @@ func strike():
 	if game.is_paused or alarm or rescue or not view.drum_enabled: return
 	if run.night == 6 and not well_decided: return
 	alarm = true
+	night_flags["hesitated"] = night_elapsed >= night_data.duration-5
 	note("choice","strike-drum")
 	view.ripple()
 	ds.formal_strike()
@@ -733,91 +806,53 @@ func strike():
 	view.drum_visible = false
 
 func _result_tick():
-	view.drum_visible = age<.4
+	view.drum_visible = age < .4
 	view.drum_enabled = false
 	view.flash = 0 if game.settings.reduced_motion else maxf(0,1-age/.1)
-	if age >= 2: view.blackness = clampf((age-2)/.5,0,1)
-	if age >= 2.5: view.text("长夜"); view.main.modulate.a = clampf(age-2.5,0,1)
-	var n = run.night
-	if n == 2:
-		for item in [[2,"door_open",-12],[2.8,"door_open",-12],[3.6,"door_open",-12],[4,"footsteps_gravel",-10],[6,"crowd_night",-14],[12,"fisherman_who",0]]:
-			if once("result-%s-%s"%[item[0],item[1]],item[0]):
-				if item[1] == "fisherman_who": sound.say(item[1])
-				else: sound.effect(item[1],item[2])
-		if age >= 8:
-			dv.torches.show()
-			dv.torches.emitting = true
-			dv.torches.modulate.a = clampf((23-age)/3,0,1)
-			view.blackness = 1-.65*clampf((age-8)/1.2,0,1)
-		if age >= 14: view.text("火把照亮了码头。是林成。\n他举着手，眯眼挡着光。\n有人在笑，有人在骂。")
-		if age >= 24: _morning()
-	elif n == 3:
-		if once("startled-baby",3.5): sound.effect("baby_cry_harder",-10)
-		if age >= 11: _morning()
-	elif n in [4,7,9] and DirectorRules.threat(run) > 0:
-		if once("defense",4):
-			sound.effect("shout_defense",-8)
-			sound.effect("weapons_close",-6)
-			sound.effect("footsteps_running",-8)
-			sound.effect("drum_mid",-10)
-		if once("defense-second",7):
-			sound.effect("shout_defense",-11)
-			sound.effect("weapons_close",-10)
-			sound.effect("footsteps_running",-12)
-		if once("defense-last",9.5):
-			sound.effect("weapons_close",-14)
-			sound.effect("drum_mid",-16)
-		if age >= 12: _morning()
-	elif n == 8:
-		if age >= 9:
-			var lines = ["鼓声在空巷里回荡很久。","没有人跑出来。","也没有什么来。"]
-			var idx = mini(2,int((age-9)/2))
-			view.text(lines[idx])
-		if age >= 17: _morning()
-	elif n == 9 and run.trust == 0:
-		if once("empty-crowd",5): sound.effect("crowd_night",-18)
-		if age >= 7: view.text("你敲了。\n鼓声在空巷里回荡。\n没有脚步声响起。\n一盏灯，都没有亮。")
-		if age >= 17: _morning()
-	else:
-		if age >= 11: _morning()
+	view.blackness = clampf((age-.15)/.65,0,1)
+	if DirectorRules.threat(run)>0 and once("defense",.7):
+		sound.effect("shout_defense",-14)
+		sound.effect("weapons_close",-15)
+	if once("dawn-foley",.4): ds.dawn_foley()
+	if once("dawn-music",.8): ds.prepare_dawn_music(_will_lose_people())
+	if age >= 1.6: _morning()
+
+func _will_lose_people() -> bool:
+	return not DirectorRules.resolve(run,alarm,rescue).report.lost.is_empty()
 
 func _quiet_dawn():
-	sound.heartbeat.stop()
-	ds.stop_tracks(2)
+	sound.fade(sound.heartbeat,-80,.3)
+	ds.stop_tracks(2.8)
 	_enter("sunrise")
 	view.blackness = 0
-	sound.tower_levels(-8,-18,10)
-	if sound.filter_tween: sound.filter_tween.kill()
-	sound.filter_tween = sound.create_tween()
-	sound.filter_tween.tween_property(sound.sea_filter,"cutoff_hz",20000.0,10)
-	note("choice","wait-for-dawn")
+	sound.tower_levels(-22,-24,2.8)
 
 func _morning():
 	if run.is_empty(): return
 	morning_from = step
-	var result = DirectorRules.resolve(run,alarm,rescue,missed_cue)
+	var result = DirectorRules.resolve(run,alarm,rescue,missed_cue,{"hesitated":night_flags.get("hesitated",false)})
 	run = result.state
 	game.state = run
 	outcome = result.report
 	game.report = outcome
+	DirectorBlackboard.update(run,outcome)
 	generated_reactions.clear()
-	residents_service.request(run,outcome)
 	_enter("morning")
-	# The outgoing night must keep its black/dawn veil while the paintings
-	# crossfade. Resetting that veil here exposed a one-frame night flash.
-	if morning_from == "result": view.blackness = 1
-	elif morning_from == "sunrise": view.dawn_light = 1
+	view.blackness = 1
 	shot("morning",1.2)
-	ds.stop_tracks(1.2)
+	ds.stop_tracks(2.8)
 	sound.stop_speech()
-	sound.heartbeat.stop()
-	sound.set_scene("dawn",1.2)
-	ds.music_track("music_morning_loss" if not outcome.lost.is_empty() else "music_morning_peace",-12,1.5)
+	sound.fade(sound.heartbeat,-80,.3)
+	ds.morning_scene(_will_morning_lose())
 	if not outcome.lost.is_empty(): dv.night_tint = Color(.165,.208,.251,.25)
 	ledger_lines.clear()
-	for p in outcome.lost: ledger_lines.append("%s（第%s夜）"%[p.name,NIGHT_WORDS[outcome.night-1]])
-	if not missed_cue.is_empty(): ledger_lines.append("（那阵声音来的时候，你睡着了。）")
+	for person in outcome.lost: ledger_lines.append(person.name)
+	morning_narrative = _resident_reactions()
+	if morning_narrative.is_empty(): morning_narrative = [outcome.body]
 	note("settlement",outcome)
+
+func _will_morning_lose() -> bool:
+	return not outcome.lost.is_empty()
 
 func _report():
 	_enter("report")
@@ -825,24 +860,28 @@ func _report():
 	view.card.show()
 	view.set_text_size(view.main,25)
 	if outcome.night == 1: sound.say("chen_morning1_a" if alarm else "chen_morning1_b")
+	var voice = ""
+	if outcome.lost.any(func(person): return person.id == "granny"): voice = "VO_MORN_WELL_LOST"
+	elif outcome.lost.size() >= 3: voice = "VO_MORN_TOTAL_BREACH"
+	elif outcome.threat > 0 and outcome.alarm and DirectorBlackboard.living(run,"stone"): voice = "VO_MORN_STONE_SAVED"
+	if not voice.is_empty() and voice not in run.spoken_vo and resources.has(voice):
+		run.spoken_vo.append(voice)
+		sound.say(voice)
 	_report_tick()
 
 func _report_tick():
-	var prefix = "第%s夜 · %s\n\n" % [NIGHT_WORDS[outcome.night-1],outcome.title]
-	var summary_time = maxf(7,sound.duration("chen_morning1_a")+1 if outcome.night == 1 else 7)
-	if age < summary_time:
-		view.text(prefix+outcome.body+"\n\n信任  %d → %d（%+d）\n存活  %d / 20"%[outcome.trust_before,outcome.trust_after,outcome.delta,outcome.alive])
-	else:
-		var count = mini(ledger_lines.size(),int((age-summary_time)/1.5)+1)
-		var shown = ledger_lines.slice(maxi(0,count-6),count)
-		view.text(prefix+("这夜，失去的是：\n" if not outcome.lost.is_empty() else "这一夜的记事：\n")+"\n".join(shown))
-	if age >= summary_time+ledger_lines.size()*1.5+2 and sound.speaking.is_empty(): _residents()
+	var text = str(morning_narrative[0])
+	if not ledger_lines.is_empty(): text += "\n\n这夜失去的，是：\n"+"、".join(ledger_lines)
+	if not missed_cue.is_empty(): text += "\n那阵声音来的时候，你睡着了。"
+	view.text(text)
+	var hold = maxf(5,float(text.length())/6)
+	if age >= hold and sound.speaking.is_empty(): _residents()
 
 func _residents():
 	_enter("residents")
 	view.ledger = true
 	view.card.show()
-	resident_lines = _resident_reactions()
+	resident_lines = morning_narrative.slice(1)
 	resident_index = 0
 	resident_elapsed = 0
 	resident_last_age = 0
@@ -860,32 +899,24 @@ func _residents():
 		view.main.text = ""
 
 func _resident_reactions() -> Array:
-	if not generated_reactions.is_empty(): return generated_reactions.duplicate()
-	# The specified offline fallback. Dead residents never speak or reappear.
-	var reactions = []
-	var alive_ids = DirectorRules.alive(run).map(func(p): return p.id)
-	var n = outcome.night
-	if n == 2 and "lin" in alive_ids:
-		reactions.append("林嫂：豆腐摊今早没开。" if alarm else "林嫂多盛了一勺。没说话，只是笑了。")
-	if n == 6 and rescue and "granny" in alive_ids:
-		reactions.append("井边婆婆：碗还是昨晚那只。" if outcome.threat == 0 else "井边婆婆活了下来。可是那夜，你不在。")
-	if n == 8 and alarm: reactions.append("孩子学着鼓声，跑散在巷口。")
-	# Offline authored scenes are explicitly different from the future real
-	# resident Agent. Rotate by actual outcome and remember shown vignette IDs.
-	var category = "breach" if not outcome.get("lost",[]).is_empty() else ("defended" if outcome.threat>0 else ("false-alarm" if alarm else "quiet"))
-	var pool = WatchRules.story().MORNING_POOLS[category]
+	var reactions: Array = []
+	var alive_ids = DirectorRules.alive(run).map(func(person): return person.id)
+	var story = WatchRules.story()
+	var lost_ids = outcome.lost.map(func(person): return person.id)
+	if "granny" in lost_ids: reactions.append(story.MORNING_SPECIALS.granny_lost.text)
+	if "lin-cheng" in lost_ids and "lin" in alive_ids: reactions.append(story.MORNING_SPECIALS.lin_cheng_lost.text)
+	if outcome.night == 3 and "granny" in alive_ids: reactions.append(story.MORNING_SPECIALS.night3_granny.text)
+	var category = "breach" if not outcome.lost.is_empty() else ("defended" if outcome.threat>0 else ("false-alarm" if alarm else "quiet"))
 	var seen = run.get("morning_seen",[])
-	if not seen is Array: seen = []
-	for offset in range(pool.size()):
-		var item = pool[(n-1+offset)%pool.size()]
-		if item.id in seen: continue
-		if item.get("actor","")!="" and item.actor not in alive_ids: continue
-		if item.id=="chen-warning" and run.false_streak<2: continue
-		if item.id=="unclaimed-bowl" and "granny" in alive_ids: continue
-		reactions.append(item.text)
-		seen.append(item.id)
-		break
-	run["morning_seen"] = seen
+	var available = story.MORNING_POOLS[category].filter(func(item): return item.id not in seen and (item.get("actor","").is_empty() or item.actor in alive_ids))
+	available = available.filter(func(item): return not (item.id=="chen-warning" and run.false_streak<2) and not (item.id=="unclaimed-bowl" and "granny" in alive_ids))
+	if not available.is_empty():
+		var rng = RandomNumberGenerator.new()
+		rng.seed = hash(run.seed+"-morning-"+str(outcome.night))
+		var picked = available[rng.randi_range(0,available.size()-1)]
+		reactions.append(picked.text)
+		seen.append(picked.id)
+	run.morning_seen = seen
 	return reactions
 
 func _residents_tick():
@@ -898,9 +929,7 @@ func _residents_tick():
 		delta = 0
 	view.card.show()
 	if resident_index >= resident_lines.size():
-		if outcome.night in [1,5,8] and not run.stone_closed and (outcome.night == 1 or (outcome.night == 5 and run.stone_progress == 1) or (outcome.night == 8 and run.stone_progress == 2)):
-			if DirectorRules.alive(run).any(func(p): return p.id == "stone"): _stone(); return
-		_after_morning()
+		_streets()
 		return
 	resident_elapsed += delta
 	var hold = maxf(4,float(resident_lines[resident_index].length())/6)
@@ -909,6 +938,20 @@ func _residents_tick():
 	if resident_elapsed >= hold:
 		resident_index += 1
 		resident_elapsed = 0
+
+func _streets():
+	_enter("streets")
+	view.main.text = ""
+	view.card.hide()
+	game.presentation.hide()
+	street_view.open(run,outcome)
+
+func _after_streets():
+	street_view.close()
+	game.presentation.show()
+	if outcome.night in [1,5,8] and not run.stone_closed and (outcome.night==1 or (outcome.night==5 and run.stone_progress==1) or (outcome.night==8 and run.stone_progress==2)):
+		if DirectorBlackboard.living(run,"stone"): _stone(); return
+	_after_morning()
 
 func _stone():
 	_enter("stone")
@@ -982,59 +1025,91 @@ func _end(id: String):
 		run.ending = id
 	WatchStore.collect(id)
 	_enter("ending")
+	game.presentation.show()
 	shot("morning" if id in ["legacy","hearth"] else "watch",1.2)
 	view.blackness = .55
 	sound.stop_speech()
-	sound.heartbeat.stop()
-	ds.stop_tracks(1.2)
-	sound.set_scene("tower",1.2)
-	sound.tower_levels(-24,-80,1.2)
-	if id == "legacy": ds.music_track("music_ending_legacy",-14,2)
-	else: sound.fade(sound.music,-80,2)
+	sound.fade(sound.heartbeat,-80,.3)
+	ds.stop_tracks(2.8)
+	sound.tower_levels(-24,-80,2.8)
+	if id == "legacy": ds.music_track("music_ending_legacy",-18,2)
+	else: sound.fade(sound.music,-80,2.8)
 	view.main.text = DirectorRules.ENDINGS[id]
-	view.choice_second.text = "这是你的结局。\n所有结局，只要你能接受，它就是你的。"
+	view.choice_second.text = ""
 	ending_done = false
-	var stories = {
-		"refused":["你没有接更。","海会照常涨落。镇子会照常过日子。","只是今夜起，鼓楼上的灯，是陈伯自己点的。","那人不会是你。"],
-		"abandoned":["你把鼓槌轻轻放下。","八夜，你都守过。\n最后一夜，你放了手。","灯还亮着。海声还在。"],
-		"mute":["你敲了。\n鼓声在空巷里回荡。","没有脚步声响起。\n一盏灯，都没有亮。"],
-		"empty":["账本翻到最后，留下的是名字。","那些名字，昨天还都在街上。","海照常涨落。巷子里却没有回应。"],
-		"unfinished":["九夜过去了。","有人还在，有人没有等到天亮。","灯没有灭。\n长夜也还没有完。"],
-		"hearth":["九夜过去了。","窗后的灯，一盏接着一盏亮起来。","有人替你留了早饭。\n镇子还在过日子。"],
-		"legacy":["九夜过去了。\n镇子的人，记得那一面鼓。","十年后，石头接过了鼓槌。","陈伯：这孩子，比你当年稳。","鼓点之间的空白，也是在守。"]}
-	var canonical_id = "lights" if id == "hearth" else id
-	var canonical = WatchRules.story().ENDINGS.get(canonical_id,{})
-	var narrative = canonical.paragraphs.duplicate() if canonical.has("paragraphs") else stories[id]
-	if id == "legacy": narrative.append("陈伯：这孩子，比你当年稳。")
-	ending_pages = narrative+["九，是极数。","你以为你守了九夜。","其实是有人守了一辈子，\n我们把它浓缩成九夜，给你看。","守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里。\n领头的鼓点，和那一夜一样。","他们守的人叫汤和。\n他们自己，就是守望。"]
+	ending_stage = "title"
+	var short_stories = {
+		"refused":["你没有接更。","海会照常涨落。镇子会照常过日子。","鼓楼上的灯，是陈伯自己点的。"],
+		"abandoned":["你把鼓槌轻轻放下。","八夜，你都守过。\n最后一夜，你放了手。","灯还亮着。海声还在。"]}
+	if id in short_stories:
+		ending_story_pages = short_stories[id].duplicate()
+	else:
+		var canonical_id = "lights" if id == "hearth" else id
+		ending_story_pages = WatchRules.story().ENDINGS[canonical_id].paragraphs.duplicate()
+		if id == "legacy": ending_story_pages.append("陈伯：这孩子，比你当年稳。")
+	ending_pages = ending_story_pages.duplicate()
+	if id not in ["refused","abandoned"]: ending_pages.append_array(HISTORY_PAGES)
 	note("ending",id)
-	if id != "refused" and FileAccess.file_exists(SAVE_FILE): DirAccess.remove_absolute(SAVE_FILE)
+	if id != "refused":
+		for path in [SAVE_FILE,SAVE_FILE+".bak",SAVE_FILE+".tmp"]:
+			if FileAccess.file_exists(path): DirAccess.remove_absolute(path)
 
 func _ending_tick():
-	view.blackness = .55*clampf(age/1.2,0,1)
-	view.main.modulate.a = clampf(age/1.5,0,1)
-	view.choice_second.modulate.a = clampf((age-1.5)/1.5,0,1)
-	var page = int(maxf(0,age-5)/8)
-	if page < ending_pages.size() and age >= 5:
-		view.third.text = ending_pages[page]
-		var t = fmod(age-5,8)
+	var story_end = 3+ending_story_pages.size()*8
+	var short_route = ending_id in ["refused","abandoned"]
+	var history_start = story_end+(1.2 if short_route else 3.0)
+	var staff_start = history_start+(0 if short_route else HISTORY_PAGES.size()*8)
+	view.choice_second.text = ""
+	view.third.text = ""
+	view.lower.text = ""
+	view.main.text = ""
+	if age < 3:
+		ending_stage = "title"
+		view.main.text = DirectorRules.ENDINGS[ending_id]
+		view.main.modulate.a = minf(clampf(age/1.2,0,1),clampf((3-age)/.8,0,1))
+	elif age < story_end:
+		ending_stage = "story"
+		var page = int((age-3)/8)
+		view.third.text = ending_story_pages[page]
+		var t = fmod(age-3,8)
+		view.third.modulate.a = minf(clampf(t/1.2,0,1),clampf((8-t)/1,0,1))
+		if ending_id == "legacy" and view.third.text.begins_with("陈伯：") and once("chen-legacy",0): sound.say("chen_ending_legacy")
+	elif age < history_start:
+		ending_stage = "blackout"
+		view.blackness = 1
+		game.presentation.hide()
+		if once("quiet-tail",0):
+			sound.fade_out(.3)
+	elif not short_route and age < staff_start:
+		ending_stage = "history"
+		view.blackness = 1
+		game.presentation.hide()
+		var page = int((age-history_start)/8)
+		view.third.text = HISTORY_PAGES[page]
+		var t = fmod(age-history_start,8)
 		view.third.modulate.a = minf(clampf(t/1.5,0,1),clampf((8-t)/1,0,1))
-		if ending_id == "legacy" and ending_pages[page].begins_with("陈伯：") and once("chen-legacy",0): sound.say("chen_ending_legacy")
-	if page >= ending_pages.size() and not ending_done:
-		ending_done = true
-		view.third.text = ""
-		view.lower.text = "汤和信俗 · 2008年列入国家级非物质文化遗产\n本作人物与情节为艺术创作。"
-		view.lower.modulate.a = .5
-		view.choices([["回到标题",title]])
-		note("ending-complete",ending_id)
+	else:
+		ending_stage = "staff"
+		view.blackness = 1
+		game.presentation.hide()
+		view.third.text = "《更》\n\n望秦社\n叙事 · 声音 · 程序 · 美术\n\nGodot Engine"
+		view.third.modulate.a = clampf((age-staff_start)/1.2,0,1)
+		if age >= staff_start+5 and not ending_done:
+			ending_done = true
+			view.choices([["回到题名",title],["制作与许可",game._show_credits]])
+			note("ending-complete",ending_id)
+	if age < story_end:
+		var last_page_fade = clampf((age-(story_end-1.2))/1.2,0,1)
+		view.blackness = lerpf(.55,1.0,last_page_fade)*clampf(age/1.2,0,1)
 
 func checkpoint(reason = ""):
 	if run.is_empty() or run.finished or reason not in ["night-start","gate","threshold"]: return
 	var checkpoint_run = night_start_checkpoint if reason == "night-start" else run
 	var record = {"format":"geng-director","version":7,"state":checkpoint_run.duplicate(true),"gate":"threshold" if reason == "threshold" else "night"}
-	if not DirectorRules.valid(record.state): return
+	if not valid_record(record): return
 	game.save_ok = WatchStore.atomic_json(SAVE_FILE,record)
 	if game.save_ok: save_count += 1
+	else: game._notify(WatchStore.last_error)
 
 func load_director_save() -> Dictionary:
 	for path in [SAVE_FILE,SAVE_FILE+".bak"]:
@@ -1048,28 +1123,53 @@ static func valid_record(record) -> bool:
 	if not record is Dictionary or record.get("format") != "geng-director" or record.get("version") != 7: return false
 	if record.get("gate") not in ["threshold","night"] or not DirectorRules.valid(record.get("state")): return false
 	var state = record.state
-	if state.finished or state.night > 9 or (record.gate == "threshold" and state.night != 9): return false
-	if state.history.size() != int(state.night)-1: return false
-	var expected = WatchRules.story().RESIDENTS.map(func(p): return p.id)
-	for p in state.residents:
-		if p.id not in expected or not p.get("role") is String or not p.get("street") is String: return false
-		if not (p.get("lostOn") is int or p.get("lostOn") is float) or p.lostOn < 0 or p.lostOn > 9: return false
+	if state.finished or state.night > 9 or not state.ending.is_empty() or (record.gate == "threshold" and state.night != 9): return false
+	var canonical = WatchRules.story().RESIDENTS
+	if state.stone_complete and (state.stone_progress!=3 or state.stone_closed or not DirectorBlackboard.living(state,"stone")): return false
+	if not state.stone_closed and DirectorBlackboard.living(state,"stone"):
+		var minimum = 3 if state.night>=9 else (2 if state.night>=6 else (1 if state.night>=2 else 0))
+		if state.stone_progress<minimum: return false
+	var expected = canonical.map(func(person): return person.id)
+	for person in state.residents:
+		if person.id not in expected or not person.get("role") is String or not person.get("street") is String: return false
+		var original = canonical.filter(func(entry): return entry.id == person.id)[0]
+		if person.name != original.name or person.role != original.role or person.street != original.street: return false
+		if not DirectorRules.whole_number(person.get("lostOn"),0,9): return false
+		if person.alive and person.lostOn != 0: return false
+	var previous_trust = 70
+	var lost_ids: Array = []
 	for i in range(state.history.size()):
 		var report = state.history[i]
 		if not report is Dictionary or report.get("night") != i+1: return false
-		for field in ["title","body"]:
-			if not report.get(field) is String: return false
+		for field in ["title","body","missed"]:
+			if not report.get(field) is String or report[field].length() > 3000: return false
 		for field in ["alarm","rescue"]:
 			if not report.get(field) is bool: return false
+		if report.has("hesitated") and not report.hesitated is bool: return false
+		for field in ["trust_before","trust_after"]:
+			if not DirectorRules.whole_number(report.get(field),0,100): return false
+		if not DirectorRules.whole_number(report.get("delta"),-100,100) or report.delta != report.trust_after-report.trust_before: return false
+		if report.trust_before != previous_trust: return false
+		previous_trust = report.trust_after
+		if not DirectorRules.whole_number(report.get("alive"),0,20) or not DirectorRules.whole_number(report.get("threat"),0,3): return false
 		if not report.get("lost") is Array: return false
-		for p in report.lost:
-			if not p is Dictionary or p.get("id") not in expected or not p.get("name") is String: return false
+		for person in report.lost:
+			if not person is Dictionary or person.get("id") not in expected or not person.get("name") is String or person.id in lost_ids: return false
+			var actual = state.residents.filter(func(entry): return entry.id == person.id)[0]
+			if actual.alive or actual.lostOn != report.night or actual.name != person.name: return false
+			lost_ids.append(person.id)
+		if report.alive != 20-lost_ids.size(): return false
+	if state.trust != previous_trust: return false
+	for person in state.residents:
+		if not person.alive and person.id not in lost_ids: return false
 	return true
 
 func export_record() -> Dictionary:
-	# Mid-watch backups use the same start-of-night checkpoint as Continue.
+	# Every pre-choice morning exports the committed start checkpoint, never a
+	# next-night state that could bypass an inheritance choice or street visit.
 	if run.is_empty() or run.finished: return load_director_save()
-	var state = night_start_checkpoint if step in ["night","night_entry","well_choice","result","sunrise"] and not night_start_checkpoint.is_empty() else run
+	var state = run if step == "threshold" else night_start_checkpoint
+	if state.is_empty(): return load_director_save()
 	var record = {"format":"geng-director","version":7,"state":state.duplicate(true),"gate":"threshold" if step=="threshold" else "night"}
 	return record if valid_record(record) else {}
 
@@ -1111,6 +1211,7 @@ func input_event(event: InputEvent) -> bool:
 			game._apply_settings()
 			game._notify("声音已关闭；按 M 恢复。" if game.settings.mute else "声音已恢复。")
 			return true
+		if key == KEY_SPACE and step == "streets": street_view.advance_text(); return true
 		if key == KEY_J: show_journal(); return true
 		if key == KEY_L: game._show_roster(); return true
 		if key == KEY_SPACE and step == "handover" and stage == 3 and flags.has("scene_ready"):
@@ -1136,6 +1237,7 @@ func apply_accessibility():
 		view.layout()
 		view.apply_text_scale()
 		game.presentation.apply_quality()
+		if is_instance_valid(street_view): street_view.apply_accessibility()
 
 func skip():
 	if can_advance_read(): advance_read()
@@ -1143,6 +1245,7 @@ func skip():
 
 func can_advance_read() -> bool:
 	if game.is_paused: return false
+	if step == "ending": return ending_stage != "blackout"
 	if step == "handover": return stage == 4
 	if step == "choice": return age < 9.5
 	if step == "threshold": return not buttons_shown
@@ -1152,6 +1255,10 @@ func advance_read():
 	if not can_advance_read() or not read_pending.is_empty(): return
 	read_pending = step
 	read_delay = maxf(.3,WatchPresentation.SCENE_TRANSITION_SECONDS-age if step=="morning" else .3)
+	if step in ["result","sunrise"]:
+		ds.dawn_foley()
+		ds.prepare_dawn_music(_will_lose_people())
+		read_delay = .8
 	sound.fade(sound.speech,-80,.3)
 	note("choice","advance-"+step)
 
@@ -1161,13 +1268,10 @@ func _advance_read_step():
 		"choice": age = 9.5
 		"accept": _enter_night()
 		"night_entry": _night()
-		"sunrise": view.dawn_light = 1; _morning()
+		"sunrise": _morning()
 		"result": _morning()
 		"morning": _report()
-		"report":
-			var summary_time = maxf(7,sound.duration("chen_morning1_a")+1 if outcome.night==1 else 7)
-			if not ledger_lines.is_empty() and age < summary_time: age = summary_time+ledger_lines.size()*1.5
-			else: _residents()
+		"report": _residents()
 		"residents":
 			if resident_waiting_voice:
 				resident_waiting_voice = false
@@ -1179,6 +1283,17 @@ func _advance_read_step():
 		"next_gate": _enter_night()
 		"threshold": age = minf(25,(floorf(age/5)+1)*5)
 		"ending":
-			if ending_done: title()
-			elif age < 5: age = 5
-			else: age = 5+(floorf((age-5)/8)+1)*8
+			if ending_done: title(); return
+			var story_end = 3+ending_story_pages.size()*8
+			var short_route = ending_id in ["refused","abandoned"]
+			var history_start = story_end+(1.2 if short_route else 3.0)
+			match ending_stage:
+				"title": age = 3
+				"story": age = minf(story_end,3+(floorf((age-3)/8)+1)*8)
+				"history": age = history_start+(floorf((age-history_start)/8)+1)*8
+				"staff": age = history_start+(0 if short_route else HISTORY_PAGES.size()*8)+5
+				_: pass
+
+func close():
+	if is_instance_valid(street_view): street_view.close()
+	super.close()

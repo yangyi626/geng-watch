@@ -212,6 +212,9 @@ func _process(delta):
 	queue_redraw()
 
 func apply_quality():
+	if game.settings.reduced_motion and shot_tween:
+		shot_tween.kill()
+		shot_tween = null
 	for image in [front,back]:
 		if is_instance_valid(image): image.material.set_shader_parameter("low_quality",bool(game.settings.low_quality))
 
