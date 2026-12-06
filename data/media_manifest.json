@@ -155,11 +155,11 @@
     {
       "name": "quiet",
       "file": "assets/video/quiet.ogv",
-      "source_task_id": "469899952321096",
       "duration": 12.0,
-      "sha256": "15cee9f0bca16ba640bb6d4deb73a54b5a2b3ad10181b6f6abf4446d80e471fa",
+      "sha256": "55b0592cfc4b62e64fc5852889ae9814fd33a11bc3e9c69864d3443ee3595188",
       "license": "CC-BY-4.0",
-      "attribution": "望秦社 / Geng contributors"
+      "attribution": "望秦社 / Geng contributors",
+      "production": "Three AI-assisted ink-painted dawn panels matched to village_dawn, edited into a 12-second Theora film."
     },
     {
       "name": "breach",

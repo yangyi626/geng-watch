@@ -1194,6 +1194,10 @@ func _end(id: String):
 	WatchStore.collect(id)
 	_enter("ending")
 	shot("morning" if id in ["legacy","hearth"] else "watch",1.2)
+	if id == "hearth":
+		dv.show_hearth_town()
+		dv.hearth_town.visible = not game.settings.pure_audio
+		dv.hearth_town.material.set_shader_parameter("reveal",1.0 if game.settings.reduced_motion else 0.0)
 	view.blackness = .55
 	sound.stop_speech()
 	sound.heartbeat.stop()
@@ -1226,8 +1230,13 @@ func _end(id: String):
 
 func _ending_tick():
 	view.blackness = .55*clampf(age/1.2,0,1)
-	view.main.modulate.a = clampf(age/1.5,0,1)
-	view.choice_second.modulate.a = clampf((age-1.5)/1.5,0,1)
+	var title_age = age
+	if ending_id == "hearth":
+		dv.hearth_town.visible = not game.settings.pure_audio
+		dv.hearth_town.material.set_shader_parameter("reveal",1.0 if game.settings.reduced_motion else clampf(age/3.0,0,1))
+		if not game.settings.reduced_motion and not game.settings.pure_audio: title_age -= 2.5
+	view.main.modulate.a = clampf(title_age/1.5,0,1)
+	view.choice_second.modulate.a = clampf((title_age-1.5)/1.5,0,1)
 	var page = int(maxf(0,age-5)/8)
 	if page < ending_pages.size() and age >= 5:
 		view.third.text = ending_pages[page]

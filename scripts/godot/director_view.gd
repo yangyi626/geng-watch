@@ -19,6 +19,7 @@ var night_tint = Color.TRANSPARENT
 var moon_glow = 0.0
 var drowsiness = 0.0
 var alarm_village: TextureRect
+var hearth_town: TextureRect
 
 func setup(host: Node):
 	super.setup(host)
@@ -105,6 +106,21 @@ func setup(host: Node):
 	move_child(alarm_village,1) # Above the black veil, below all text and controls.
 	alarm_village.hide()
 
+func show_hearth_town():
+	if not is_instance_valid(hearth_town):
+		hearth_town = TextureRect.new()
+		hearth_town.texture = load("res://assets/art/hearth_town.jpg")
+		hearth_town.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		hearth_town.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		hearth_town.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lamps := ShaderMaterial.new()
+		lamps.shader = preload("res://shaders/hearth_windows.gdshader")
+		hearth_town.material = lamps
+		add_child(hearth_town)
+		move_child(hearth_town,1)
+	hearth_town.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hearth_town.show()
+
 func reset():
 	super.reset()
 	for b in directions.values(): b.hide(); b.disabled = false
@@ -119,6 +135,7 @@ func reset():
 	if is_instance_valid(torches): torches.emitting = false; torches.hide()
 	night_tint = Color.TRANSPARENT
 	if is_instance_valid(alarm_village):alarm_village.hide()
+	if is_instance_valid(hearth_town):hearth_town.hide()
 	moon_glow = 0
 	drowsiness = 0
 

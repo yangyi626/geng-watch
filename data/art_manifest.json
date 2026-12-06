@@ -23,6 +23,14 @@
       "use": "Scene reference artwork with original Godot lighting, motion and interface",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "hearth_town",
+      "file": "assets/art/hearth_town.jpg",
+      "sha256": "7b746fb9dca7a6c39e702ac0bafe4f92e2e2b48d1af9f70fcd46cb5956b9a68b",
+      "use": "High-angle town panorama for the hearth ending; warm painted windows revealed by the ending shader.",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     }
   ]
 }
