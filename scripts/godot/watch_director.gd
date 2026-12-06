@@ -71,6 +71,7 @@ var night_entry_line = ""
 var night_entry_age = 0.0
 var resident_client: ResidentClient
 var street_view: ResidentStreetView
+var town_view: ResidentTownView
 var morning_street_done = false
 var morning_video_active = false
 var morning_video_skip = -1.0
@@ -120,6 +121,9 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	street_view = ResidentStreetView.new()
 	add_child(street_view)
 	street_view.setup(self,resident_client)
+	town_view=ResidentTownView.new()
+	add_child(town_view)
+	town_view.setup(self,resident_client)
 
 	for entry in media.assets:
 		loading.append(entry)
@@ -136,6 +140,7 @@ func note(kind: String, value = ""):
 
 func _enter(id: String):
 	if is_instance_valid(street_view) and id!="street": street_view.cancel_transition();street_view.stop_labor();street_view.hide()
+	if is_instance_valid(town_view) and id!="town":town_view.cancel_transition();town_view.hide()
 	if is_instance_valid(view) and is_instance_valid(view.movie):
 		view.movie.stop();view.movie.hide();morning_video_active=false;morning_video_skip=-1;morning_video_ending=false
 	super._enter(id)
@@ -217,6 +222,7 @@ func show_journal():
 		for person in report.lost: game._text(game.overlay_body,"失去："+person.name,20)
 
 func show_people():
+	if step in ["street","town"]:show_town();return
 	if not run.is_empty():
 		if ResidentState.signature(resident_client.game_run.get("history",[]))!=ResidentState.signature(run.history) or resident_client.world.is_empty():resident_client.setup(run)
 		street_view.show_diary()
@@ -1182,16 +1188,35 @@ func _stone_response_tick():
 
 func _after_morning():
 	if not morning_street_done:
-		_enter("street")
-		view.main.text=""
-		view.blackness=0
-		if ResidentState.signature(resident_client.game_run.get("history",[]))!=ResidentState.signature(run.history) or resident_client.world.is_empty():resident_client.setup(run)
-		street_view.open()
+		show_town()
 		return
 	if outcome.night == 1: _departure()
 	elif outcome.night == 8: _threshold()
 	elif outcome.night == 9: _end(DirectorRules.ending(run))
 	else: _next_gate()
+
+func show_town():
+	if step not in ["residents","stone_response","street","town"] or run.is_empty():return
+	if step=="street":street_view.hide_for_town()
+	if ResidentState.signature(resident_client.game_run.get("history",[]))!=ResidentState.signature(run.history) or resident_client.world.is_empty():resident_client.setup(run)
+	_enter("town")
+	view.text("")
+	view.blackness=0
+	town_view.open()
+
+func enter_town_street(id: String):
+	if step!="town" or not ResidentState.profiles().streets.any(func(st):return st.id==id):return
+	_enter("street")
+	view.text("")
+	view.blackness=0
+	street_view.open_from_town(id)
+
+func leave_town():
+	if step!="town":return
+	resident_client.shutdown()
+	morning_street_done=true
+	ResidentState.save_world(resident_client.world,run)
+	_after_morning()
 
 func finish_streets():
 	morning_street_done=true
@@ -1404,6 +1429,10 @@ func input_event(event: InputEvent) -> bool:
 			return true
 		if key == KEY_J: show_journal(); return true
 		if key == KEY_L: show_people(); return true
+		if step=="town":
+			if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:town_view.leave_to(func():enter_town_street(str(ResidentState.profiles().streets[key-KEY_1].id)));return true
+			if key==KEY_ENTER:town_view.leave_to(leave_town);return true
+			if key==KEY_SPACE:return true
 		if step=="street":
 			if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:street_view.change_street(str(ResidentState.profiles().streets[key-KEY_1].id));return true
 			if key==KEY_ENTER:street_view.leave();return true

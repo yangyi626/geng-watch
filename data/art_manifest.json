@@ -31,6 +31,14 @@
       "use": "High-angle town panorama for the hearth ending; warm painted windows revealed by the ending shader.",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors"
+    },
+    {
+      "name": "ning_overview",
+      "file": "assets/art/streets/ning_overview.jpg",
+      "sha256": "532251428068b5fa9044cdfe83e5c474121f01839b7bcdb99694cb352072e462",
+      "use": "Existing dawn town overview for individually mapped residents and committed route records.",
+      "license": "CC-BY-4.0",
+      "attribution": "望秦社 / Geng contributors"
     }
   ]
 }

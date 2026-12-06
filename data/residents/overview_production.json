@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "purpose": "User-authorized new dawn geographic overview for issue81; static asset only, no interactive map claimed",
+  "model": "MiniMax-H3-Image",
+  "requested_size": "1376x768",
+  "actual_size": [
+    1376,
+    768
+  ],
+  "status": "succeeded",
+  "generated_at": "2026-12-06T09:42:58.536670+00:00",
+  "image": "assets/art/streets/ning_overview.jpg",
+  "sha256": "532251428068b5fa9044cdfe83e5c474121f01839b7bcdb99694cb352072e462",
+  "license": "CC-BY-4.0",
+  "references": [
+    {
+      "file": "assets/art/streets/jing_peace.jpg",
+      "sha256": "cdf3cdbba74defa0110ce025e6024177d971a276196a4da9b3e8ece87a819e77"
+    },
+    {
+      "file": "assets/art/streets/bridge_peace.jpg",
+      "sha256": "b312fc5e5180247af21011a2e7a28da92a14963db9414821d16e82e0d60f5e4d"
+    },
+    {
+      "file": "assets/art/streets/east_peace.jpg",
+      "sha256": "af749c5fed41cea6ff52a03684757af424baa0f6ecb43058796071c26e6d046d"
+    }
+  ],
+  "limitations": [
+    "No20household coordinates or individual window masks yet",
+    "Need actual integration review of geography, lighting, scene transitions",
+    "Unrelated night ending asset hearth_town.jpg in main remains available; reuse where appropriate"
+  ]
+}
