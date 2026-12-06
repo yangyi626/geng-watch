@@ -1342,11 +1342,19 @@ static func valid_record(record) -> bool:
 	return true
 
 func export_record() -> Dictionary:
-	# Mid-watch backups use the same start-of-night checkpoint as Continue.
+	# A morning is not committed until its choices and street visit finish.
+	# Replay from the watch's start rather than skipping its pending choices.
 	if run.is_empty() or run.finished: return load_director_save()
-	var state = night_start_checkpoint if step in ["night","night_entry","well_choice","result","sunrise"] and not night_start_checkpoint.is_empty() else run
+	var replay_watch = step in ["night","night_entry","well_choice","result","sunrise","morning","report","residents","stone","stone_response","street","departure"]
+	var state = night_start_checkpoint if replay_watch and not night_start_checkpoint.is_empty() else run
 	var record = {"format":"geng-director","version":7,"state":state.duplicate(true),"gate":"threshold" if step=="threshold" else "night"}
 	_attach_residents(record)
+	if not record.has("resident_world"):
+		# The current world may already contain this morning. Retain the
+		# saved world's matching past, never attach its future to the replay.
+		var saved = load_director_save()
+		if ResidentState.valid(saved.get("resident_world"),state) and ResidentState.signature(saved.resident_world.history)==ResidentState.signature(state.history):
+			record["resident_world"] = saved.resident_world.duplicate(true)
 	return record if valid_record(record) else {}
 
 func _attach_residents(record: Dictionary):
