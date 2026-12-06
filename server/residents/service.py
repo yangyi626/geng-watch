@@ -575,7 +575,9 @@ class World:
                 n,
                 "tower",
                 "all",
-                "鼓楼的更鼓响过，街坊被唤醒。",
+                ("鼓楼的更鼓响过，巷里没有人出门。"
+                 if n == 8 or (n == 9 and r.get("trust_before", 0) == 0)
+                 else "鼓楼的更鼓响过。"),
                 "own_hearing",
             )
         if r.get("threat", 0) > 0 and not r.get("alarm"):
@@ -596,7 +598,7 @@ class World:
                 n,
                 "granny",
                 "jing",
-                "井边的人看见更夫下楼，把婆婆从井边救起。",
+                "井边的人看见更夫下楼，把婆婆从井里救起。",
                 "fu",
             )
         for id in dead:
