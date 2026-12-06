@@ -97,7 +97,11 @@ static func _project_knowledge(world: Dictionary):
 		for id in event.get("known",{}):
 			if not knowledge.has(id):continue
 			var route: Dictionary=event.known[id]
-			knowledge[id].append({"id":event.id,"kind":"street_gossip" if int(route.get("hop",0))>0 else event.kind,"original_kind":event.kind,"night":event.night,"summary":event.summary,"source":event.source,"heard_from":route.via,"heard_night":route.night})
+			var item={"id":event.id,"kind":"street_gossip" if int(route.get("hop",0))>0 else event.kind,"original_kind":event.kind,"night":event.night,"summary":event.summary,"source":event.source}
+			if int(route.get("hop",0))>0 and world.people.has(str(route.get("via",""))):
+				item["heard_from"]=str(route.via)
+				item["heard_night"]=route.night
+			knowledge[id].append(item)
 	world.knowledge=knowledge
 static func record_arrivals(world: Dictionary, previous: Array):
 	if not world.get("provenance") is Array:world.provenance=[]
