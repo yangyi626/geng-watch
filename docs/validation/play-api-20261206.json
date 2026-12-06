@@ -1,0 +1,51 @@
+{
+  "verified_at": "2026-12-06T07:04:19.965472+00:00",
+  "public_url": "https://2026gamejamapi.ycoroy.com",
+  "models": {
+    "text": "MiniMax-M3.1-Flash",
+    "decision": "intern-decision-4b"
+  },
+  "python": {
+    "tests": 91,
+    "passed": true
+  },
+  "godot_anonymous_client": {
+    "checks": 10,
+    "passed": true,
+    "sync_delay_seconds": 3
+  },
+  "godot_resident_experience": {
+    "checks": 90,
+    "passed": true
+  },
+  "godot_resident_composition": {
+    "checks": 112,
+    "passed": true
+  },
+  "release_assets": {
+    "checked": 307,
+    "passed": true
+  },
+  "real_provider_load": {
+    "players": 10,
+    "requests": 20,
+    "successful": 20,
+    "through": "previous temporary Cloudflare hostname, same loopback service",
+    "repeated_in_this_handoff": false
+  },
+  "real_godot_default_url": {
+    "passed": true,
+    "admitted": true,
+    "mode": "live",
+    "server_elapsed_ms": 6762.0,
+    "client_failures": 0,
+    "background_reflection_persisted": true
+  },
+  "fixed_tunnel": {
+    "health_200_after_temporary_tunnel_disabled": true,
+    "loopback_origin": "127.0.0.1:8787",
+    "enabled_on_boot": true
+  },
+  "limits_persisted_across_final_restart": true,
+  "regression_found_during_acceptance": "Initial registration timeout4s was shorter than an observed Internet request4973ms; control requests now allow15s and dialogue20s, without automatic replay."
+}

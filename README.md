@@ -26,4 +26,4 @@ v7规则检查在`tests/godot/director_rules.gd`，交互、配额与存档检�
 
 代码：[AGPL-3.0-only](LICENSE)。团队原创及有权再授权的素材：[CC BY 4.0](ASSET_LICENSE.md)。第三方素材、字体及引擎保留原许可和署名，见 [逐文件素材许可](data/asset_licenses.json)、[声明](NOTICE.md) 和 `LICENSES/`。
 
-已确认体验问题的修复范围与验证见 [V7可玩性修复记录](docs/V7_PLAYABILITY_FIXES.md)。本分支实现了五街居民体验；联网模式使用双模型服务，未配置或服务失败时明确降级为校对过的离线片段。
+已确认体验问题的修复范围与验证见 [V7可玩性修复记录](docs/V7_PLAYABILITY_FIXES.md)。本分支实现了五街居民体验；默认连接[十人试玩双模型服务](docs/PLAY_API.md)，自动登记，无需玩家填写密钥。服务失败时明确降级为校对过的离线片段。
