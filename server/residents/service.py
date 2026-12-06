@@ -9,6 +9,9 @@ from concurrent.futures import ThreadPoolExecutor, Future
 from dataclasses import dataclass
 from pathlib import Path
 from threading import RLock, Event
+from queue import Full
+from .background import BackgroundQueue
+from .social import SocialWorld
 from urllib import request, error
 import copy, hashlib, json, os, re, time, uuid
 
@@ -282,19 +285,21 @@ def validate_game(game):
     return game
 
 
-class World:
+class World(SocialWorld):
     def __init__(self, storage, gateway=None):
         self.store = Store(storage)
         self.gateway = gateway or Gateway()
-        self.pool = ThreadPoolExecutor(
-            max_workers=4, thread_name_prefix="resident-background"
-        )
+        self.pool = BackgroundQueue()
         self.metrics = []
         self.fast_pool = ThreadPoolExecutor(
             max_workers=4, thread_name_prefix="resident-fast"
         )
         self.inflight = {}
         self.biography_inflight = {}
+        self.social_futures = {}
+        self.social_owner = uuid.uuid4().hex
+        self.social_streets = {s["id"] for s in PROFILES["streets"]}
+        self.diary_futures = {}
 
     def new(self, run_id, game):
         return {
@@ -331,6 +336,9 @@ class World:
             "offline_mode": False,
             "completed_reports": [],
             "pending": {},
+            "social_scenes": {},
+            "background_jobs": {},
+            "visible_street": "jing",
             "updated_at": time.time(),
         }
 
@@ -342,7 +350,7 @@ class World:
             if w["seed"] != str(game.get("seed", "")):
                 raise Invalid("run seed does not match")
             if w.get("checkpoint") == fingerprint and restore_world is None:
-                return self.public(w)
+                return self.prepare_social(run_id, w.get("visible_street", "jing"))
             if restore_world is not None:
                 w = self.new(run_id, game)
             old = w["game"].get("history", []) if w["checkpoint"] else []
@@ -373,13 +381,9 @@ class World:
             w["state_rev"] += 1
             w["updated_at"] = time.time()
             self.store.save(w)
-            result = self.public(w)
-        for id, p in w["people"].items():
-            if p["alive"] and game["history"]:
-                self._schedule_diary(run_id, id)
-            elif p.get("last_alive_snapshot"):
-                self._schedule_final_fragment(run_id, id)
-        return result
+        # Sync no longer queues twenty paid diaries ahead of the first street.
+        # A page is generated only on an explicit resident-page request.
+        return self.prepare_social(run_id, w.get("visible_street", "jing"))
 
     def _restore_public(self, w, cached, game):
         """Restore only versioned game-owned state, never model credentials or
@@ -496,6 +500,8 @@ class World:
                     item["from"],
                 )
 
+        self.restore_social(w, cached)
+
     def _event(self, w, kind, night, subject, street, summary, source=None):
         eid = f"{kind}:{night}:{subject}:{street}"
         if any(e["id"] == eid for e in w["events"]):
@@ -540,14 +546,6 @@ class World:
                     and w["people"][id]["alive"]
                     and frozen[id]["night"] < night
                 ]
-                if not candidates and PEOPLE[listener]["street_id"] == "bridge":
-                    candidates = [
-                        id
-                        for id in ["chen", "tian"]
-                        if id in frozen
-                        and w["people"][id]["alive"]
-                        and frozen[id]["night"] < night
-                    ]
                 if candidates:
                     src = sorted(candidates)[0]
                     event["known"][listener] = {
@@ -557,6 +555,7 @@ class World:
                     }
 
     def _morning(self, w, r):
+        self.advance_background(w, int(r["night"]))
         n = int(r["night"])
         dead = {p["id"] for p in r["lost"]}
         # Preserve a pre-event, pre-death view. No future death or outcome is
@@ -1164,9 +1163,10 @@ class World:
                             }.get(t["prop"], "街坊留下的东西"),
                             t["from"],
                         )
+            w["visible_street"] = street
             w["state_rev"] += 1
             self.store.save(w)
-            return self.public(w)
+        return self.prepare_social(run_id, street)
 
     def _schedule_reflection(self, run_id, id, rev, local, speech):
         with self.store.lock:
@@ -1210,73 +1210,81 @@ class World:
             except Exception:
                 return
 
-        self.pool.submit(task)
+        try:
+            self.pool.submit(task)
+        except (RuntimeError, Full):
+            self.metrics.append({"kind": "background", "mode": "queue_full"})
 
     def _schedule_diary(self, run_id, id):
+        from queue import Full
         with self.store.lock:
             w = self.store.load(run_id)
             if not w or not w["people"][id]["alive"]:
                 return
             n = max(w["completed_reports"], default=0)
-            if any(d["night"] == n for d in w["people"][id]["diaries"]):
+            if n < 1 or any(d["night"] == n for d in w["people"][id]["diaries"]):
                 return
             identity = f"diary:{n}:{id}"
-            if identity in w["pending"]:
+            key = (run_id, w["epoch"], identity)
+            if identity in w.setdefault("background_jobs", {}) or key in self.diary_futures:
                 return
+            pending = w["pending"].get(identity)
+            if pending and pending.get("phase") != "queued":
+                # Reconcile an old process's uncertain paid submission without
+                # replaying it. The old page remains the readable fallback.
+                w["background_jobs"][identity] = {"status": "unknown_after_restart"}
+                w["pending"].pop(identity, None)
+                self.store.save(w)
+                return
+            if sum(1 for x in w["pending"] if x.startswith("diary:")) >= 2:
+                return # Bound page requests, rather than enqueue every resident.
             epoch = w["epoch"]
-            rev = w["state_rev"]
-            local = self.local(w, id)
-            w["pending"][identity] = {
-                "epoch": epoch,
-                "rev": rev,
-                "submitted_at": time.time(),
-            }
+            w["pending"][identity] = {"epoch": epoch, "phase": "queued", "requested_at": time.time()}
             self.store.save(w)
 
-        def task():
-            try:
-                content, meta = self.gateway.complete(
-                    [
-                        {
-                            "role": "system",
-                            "content": "写80–150字的明代居民私密日记。只用给定局部证据和此人已有生活习惯，不能知道未来，不能预感死亡，不造未发生的送药或关系。只输出正文。",
-                        },
-                        {
-                            "role": "user",
-                            "content": json.dumps(local, ensure_ascii=False),
-                        },
-                    ],
-                    slow=True,
-                    timeout=45,
-                )
-                content = prose(content, 80, 150)
-                with self.store.lock:
-                    current = self.store.load(run_id)
-                    if (
-                        not current
-                        or current["epoch"] != epoch
-                        or max(current["completed_reports"], default=0) != n
-                        or not current["people"][id]["alive"]
-                        or any(d["night"] == n for d in current["people"][id]["diaries"])
-                    ):
-                        return
-                    current["people"][id]["diaries"].append(
-                        {"night": n, "text": content, "mode": "live"}
-                    )
-                    self.store.save(current)
-                self.metrics.append({"kind": "diary", **meta})
-            except Exception as exc:
-                self.metrics.append(
-                    {"kind": "diary", "mode": "failed", "error": type(exc).__name__}
-                )
-            finally:
-                with self.store.lock:
-                    current = self.store.load(run_id)
-                    if current and current["epoch"] == epoch:
-                        current["pending"].pop(identity, None)
+            def task():
+                status = "failed"
+                try:
+                    with self.store.lock:
+                        current = self.store.load(run_id)
+                        if (not current or current["epoch"] != epoch
+                                or max(current["completed_reports"], default=0) != n
+                                or not current["people"][id]["alive"]):
+                            return
+                        local = self.local(current, id)
+                        current["pending"][identity] = {"epoch": epoch, "phase": "submitted", "submitted_at": time.time()}
                         self.store.save(current)
-
-        self.pool.submit(task)
+                    content, meta = self.gateway.complete([
+                        {"role": "system", "content": "写80–150字的明代居民私密日记。只用给定局部证据和此人已有生活习惯，不能知道未来，不能预感死亡，不造未发生的送药或关系。听闻明确标来源，不写成亲历。只输出正文。"},
+                        {"role": "user", "content": json.dumps(local, ensure_ascii=False)}], slow=True, timeout=45)
+                    content = prose(content, 80, 150)
+                    with self.store.lock:
+                        current = self.store.load(run_id)
+                        if (not current or current["epoch"] != epoch
+                                or max(current["completed_reports"], default=0) != n
+                                or not current["people"][id]["alive"]):
+                            status = "discarded_superseded"
+                            return
+                        if not any(d["night"] == n for d in current["people"][id]["diaries"]):
+                            current["people"][id]["diaries"].append({"night": n, "text": content, "mode": "live"})
+                            self.store.save(current)
+                        status = "completed"
+                    self.metrics.append({"kind": "diary", **meta})
+                except Exception as exc:
+                    self.metrics.append({"kind": "diary", "mode": "failed", "error": type(exc).__name__})
+                finally:
+                    with self.store.lock:
+                        current = self.store.load(run_id)
+                        if current and current["epoch"] == epoch:
+                            current.setdefault("background_jobs", {})[identity] = {"status": status}
+                            current["pending"].pop(identity, None)
+                            self.store.save(current)
+                        self.diary_futures.pop(key, None)
+            try:
+                self.diary_futures[key] = self.pool.submit(task, priority=20)
+            except (Full, RuntimeError):
+                w["pending"].pop(identity, None)
+                self.store.save(w)
 
     def _schedule_final_fragment(self, run_id, id):
         with self.store.lock:
@@ -1338,7 +1346,10 @@ class World:
                     }
                 )
 
-        self.pool.submit(task)
+        try:
+            self.pool.submit(task)
+        except (RuntimeError, Full):
+            self.metrics.append({"kind": "background", "mode": "queue_full"})
 
     def biography(self, run_id, id):
         with self.store.lock:
@@ -1425,6 +1436,12 @@ class World:
             "version": 1,
             "run_id": w["run_id"],
             "state_rev": w["state_rev"],
+            "epoch": w["epoch"],
+            "social_scenes": self.social_public(w),
+            "social_archive": self.social_public(w, archive=True),
+            "diary_status": self.diary_status_public(w),
+            "knowledge": self.knowledge_public(w),
+            "provenance": self.provenance_public(w),
             "night": max(w["completed_reports"], default=0),
             "history": copy.deepcopy(w["game"].get("history", [])),
             "offline_mode": w["offline_mode"],

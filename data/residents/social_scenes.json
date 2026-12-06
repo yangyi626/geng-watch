@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "scope": "Authored neighbor exchanges selected only by both speakers local knowledge; no player interrogation.",
+  "pairs": [
+    {
+      "street": "jing",
+      "speakers": [
+        "granny",
+        "fu"
+      ],
+      "lines": {
+        "quiet": [
+          "水别倒满，肩膀也得留口气。",
+          "我倒一点。您也别总往井边挪。"
+        ],
+        "alarm": [
+          "昨夜那声鼓，你听见了？",
+          "听见了。您慢些，桶我来提。"
+        ],
+        "grief": [
+          "你歇着。我把这点线理完。",
+          "我坐一会儿。今天担子不往远处挑。"
+        ]
+      }
+    },
+    {
+      "street": "bridge",
+      "speakers": [
+        "yue",
+        "a-qing"
+      ],
+      "lines": {
+        "quiet": [
+          "这几包药，我照昨日的次序放。",
+          "好。纸包压实，别叫风吹散。"
+        ],
+        "alarm": [
+          "鼓响过，今早的药先理齐。",
+          "我把绳结重新扎紧些。"
+        ],
+        "grief": [
+          "纸写错了就换。今日不赶。",
+          "这包先留着。我不催人来取。"
+        ]
+      }
+    },
+    {
+      "street": "quay",
+      "speakers": [
+        "he",
+        "lin-cheng"
+      ],
+      "lines": {
+        "quiet": [
+          "这绳结，比你说话还紧。",
+          "船要系住。话有时没处落。"
+        ],
+        "alarm": [
+          "昨夜鼓响，缆绳还得再看一眼。",
+          "我看这头，你看船尾。"
+        ],
+        "grief": [
+          "今日先别解缆。",
+          "不出去。我在船边坐着。"
+        ]
+      }
+    },
+    {
+      "street": "east",
+      "speakers": [
+        "xu",
+        "zhou"
+      ],
+      "lines": {
+        "quiet": [
+          "你磨一把刀，我的楔子都量三回了。",
+          "急什么。你那尺，还不是要我扶。"
+        ],
+        "alarm": [
+          "昨夜那声鼓，今早还在耳边。",
+          "今早慢些做。我把木料扶住。"
+        ],
+        "grief": [
+          "门框总得有人钉。",
+          "你钉。我把木料扶着。"
+        ]
+      }
+    }
+  ]
+}
