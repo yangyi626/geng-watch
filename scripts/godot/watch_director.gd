@@ -76,6 +76,8 @@ var morning_video_active = false
 var morning_video_skip = -1.0
 var morning_voice_queue: Array = []
 var stone_voice_gap = -1.0
+var stone_extra = ""
+var stone_extra_at = -1.0
 var stone_response_ready = 0.0
 var stone_response_duration = 0.0
 var stone_response_beats: Array = []
@@ -102,7 +104,12 @@ func setup(host: Node, boot = true, saved: Dictionary = {}):
 	add_child(resident_client)
 	resident_client.answered.connect(func(response):
 		if response.has("stone_speech") and step=="stone" and response.get("night")==outcome.night and response.get("run_id")==ResidentState.identity(run):
-			view.lower.text="石头："+str(response.stone_speech))
+			# The fixed voiced question owns this beat. A generated question
+			# would repeat or change its meaning; only a non-question supplement
+			# may follow once the authored line and its reading interval finish.
+			var extra = str(response.stone_speech).strip_edges()
+			if not extra.contains("？") and not extra.contains("?") and not extra.contains("吗") and not extra.contains("谁"):
+				stone_extra=extra)
 	ds = DirectorAudio.new()
 	sound = ds
 	add_child(sound)
@@ -367,6 +374,10 @@ func _tick(delta: float):
 			else:
 				if stone_voice_gap<0:stone_voice_gap=age
 				if age-stone_voice_gap>=.8:view.card.show()
+				if age-stone_voice_gap>=5 and not stone_extra.is_empty():
+					if stone_extra_at<0:stone_extra_at=age
+					view.lower.text="石头："+stone_extra
+					view.lower.modulate.a=clampf((age-stone_extra_at)/.5,0,1)
 		"stone_response": _stone_response_tick()
 		"departure":
 			if once("steps",sound.duration("chen_morning1_leave")+.3): sound.departure()
@@ -1009,7 +1020,7 @@ func _morning_shift_text(o: Dictionary) -> String:
 	elif delta > 0: line = "街面上看你的眼神，比昨日稳了一些。"
 	elif delta < 0: line = "早市有人低声议论昨晚的鼓响，见你下来便住了口。" if alarmed else "你经过楼下，巷口的人把话收住了。"
 	else: line = "镇子照常生火做饭，没人提起昨晚的夜色。" if int(o.get("trust_after",50))>=60 else "巷子里各走各的路，没人抬头看鼓楼。"
-	if lost.is_empty(): return line+"\n"+("满镇的烟火都在。" if int(o.get("alive",20))==20 else "昨夜没有再添新熄的灯。")
+	if lost.is_empty(): return line+"\n"+("满镇的烟火都在。" if int(o.get("alive",20))==20 else "昨夜没有再熄一盏灯。")
 	var numbers = ["零","一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十"]
 	return line+"\n巷子里少了%s盏灯。"%numbers[clampi(lost.size(),0,20)]
 
@@ -1112,18 +1123,20 @@ func _residents_tick():
 func _stone():
 	_enter("stone")
 	stone_voice_gap=-1
+	stone_extra=""
+	stone_extra_at=-1
 	view.ledger = true
 	view.card.show()
 	var items: Array
 	match outcome.night:
 		1:
-			view.text("一个少年躲在鼓楼柱后，手指在衣角上敲着什么。\n你回头，他急忙把手藏到背后。")
+			view.text("石头躲在鼓楼柱后，手指在衣角上敲着什么。\n你回头，少年急忙把手藏到背后。")
 			items = [["让他敲一下鼓沿",func(): stone_choice("teach")],["让他先回家睡觉",func(): stone_choice("close")]]
 		5:
 			view.text("石头：我见过的上一个更夫，他最后疯了。\n你怕吗？")
 			items = [["陪他听一阵海，再慢慢敲",func(): stone_choice("teach")],["告诉他这不是孩子的事",func(): stone_choice("close")]]
 		_:
-			view.text("石头：如果有一天，你守不动了，\n你会把鼓传给谁？")
+			view.text("石头：等你老了，谁来守？")
 			items = [["把整段更鼓教给他",func(): stone_choice("teach")],["说自己还守得动",func(): stone_choice("close")]]
 	view.choices(items)
 	view.back_choices()
@@ -1242,7 +1255,7 @@ func _end(id: String):
 	if id == "legacy": ds.music_track("music_ending_legacy",-14,2)
 	else: sound.fade(sound.music,-80,2)
 	view.main.text = DirectorRules.ENDINGS[id]
-	view.choice_second.text = {"refused":"鼓楼上的灯，今夜是别人点的。","abandoned":"八夜长风，止于黎明之前。","mute":"鼓槌落下时，巷子里已经没有信你的人。","empty":"鼓还在，听鼓的人不在了。","unfinished":"有人走散在夜里，有人等到了天光。","hearth":"窗后的灯，替你记住了这一夜。","legacy":"鼓点之间的空白，也是在守。"}.get(id,"")
+	view.choice_second.text = {"refused":"鼓楼上的灯，今夜是别人点的。","abandoned":"八夜长风，止于黎明之前。","mute":"到最后，巷子里已经没有信你的人。","empty":"鼓还在，听鼓的人不在了。","unfinished":"有人走散在夜里，有人等到了天光。","hearth":"窗后的灯，替你记住了这一夜。","legacy":"鼓点之间的空白，也是在守。"}.get(id,"")
 	ending_done = false
 	var stories = {
 		"refused":["你没有接更。","海会照常涨落。镇子会照常过日子。","只是今夜起，鼓楼上的灯，是陈伯自己点的。","那人不会是你。"],
@@ -1256,7 +1269,10 @@ func _end(id: String):
 	var canonical = WatchRules.story().ENDINGS.get(canonical_id,{})
 	var narrative = canonical.paragraphs.duplicate() if canonical.has("paragraphs") else stories[id]
 	if id == "legacy": narrative.append("陈伯：这孩子，比你当年稳。")
-	var heritage_tail = ["守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。","四百年后，农历七月十五，温州龙湾。\n出巡的队伍走过二十五公里。\n领头的鼓点，和那一夜一样。","他们守的人叫汤和。\n他们自己，就是守望。"]
+	# The game's opening is 1387; this elapsed time is not the origin date
+	# of the festival. The official entry dates its listing to 2008.
+	var history_tail = ["六百多年后，温州龙湾。\n每逢农历七月十五，人们举行汤和出巡，\n追悼倭难亡魂。","他们纪念的人叫汤和。\n明初，他曾奉命在沿海筑城设卫。"]
+	var heritage_tail = history_tail if id in ["mute","empty"] else ["守望不是九夜。\n是每一个不想守却还是守了的夜，\n连成的一辈子。"]+history_tail
 	ending_pages = narrative if id in ["refused","abandoned"] else narrative+heritage_tail
 	note("ending",id)
 	if id!="refused":
@@ -1389,6 +1405,11 @@ func input_event(event: InputEvent) -> bool:
 		if key == KEY_J: show_journal(); return true
 		if key == KEY_L: show_people(); return true
 		if step=="street":
+			# Let the focused street button receive its normal GUI activation.
+			# _input runs before GUI dispatch, so consuming ui_accept here
+			# would either swallow Space or leave the street on Enter.
+			var focused = get_viewport().gui_get_focus_owner()
+			if event.is_action("ui_accept") and is_instance_valid(focused) and street_view.is_ancestor_of(focused): return false
 			if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:street_view.change_street(str(ResidentState.profiles().streets[key-KEY_1].id));return true
 			if key==KEY_ENTER:street_view.leave();return true
 			if key==KEY_SPACE:return true

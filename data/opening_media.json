@@ -103,20 +103,20 @@
     {
       "name": "chen_morning1_a",
       "file": "assets/audio/opening/chen_morning1_a.ogg",
-      "sha256": "0704fc845631b60c428749de2c40d9583b94bdfc966e7c524b5ac8c37ea9197a",
-      "duration": 8.3,
+      "sha256": "5150a5e75419a6caf1c4f768c9cce9a04beea3f81fcce63b4021afe85ea72a33",
+      "duration": 7.8,
       "loop": false,
-      "transcript": "敲了。今夜是平安的。 第一夜，可以。记住这次的感觉。",
+      "transcript": "敲了。昨夜是平安的。第一夜，可以。记住这次的感觉。",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors"
     },
     {
       "name": "chen_morning1_b",
       "file": "assets/audio/opening/chen_morning1_b.ogg",
-      "sha256": "59398c976a4485e1dc736529f7d5c10bbf21a50b930d25a5a1947e422add9ae3",
-      "duration": 5.7,
+      "sha256": "64dd88f187fc9179c9ace24df6b475d75cfb53705bddb716106e75f12c4ea0aa",
+      "duration": 5.9,
       "loop": false,
-      "transcript": "没敲。今夜确实平安。 忍住了。好。",
+      "transcript": "没敲。昨夜确实平安。忍住了。好。",
       "license": "CC-BY-4.0",
       "attribution": "望秦社 / Geng contributors"
     },
