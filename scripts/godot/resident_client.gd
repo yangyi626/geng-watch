@@ -167,6 +167,7 @@ func _offline(payload: Dictionary):
 	ResidentState.save_world(world,game_run)
 	answered.emit({"run_id":world.run_id,"event_id":payload.event_id,"resident_id":id,"speech":line,"demeanor":world.people[id].demeanor,"mode":"offline","rev":world.state_rev,"elapsed_ms":0,"action_receipt":{"id":str(payload.event_id)+":action","action":"none","accepted":true},"world":world,"bystander_reaction":ResidentState.aside(world,id)})
 func visit(street: String):
+	pending_diary="" # Leaving the notebook supersedes an unsubmitted page choice.
 	if world.is_empty(): return
 	if busy: pending_street=street;return
 	if live and needs_sync:pending_street=street;_recover();return
@@ -183,6 +184,9 @@ func request_social(street: String):
 	if needs_sync:_recover();return
 	_send("social",{"run_id":world.run_id,"street":street},control_timeout)
 func request_diary(id: String):
+	# Every selection replaces the queued choice, even when it resolves to
+	# the page already in flight, a deceased resident, or offline content.
+	pending_diary=""
 	if not live or not world.people.get(id,{}).get("alive",false) or id==diary_in_flight:return
 	if busy:pending_diary=id;return # At most the currently requested page, not twenty jobs.
 	if needs_sync:pending_diary=id;_recover();return
