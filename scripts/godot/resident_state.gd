@@ -50,6 +50,7 @@ static func advance(input: Dictionary, run: Dictionary) -> Dictionary:
 		var dead = r.lost.map(func(p):return p.id)
 		for id in dead:
 			w.people[id].alive = false
+		ResidentSocial.advance_evidence(w,r,map)
 		for p in w.people.values():
 			if not p.alive: continue
 			var local_loss = w.people.values().any(func(other):return not other.alive and map[other.id].street_id==map[p.id].street_id)
@@ -84,6 +85,7 @@ static func advance(input: Dictionary, run: Dictionary) -> Dictionary:
 	# Current life flags are authoritative, including old saves lacking lostOn.
 	for p in run.residents: w.people[p.id].alive=p.alive
 	w.state_rev+=1
+	ResidentSocial.ensure(w)
 	return w
 static func transfer(w: Dictionary, prop: String, sender: String, carrier: String, recipient: String, night: int) -> bool:
 	for id in [sender,recipient]+([carrier] if carrier!="" else []):

@@ -75,6 +75,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = w.interact(body)
             elif self.path == "/visit":
                 result = w.visit(body.get("run_id", ""), body.get("street", ""))
+            elif self.path == "/diary":
+                result = w.diary(run_id, body.get("resident_id", ""))
             elif self.path == "/biography":
                 result = w.biography(
                     body.get("run_id", ""), body.get("resident_id", "")
@@ -108,6 +110,8 @@ def main():
     )
     a = p.parse_args()
     world = World(a.storage)
+    world.social_enabled = True
+    world.eager_diaries = False
     server = ResidentHTTP((a.host, a.port), world)
     try:
         server.serve_forever()

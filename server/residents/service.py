@@ -283,7 +283,10 @@ def validate_game(game):
     return game
 
 
-class World:
+from .social import SocialWorld
+
+
+class World(SocialWorld):
     def __init__(self, storage, gateway=None):
         self.store = Store(storage)
         self.gateway = gateway or Gateway()
@@ -296,6 +299,9 @@ class World:
         )
         self.inflight = {}
         self.biography_inflight = {}
+        self.social_enabled = False
+        self.social_futures = {}
+        self.eager_diaries = True
 
     def new(self, run_id, game):
         return {
@@ -375,8 +381,9 @@ class World:
             w["updated_at"] = time.time()
             self.store.save(w)
             result = self.public(w)
+        self.prepare_social(run_id)
         for id, p in w["people"].items():
-            if p["alive"] and game["history"]:
+            if self.eager_diaries and p["alive"] and game["history"]:
                 self._schedule_diary(run_id, id)
             elif p.get("last_alive_snapshot"):
                 self._schedule_final_fragment(run_id, id)
@@ -1463,6 +1470,9 @@ class World:
                 ]
                 for id, p in w["people"].items()
             },
+            "social_scenes": self.social_public(w),
+            "provenance": self.provenance_public(w),
+            "knowledge": self.knowledge_public(w),
             "events": [
                 {k: e[k] for k in ["id", "night", "kind", "summary", "street"]}
                 for e in w["events"]

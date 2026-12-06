@@ -30,6 +30,7 @@ var fade_age = 0.0
 var old_street: Texture2D
 var poll_age = 0.0
 var biography_labels: Dictionary = {}
+var diary_labels: Dictionary = {}
 var mute_tag: Label
 var ambience_ducked = false
 var navigation_shade: ColorRect
@@ -39,6 +40,7 @@ var scene_layout=ResidentSceneLayout.new()
 var hovered=""
 var name_label: Label
 var leave_tween: Tween
+var social_view: ResidentSocialView
 const PROP_FILES = {"medicine_package":"medicine","charcoal_gift":"charcoal","warm_bowl":"bowl_warm","cold_bowl":"bowl_cold","fresh_fish":"fish","folded_note":"note","gardenias":"flower","drum_wedge":"wedge"}
 func setup(host: Node,connection: ResidentClient):
 	director=host;client=connection;data=ResidentState.profiles()
@@ -46,7 +48,10 @@ func setup(host: Node,connection: ResidentClient):
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	navigation_shade=ColorRect.new();navigation_shade.color=Color(0,0,0,.36);navigation_shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(navigation_shade)
 	for p in data.people: people[p.id]=p
-	client.updated.connect(func(_world): if visible: _rebuild())
+	client.updated.connect(func(_world):
+		if visible:_rebuild()
+		for id in diary_labels:
+			if is_instance_valid(diary_labels[id]):diary_labels[id].text=_diary_text(id))
 	client.answered.connect(_answered)
 	top=HBoxContainer.new();add_child(top);top.add_theme_constant_override("separation",12)
 	for st in data.streets:
@@ -56,6 +61,7 @@ func setup(host: Node,connection: ResidentClient):
 	top.add_child(_button("歇息 · 备更",leave))
 	dialogue=_label(26);aside=_label(21);footer=_label(17)
 	mute_tag=_label(17);mute_tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	social_view=ResidentSocialView.new();add_child(social_view);social_view.setup(self)
 	name_label=_label(18);name_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;name_label.hide()
 	for l in [dialogue,aside]:l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	footer.modulate.a=.65
@@ -66,6 +72,7 @@ func _label(size: int) -> Label:
 func _button(label: String,callback: Callable) -> Button:
 	var b=Button.new();b.text=label;b.add_theme_font_override("font",load("res://assets/fonts/NotoSerifSC.ttf"));b.add_theme_font_size_override("font_size",19);b.add_theme_color_override("font_color",Color("e5d3ac"));b.pressed.connect(callback);return b
 func open():
+	if is_instance_valid(social_view):social_view.cancel();social_view.dwell=0
 	show();entry_age=0;modulate.a=0;leaving=false;visits=0;selected="";waiting=false;dialogue.text="";aside.text="";fade_age=0;old_street=null;change_street("jing")
 	director.sound.tower_levels(-20,-30,1)
 func leave():
@@ -138,6 +145,7 @@ func _arrival_frame(id: String) -> int:
 	if fade_age<4:return 8
 	return mini(15,11+int((fade_age-4)*4))
 func _stopped(id: String) -> bool:
+	if is_instance_valid(social_view) and social_view.listens(id):return true
 	if _arrival_frame(id)>=0 and fade_age<4:return true
 	var mood=str(client.world.people.get(id,{}).get("demeanor","working_calm"))
 	return mood=="grieving_silent" or (selected==id and _reply_pose_active() and mood!="guarded_cold" and known_before)
@@ -165,7 +173,9 @@ func _answered(response: Dictionary):
 func show_diary():
 	director.game._modal("resident-diary","街坊 · 灯火与旧事")
 	var body=director.game.overlay_body
-	biography_labels.clear()
+	if client.live:
+		var poll=Timer.new();poll.wait_time=2;poll.process_mode=Node.PROCESS_MODE_ALWAYS;body.add_child(poll);poll.timeout.connect(client.poll_world);poll.start()
+	biography_labels.clear();diary_labels.clear()
 	var atlas=ResidentLanternMap.new();atlas.setup(data,client.world);body.add_child(atlas)
 	for st in data.streets:
 		director.game._text(body,st.name,27,director.game.GOLD)
@@ -176,8 +186,10 @@ func show_diary():
 			if cover:
 				var picture=TextureRect.new();picture.texture=cover;picture.custom_minimum_size=Vector2(96,96);picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;body.add_child(picture)
 			director.game._text(body,p.name+("" if alive else " · 灯已熄"),23)
-			for entry in client.world.diaries.get(p.id,[]):
-				director.game._text(body,"旧页 · "+entry.text if entry.get("night")==null else "第%d夜 · %s"%[entry.night,entry.text],19,director.game.MUTED)
+			diary_labels[p.id]=director.game._text(body,_diary_text(p.id),20)
+			if alive and client.live:
+				var id=p.id
+				director.game._button(body,"翻这一晨的短记",func():client.request_diary(id))
 			if alive and client.world.night>0 and not client.world.diaries.get(p.id,[]).any(func(entry):return entry.get("night")==client.world.night):
 				director.game._text(body,"（这一天，%s没有留下字。）"%p.name,19,director.game.MUTED)
 			var id=str(p.id)
@@ -186,6 +198,10 @@ func show_diary():
 	for t in client.world.transfers:
 		if t.stage=="placed" and t["from"] in people and t.to in people:
 			director.game._text(body,"初%s晨 · %s留给%s一份%s"%[str(t.created_night),people[t["from"]].name,people[t.to].name,{"medicine_package":"草药","fresh_fish":"鲜鱼","charcoal_gift":"炭"}.get(t.prop,"东西")],19)
+func _diary_text(id: String) -> String:
+	var lines: PackedStringArray=[]
+	for entry in client.world.diaries.get(id,[]):lines.append(("未记日期 · 旧页" if entry.night==null else "第%d晨"%int(entry.night))+"\n"+str(entry.text))
+	return "\n\n".join(lines)
 func _process(delta):
 	if not visible or client.world.is_empty():return
 	if director.game.is_paused:
@@ -257,6 +273,7 @@ func _actor_frame(id: String) -> int:
 	if mood=="grieving_silent":frame=8
 	elif id==selected and mood!="guarded_cold" and _reply_pose_active():frame=mini(8,int(talk_age*6)+4) if waiting else (8 if reply_age<REPLY_HOLD else mini(15,11+int((reply_age-REPLY_HOLD)*4)))
 	if _arrival_frame(id)>=0:frame=_arrival_frame(id)
+	if is_instance_valid(social_view) and social_view.listens(id):frame=8
 	if bystander.get("resident_id")==id and aside.text!="":frame=8
 	if director.game.settings.reduced_motion:frame=8 if mood=="grieving_silent" or (id==selected and mood!="guarded_cold" and _reply_pose_active()) else 0
 	return frame

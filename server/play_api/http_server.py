@@ -310,6 +310,8 @@ class PlayServer(ThreadingHTTPServer):
                 world.fast_pool.shutdown(wait=False)
                 world.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="play-diary")
                 world.fast_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="play-peer")
+                world.social_enabled = True
+                world.eager_diaries = False
                 self.worlds[sid] = world
             return self.worlds[sid]
 
@@ -393,7 +395,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/session":
                 self.sid = self.server.limits.session(ip, supplied, fresh=not supplied)
                 return self.reply(200, {"session_id": self.sid, "idle_seconds": self.server.limits.quotas.idle_seconds})
-            if self.path not in ["/v1/chat/completions", "/v1/systemone", "/residents/sync", "/residents/interact", "/residents/visit", "/residents/state", "/residents/biography", "/residents/stone"]:
+            if self.path not in ["/v1/chat/completions", "/v1/systemone", "/residents/sync", "/residents/interact", "/residents/visit", "/residents/state", "/residents/diary", "/residents/biography", "/residents/stone"]:
                 raise Rejected(404, "not_found", 0)
             self.sid = self.server.limits.session(ip, supplied)
             if self.path.startswith("/v1/"):
@@ -414,6 +416,8 @@ class Handler(BaseHTTPRequestHandler):
                     if not saved:
                         raise Invalid("unknown run")
                     value = w.public(saved)
+            elif self.path == "/residents/diary":
+                value = w.diary(run_id, body.get("resident_id", ""))
             elif self.path == "/residents/biography":
                 value = w.biography(run_id, body.get("resident_id", ""))
             else:

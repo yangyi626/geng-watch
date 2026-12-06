@@ -20,10 +20,18 @@ var anonymous = false
 var interaction_timeout = 2.5
 var control_timeout = 2.5
 var needs_sync = false
+var social_seen: Dictionary = {}
+func remember_social(id: String):
+	social_seen[id]=true
+	WatchStore.atomic_json("user://watch-social-seen.json",{"run_id":world.get("run_id",""),"seen":social_seen,"history":game_run.get("history",[])})
+func request_diary(id: String):
+	if live and not busy and world.people.has(id):_send("diary",{"run_id":world.run_id,"resident_id":id},control_timeout)
 func setup(run: Dictionary):
 	shutdown()
 	game_run=run.duplicate(true)
 	world=ResidentState.load_world(run)
+	var seen_record=WatchStore.read_json("user://watch-social-seen.json")
+	social_seen=seen_record.get("seen",{}) if seen_record is Dictionary and seen_record.get("run_id")==world.run_id and seen_record.get("history",[]).size()<=run.history.size() else {}
 	var config=WatchStore.read_json("user://watch-residents-endpoint.json")
 	if not config is Dictionary: config=WatchStore.read_json("res://data/residents/play_api.json")
 	if not config is Dictionary or OS.get_environment("GENG_RESIDENT_OFFLINE")=="1": config={}
@@ -61,6 +69,7 @@ func _send(kind: String,payload: Dictionary,timeout: float):
 	if busy: return
 	busy=true
 	var request_node=HTTPRequest.new()
+	if kind in ["diary","state"]:request_node.process_mode=Node.PROCESS_MODE_ALWAYS
 	http=request_node
 	request_node.timeout=timeout
 	request_node.body_size_limit=1024*1024
@@ -98,7 +107,7 @@ func _accept(kind: String,payload: Dictionary,data: Dictionary):
 		WatchStore.atomic_json("user://watch-play-session.json",{"base_url":base_url,"session_id":sid})
 		_sync()
 		return
-	if kind in ["sync","visit","state"]:
+	if kind in ["sync","visit","state","diary"]:
 		if not _valid_world(data): _failed(kind,payload);return
 		if kind!="sync" and int(data.state_rev)<int(world.state_rev): return
 		world=data
