@@ -139,6 +139,7 @@ class Provider:
 
 class ResidentGateway:
     fast_timeout = 10.0 # Foreground decision (2s) plus text (8s).
+    interaction_timeout = 12.2 # Include the dependent, short bystander reply.
     def __init__(self, server, sid):
         self.server, self.sid = server, sid
         self.fast = self.slow = server.provider.text_model
