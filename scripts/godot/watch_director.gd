@@ -1421,6 +1421,8 @@ func input_event(event: InputEvent) -> bool:
 		if key == KEY_J: show_journal(); return true
 		if key == KEY_L: show_people(); return true
 		if step=="town":
+			var focused=get_viewport().gui_get_focus_owner()
+			if event.is_action("ui_accept") and is_instance_valid(focused) and town_view.is_ancestor_of(focused):return false
 			if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:town_view.leave_to(func():enter_town_street(str(ResidentState.profiles().streets[key-KEY_1].id)));return true
 			if key==KEY_ENTER:town_view.leave_to(leave_town);return true
 			if key==KEY_SPACE:return true

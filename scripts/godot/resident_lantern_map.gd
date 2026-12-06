@@ -42,6 +42,10 @@ func set_world(snapshot: Dictionary):
 		var p: Dictionary=world.get("people",{}).get(id,{})
 		buttons[id].text="·" if p.get("alive",false) else "×"
 		buttons[id].tooltip_text=people[id].name+" · "+_observable(p)
+		for scene in world.get("social_scenes",[]):
+			if scene.get("status","")=="ready" and id in scene.get("speakers",[]):
+				var others: Array=scene.speakers.filter(func(person):return person!=id)
+				if not others.is_empty() and others[0] in people:buttons[id].tooltip_text+="\n与"+str(people[others[0]].name)+"说过几句"
 	queue_redraw()
 func _observable(p: Dictionary) -> String:
 	if not p.get("alive",false):return "只余旧页"
